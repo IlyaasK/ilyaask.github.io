@@ -60,7 +60,7 @@ document.querySelectorAll("[data-player]").forEach(function(root){
     for(var i=0;i<n;i++){
       var bh=c.base_ms[i]/max*40,ch=c.cand_ms[i]/max*40;
       p.push('<rect x="'+i+'" y="'+(40-bh).toFixed(1)+'" width=".85" height="'+bh.toFixed(1)+'" fill="#38344a"/>');
-      p.push('<rect x="'+i+'" y="'+(40-ch).toFixed(1)+'" width=".85" height="'+ch.toFixed(1)+'" fill="'+(c.diff_pct[i]>0.2?"#ff5a63":col)+'"/>');
+      p.push('<rect x="'+i+'" y="'+(40-ch).toFixed(1)+'" width=".85" height="'+ch.toFixed(1)+'" fill="'+(c.diff_pct[i]>0.35?"#ff5a63":col)+'"/>');
     }
     p.push('<rect class="head" x="0" y="0" width="1.2" height="40" fill="#fff"/>');
     tl.setAttribute("viewBox","0 0 "+n+" 40");tl.innerHTML=p.join("");head=tl.querySelector(".head");
@@ -85,7 +85,7 @@ document.querySelectorAll("[data-player]").forEach(function(root){
       var b=c.base_ms[f],m=c.cand_ms[f],d=c.diff_pct[f];
       stRef.innerHTML="<b>"+b.toFixed(1)+" ms</b> &middot; "+Math.round(1000/b)+" fps";
       stCand.innerHTML="<b>"+m.toFixed(1)+" ms</b> &middot; "+Math.round(1000/m)+" fps &middot; <b class=sp>"+(b/m).toFixed(2)+"&times;</b>";
-      stDiff.innerHTML="<b>"+d.toFixed(2)+"%</b> pixels differ";stDiff.classList.toggle("bad",d>0.2);
+      stDiff.innerHTML="<b>"+d.toFixed(2)+"%</b> pixels differ";stDiff.classList.toggle("bad",d>0.35);
       if(scrub&&document.activeElement!==scrub)scrub.value=f;
       if(head)head.setAttribute("x",f);
     }
