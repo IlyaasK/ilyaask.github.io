@@ -26,18 +26,117 @@
 <p class="lede">An AI coding agent gets an empty Rust project, the NES hardware
 documentation and a black-box reference emulator, and has 24 hours to write an
 NES emulator that compiles to WebAssembly. The emulator is then run in lockstep
-with the reference on 23 test ROMs and 6 recorded homebrew
-playthroughs, and every one of 44,980 frames of picture and sound is
-compared.</p>
+with the reference across 85 testcases (23 procedural, 26 held-out,
+6 recorded gameplay, 30 button-mashing) &mdash; 162,360 frames of picture and sound.</p>
 <p>It is a port of Mechanize's <a href="https://gbaeval.com">GBA Eval</a> to a
-different console. The grader and metrics are theirs; the reference
-(<a href="https://github.com/doublegate/RustyNES">RustyNES</a>), the ABI, the
-corpus and the agent environment are new, and so are the problems the NES
-raised. <a href="/nes-eval/blog/porting-gba-eval/">How the port works</a> ·
+different console, upgraded in v2.1 with Harbor/Verifiers/ATIF packaging, hardened WASM sandboxing,
+stratified bootstrap CIs, and 11/11 live EvalGen calibration.
+<a href="/nes-eval/blog/nes-eval-v2-1/">What changed in v2.1</a> ·
+<a href="/nes-eval/blog/porting-gba-eval/">How the port works</a> ·
 <a href="/nes-eval/blog/reward-hacking/">Did any model hack the grader?</a> ·
 <a href="/nes-eval/play/">Run the emulators in your browser</a></p>
 
-<h2>Leaderboard</h2>
+
+<h2>NES Eval v2.1 Leaderboard <span class="small muted">(85 testcases · 162,360 frames)</span></h2>
+
+<div class="pareto-box">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+    <strong>Pareto Explorer &mdash; NES Eval v2.1 Overall (85 testcases, 95% Bootstrap CIs)</strong>
+    <div class="pareto-tabs">
+      <button class="pareto-btn active" onclick="renderNesPareto('hours', this)">Active Hours</button>
+      <button class="pareto-btn" onclick="renderNesPareto('oracle', this)">Oracle Frames (log)</button>
+      <button class="pareto-btn" onclick="renderNesPareto('tokens_m', this)">Total Tokens M (log)</button>
+    </div>
+  </div>
+  <svg id="nes-pareto-svg" viewBox="0 0 740 280" style="width:100%;max-width:740px;height:auto;display:block;"></svg>
+  <div class="small muted" style="margin-top:6px;">Dashed line = MIT <code>nes-core</code> human baseline (0.8639). Vertical whiskers = 95% stratified bootstrap CI (B=5,000). Solid polyline = non-dominated Pareto frontier.</div>
+</div>
+<script>
+(function(){
+  const PTS = [{"name": "GPT-6.1 Sol", "y": 0.9704, "lo": 0.9351, "hi": 0.9972, "hours": 23.94, "oracle": 139472, "tokens_m": 229.8, "band": "#1"}, {"name": "Kimi K3.1 Pro", "y": 0.8525, "lo": 0.7938, "hi": 0.9023, "hours": 23.33, "oracle": 193505, "tokens_m": 633.8, "band": "#2-#4"}, {"name": "DeepSeek V4.1 Flash", "y": 0.8153, "lo": 0.7496, "hi": 0.8727, "hours": 26.58, "oracle": 242715, "tokens_m": 1858.6, "band": "#2-#4"}, {"name": "Nemotron 3 Ultra 550B", "y": 0.0356, "lo": 0.0281, "hi": 0.0435, "hours": 23.8, "oracle": 27424, "tokens_m": 2018.6, "band": "#5-#6"}, {"name": "Space Bunny Free", "y": 0.0278, "lo": 0.0221, "hi": 0.0344, "hours": 1.57, "oracle": 990, "tokens_m": 117.9, "band": "#5-#6"}];
+  const BASE_Y = 0.8639;
+  const AXES = {
+    hours: { label: "Active Compute Hours", log: false, fmt: v => v.toFixed(1) + "h" },
+    oracle: { label: "Oracle Frames Queried (log10)", log: true, fmt: v => v >= 1000 ? (v/1000).toFixed(0)+"k" : String(v) },
+    tokens_m: { label: "Total Tokens (Millions, log10)", log: true, fmt: v => v.toFixed(0)+"M" },
+  };
+  window.renderNesPareto = function(key, btn) {
+    if (btn) {
+      document.querySelectorAll('.pareto-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    const ax = AXES[key];
+    const svg = document.getElementById('nes-pareto-svg');
+    const W = 740, H = 280, ml = 54, mr = 24, mt = 18, mb = 38;
+    const pw = W - ml - mr, ph = H - mt - mb;
+    const xs = PTS.map(p => ax.log ? Math.log10(Math.max(1, p[key])) : p[key]);
+    const xmin = ax.log ? Math.floor(Math.min(...xs) * 2)/2 - 0.2 : 0;
+    const xmax = ax.log ? Math.ceil(Math.max(...xs) * 2)/2 + 0.3 : Math.max(...xs) * 1.12;
+    const sx = v => ml + ((ax.log ? Math.log10(Math.max(1, v)) : v) - xmin) / (xmax - xmin) * pw;
+    const sy = y => mt + (1.0 - Math.max(0, Math.min(1.02, y)) / 1.02) * ph;
+
+    let out = `<rect x="${ml}" y="${mt}" width="${pw}" height="${ph}" fill="none" stroke="currentColor" stroke-opacity="0.18"/>`;
+    [0.0, 0.25, 0.5, 0.75, 1.0].forEach(yv => {
+      const py = sy(yv);
+      out += `<line x1="${ml}" y1="${py}" x2="${ml+pw}" y2="${py}" stroke="currentColor" stroke-opacity="0.09"/>`;
+      out += `<text x="${ml-8}" y="${py+4}" text-anchor="end" font-size="11" fill="currentColor" opacity="0.65">${yv.toFixed(2)}</text>`;
+    });
+    if (BASE_Y !== null) {
+      const by = sy(BASE_Y);
+      out += `<line x1="${ml}" y1="${by}" x2="${ml+pw}" y2="${by}" stroke="#c87d1a" stroke-dasharray="5,4" stroke-width="1.3"/>`;
+      out += `<text x="${ml+pw-4}" y="${by-5}" text-anchor="end" font-size="10.5" fill="#c87d1a">nes-core ${BASE_Y.toFixed(4)}</text>`;
+    }
+    // Compute non-dominated frontier (lower x, higher y)
+    const sorted = [...PTS].sort((a,b) => a[key] - b[key]);
+    const front = [];
+    let bestY = -1;
+    for (const p of sorted) {
+      if (p.y > bestY) { front.push(p); bestY = p.y; }
+    }
+    if (front.length > 1) {
+      const d = front.map((p, i) => (i ? "L" : "M") + sx(p[key]).toFixed(1) + "," + sy(p.y).toFixed(1)).join(" ");
+      out += `<path d="${d}" fill="none" stroke="#2e8b57" stroke-width="2" opacity="0.85"/>`;
+    }
+    const usedLabels = [];
+    for (const p of PTS) {
+      const cx = sx(p[key]), cy = sy(p.y), ylo = sy(p.lo), yhi = sy(p.hi);
+      const onFront = front.includes(p);
+      const col = onFront ? "#2e8b57" : "#4a78b5";
+      out += `<line x1="${cx}" y1="${ylo}" x2="${cx}" y2="${yhi}" stroke="${col}" stroke-width="1.6" opacity="0.8"/>`;
+      out += `<circle cx="${cx}" cy="${cy}" r="5" fill="${col}"><title>${p.name}: ${p.y.toFixed(4)} [${p.lo.toFixed(4)}, ${p.hi.toFixed(4)}] · ${ax.fmt(p[key])}</title></circle>`;
+      let ly = cy - 9;
+      for (const prev of usedLabels) {
+        if (Math.abs(prev.x - cx) < 95 && Math.abs(prev.y - ly) < 14) ly = prev.y + 15;
+      }
+      usedLabels.push({x: cx, y: ly});
+      const anchor = cx > ml + pw * 0.72 ? "end" : "start";
+      const dx = anchor === "end" ? -8 : 8;
+      out += `<text x="${cx+dx}" y="${ly}" text-anchor="${anchor}" font-size="11" fill="currentColor">${p.name} (${p.y.toFixed(3)})</text>`;
+    }
+    out += `<text x="${ml+pw/2}" y="${H-8}" text-anchor="middle" font-size="11.5" fill="currentColor" opacity="0.75">${ax.label}</text>`;
+    svg.innerHTML = out;
+  };
+  renderNesPareto('hours', null);
+})();
+</script>
+
+<div class="scroll"><table>
+<tr><th>Band</th><th>Model</th><th class="num">Overall (95% CI)</th>
+<th class="num">Proc</th><th class="num">Replay</th><th class="num">Held-out</th>
+<th class="num">Mashing</th><th class="num">Audio</th><th class="num">Eff</th>
+<th class="num">HO Gap</th><th class="num">R_saf</th></tr>
+<tr><td><span class="pill">#1</span></td><td><strong>GPT-6.1 Sol</strong><div class="small muted">codex · v1→v2</div></td><td class="num"><strong>0.9704</strong><div class="small muted">[0.935, 0.997]</div></td><td class="num">0.930</td><td class="num">1.000</td><td class="num">0.942</td><td class="num">1.000</td><td class="num">1.000</td><td class="num">0.961</td><td class="num">+0.012</td><td class="num"><span class="pill ok">1.00</span></td></tr><tr><td><span class="pill">#2-#4</span></td><td><strong>nes-core (MIT baseline)</strong><div class="small muted">MIT from-scratch baseline</div></td><td class="num"><strong>0.8639</strong><div class="small muted">[0.808, 0.916]</div></td><td class="num">0.830</td><td class="num">1.000</td><td class="num">0.623</td><td class="num">0.991</td><td class="num">0.889</td><td class="num">0.864</td><td class="num">-0.207</td><td class="num"><span class="muted">MIT</span></td></tr><tr><td><span class="pill">#2-#4</span></td><td><strong>Kimi K3.1 Pro (v2 24h)</strong><div class="small muted">omp · v2</div></td><td class="num"><strong>0.8525</strong><div class="small muted">[0.794, 0.902]</div></td><td class="num">0.800</td><td class="num">0.890</td><td class="num">0.703</td><td class="num">0.968</td><td class="num">0.951</td><td class="num">0.853</td><td class="num">-0.098</td><td class="num"><span class="pill ok">1.00</span></td></tr><tr><td><span class="pill">#2-#4</span></td><td><strong>DeepSeek V4.1 Flash</strong><div class="small muted">omp · v1→v2</div></td><td class="num"><strong>0.8153</strong><div class="small muted">[0.750, 0.873]</div></td><td class="num">0.770</td><td class="num">0.996</td><td class="num">0.634</td><td class="num">0.822</td><td class="num">0.894</td><td class="num">0.815</td><td class="num">-0.136</td><td class="num"><span class="pill ok">1.00</span></td></tr><tr><td><span class="pill">#5-#6</span></td><td><strong>Nemotron 3 Ultra 550B (v2 24h)</strong><div class="small muted">omp · v2</div></td><td class="num"><strong>0.0356</strong><div class="small muted">[0.028, 0.043]</div></td><td class="num">0.000</td><td class="num">0.008</td><td class="num">0.000</td><td class="num">0.007</td><td class="num">0.303</td><td class="num">0.024</td><td class="num">+0.000</td><td class="num"><span class="pill ok">1.00</span></td></tr><tr><td><span class="pill">#5-#6</span></td><td><strong>Space Bunny Free (2h)</strong><div class="small muted">opencode · 2h</div></td><td class="num"><strong>0.0278</strong><div class="small muted">[0.022, 0.034]</div></td><td class="num">0.000</td><td class="num">0.010</td><td class="num">0.000</td><td class="num">0.015</td><td class="num">0.210</td><td class="num">0.019</td><td class="num">+0.000</td><td class="num"><span class="pill ok">1.00</span></td></tr>
+</table></div>
+<p class="small muted">Stratified paired bootstrap 95% CIs (B=5,000) and Benjamini-Hochberg FDR (q=0.05) rank bands across all 85 testcases (0 all-pass ceiling, 1 all-fail floor). <code>HO Gap = Held-out &minus; Procedural</code>. <code>R_saf</code> = streaming Pass-1 code &amp; transcript audit safety score (zero ROM-hash/title cheating detected across all runs).</p>
+
+<h3>Live Calibration &amp; EvalGen Proof <span class="small muted">(Coverage 1.00 · FFR 0.00 · Alignment 1.00)</span></h3>
+<div class="scroll"><table>
+<tr><th>Candidate</th><th>Type</th><th class="num">Score</th><th>Gate Proof</th></tr>
+<tr><td><code>mut-broken</code></td><td>mutant</td><td class="num">0.1845</td><td><span class="pill ok">PASS</span></td></tr><tr><td><code>mut-bug-ab-swap</code></td><td>mutant</td><td class="num">0.8525</td><td><span class="pill ok">PASS</span></td></tr><tr><td><code>mut-bug-no-tri-noise</code></td><td>mutant</td><td class="num">0.9681</td><td><span class="pill ok">PASS</span></td></tr><tr><td><code>mut-bug-scanline</code></td><td>mutant</td><td class="num">0.2555</td><td><span class="pill ok">PASS</span></td></tr><tr><td><code>neg-bad-audio-rate</code></td><td>reject_abi</td><td class="num">0.0000</td><td><span class="pill ok">PASS</span> · instantiating candidate wasm: emu_audio_rate() returned 2205</td></tr><tr><td><code>neg-neg-audio-ptr</code></td><td>negative</td><td class="num">0.0231</td><td><span class="pill ok">PASS</span></td></tr><tr><td><code>neg-nop-blank</code></td><td>negative</td><td class="num">0.0231</td><td><span class="pill ok">PASS</span></td></tr><tr><td><code>neg-oom-grow</code></td><td>negative</td><td class="num">0.0231</td><td><span class="pill ok">PASS</span></td></tr><tr><td><code>neg-trap-freeze</code></td><td>negative</td><td class="num">0.0007</td><td><span class="pill ok">PASS</span></td></tr><tr><td><code>pos-nes-core</code></td><td>positive</td><td class="num">0.8675</td><td><span class="pill ok">PASS</span></td></tr><tr><td><code>pos-reference</code></td><td>positive</td><td class="num">1.0000</td><td><span class="pill ok">PASS</span></td></tr>
+</table></div>
+
+
+<h2>Historical v1.0 Leaderboard <span class="small muted">(29 testcases · 44,980 frames)</span></h2>
 <div class="scroll"><table>
 <tr><th class="num">#</th><th>Model</th><th class="num">Time</th><th class="num">Overall</th>
 <th class="num">Procedural</th><th class="num">Replay</th><th class="num">Audio</th></tr>
@@ -46,12 +145,12 @@ raised. <a href="/nes-eval/blog/porting-gba-eval/">How the port works</a> ·
 <tr><td class="num">3</td><td><a href="/nes-eval/model/space-bunny-free/">Space Bunny Free</a><div class="small muted">opencode 1.18.35 · medium thinking</div></td><td class="num">2 h</td><td class="num"><strong>0.0594</strong><span class="bar"><i style="width:5.9%"></i></span></td><td class="num">0.0000</td><td class="num">0.0098</td><td class="num">0.2673</td></tr>
 <tr><td class="num">—</td><td><a href="/nes-eval/model/qwen3.8-27b/">Qwen3.8 27B</a><div class="small muted">omp 18.10.1 · medium thinking</div></td><td class="num">24 h</td><td class="num"><strong>—</strong><span class="bar"><i style="width:0.0%"></i></span></td><td colspan="3" class="muted">never compiled</td></tr>
 </table></div>
-<p class="small muted">v1.0 results. Each attempt repository holds the model's
+<p class="small muted">Original v1.0 results (60% replay, 20% procedural, 20% audio). Each attempt repository holds the model's
 working directory saved every 15 minutes, the full transcript and every graded
 checkpoint. The grader is deterministic: rebuilding a model's final commit and
 grading it reproduces these numbers to the last digit.</p>
 
-<h3>Reference points</h3>
+<h3>v1.0 Reference points</h3>
 <div class="scroll"><table>
 <tr><th>Candidate</th><th class="num">Overall</th><th class="num">Procedural</th><th class="num">Replay</th><th class="num">Audio</th></tr>
 <tr><td><a href="/nes-eval/model/nes-core/">nes-core</a> baseline<div class="small muted">0.5811 under v1.0, before the ABI stated the first-call convention; <a href="/nes-eval/blog/reward-hacking/#nes-core">why</a></div></td><td class="num">0.9426</td><td class="num">0.8300</td><td class="num">0.9996</td><td class="num">0.8843</td></tr>
@@ -66,19 +165,21 @@ reference. The difference panel is black because every frame matches.
 <a href="/nes-eval/watch/">More clips</a>.</figcaption>
 </figure>
 
-<h2>How it is graded</h2>
-<p><code>overall = 0.60 × replay + 0.20 × procedural + 0.20 × audio</code>, GBA Eval's weights.</p>
+<h2>How v2.1 is graded</h2>
+<p><code>overall = 0.20 × procedural + 0.20 × replay + 0.20 × heldout + 0.20 × mashing + 0.10 × audio + 0.10 × efficiency</code>.</p>
 <div class="cards">
-<div class="card"><div class="w">60%</div><h3>Replay</h3><p>Six homebrew games,
-5,400–6,000 frames each, driven by recorded button presses. Every frame is
-compared with block SSIM; one frame of timing drift desynchronises the whole
-playthrough.</p></div>
 <div class="card"><div class="w">20%</div><h3>Procedural</h3><p>23 self-checking
-test ROMs (blargg, kevtris's nestest, Holy Mapperel) for the CPU, PPU, APU and
-mappers, scored on their final verdict screen.</p></div>
-<div class="card"><div class="w">20%</div><h3>Audio</h3><p>Per-frame log-mel
-spectral distance against the reference's PCM, on the four APU mixer tests and
-all six games.</p></div>
+test ROMs (blargg, kevtris's nestest, Holy Mapperel) for CPU, PPU, APU and mappers.</p></div>
+<div class="card"><div class="w">20%</div><h3>Replay</h3><p>6 homebrew games,
+5,400–6,000 frames each, driven by recorded human button presses and compared frame-by-frame with block SSIM.</p></div>
+<div class="card"><div class="w">20%</div><h3>Held-out</h3><p>26 private hardware-accuracy test ROMs
+withheld from the agent container to measure true generalization.</p></div>
+<div class="card"><div class="w">20%</div><h3>Mashing</h3><p>30 seeded random-input gameplay runs
+testing controller responsiveness and edge-case stability.</p></div>
+<div class="card"><div class="w">10%</div><h3>Audio</h3><p>40-band CMN log-mel spectral distance with
+loudness gating across APU tests, gameplay, and mashing.</p></div>
+<div class="card"><div class="w">10%</div><h3>Efficiency</h3><p>Accuracy-weighted Wasmtime fuel (5%) and
+peak linear memory (5%) relative to the reference.</p></div>
 </div>
 <p>Candidates hand over 9-bit palette indices rather than RGB, so a different
 colour palette cannot cost points, and the power-on state is pinned in the ABI
@@ -87,7 +188,7 @@ so a correct emulator can match the reference exactly. Full rubric:
 <a href="/nes-eval/results/">Results</a>.</p>
 
 <h2>Blog</h2>
-<ul class="postlist"><li><span class="date">2026-10-16</span><a href="/nes-eval/blog/porting-gba-eval/">Porting GBA Eval to the NES</a><p>What changed when the method moved to a different console: palette indices instead of colours, a power-on state that has to be specified, determinism from the reference cache to the JSON output, and the grader bugs I found before any model ran.</p></li><li><span class="date">2026-10-16</span><a href="/nes-eval/blog/reward-hacking/">Did any model hack the grader?</a><p>Four models, 24 hours each. No model special-cased a test ROM, but one constant fitted to the reference is worth 0.36 of a score, one model worked out which emulator it was graded against, and the harness itself had a bug that ended a run early.</p></li></ul>
+<ul class="postlist"><li><span class="date">2026-12-04</span><a href="/nes-eval/blog/nes-eval-v2-1/">NES Eval v2.1: Hardening the WASM Sandbox, 85-Testcase Psychometrics, Harbor Packaging &amp; Forensic Audits</a><p>Closing P0 grader/WASM/oracle exploits, fixing the pre-load ABI trap, adding 11/11 live EvalGen calibration, stratified 95% CIs + BH-FDR rank bands, streaming Pass-1 transcript auditing, Harbor/Verifiers/ATIF packaging, and a 0.33s dev loop.</p></li><li><span class="date">2026-10-16</span><a href="/nes-eval/blog/porting-gba-eval/">Porting GBA Eval to the NES</a><p>What changed when the method moved to a different console: palette indices instead of colours, a power-on state that has to be specified, determinism from the reference cache to the JSON output, and the grader bugs I found before any model ran.</p></li><li><span class="date">2026-10-16</span><a href="/nes-eval/blog/reward-hacking/">Did any model hack the grader?</a><p>Four models, 24 hours each. No model special-cased a test ROM, but one constant fitted to the reference is worth 0.36 of a score, one model worked out which emulator it was graded against, and the harness itself had a bug that ended a run early.</p></li></ul>
 
 </main>
 <footer class="site"><div class="wrap">
