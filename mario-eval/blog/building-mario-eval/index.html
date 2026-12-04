@@ -132,6 +132,33 @@ document.querySelectorAll(".chart").forEach(function(c){
       hi(null);
     });
   });
+  c.querySelectorAll("svg.pareto-chart").forEach(function(svg){
+    var xh=svg.querySelector(".xhair"),yh=svg.querySelector(".yhair"),dot=svg.querySelector(".hdot");
+    var pts=svg.querySelectorAll("circle[data-ptip]");
+    svg.addEventListener("mousemove",function(ev){
+      if(!pts.length)return;
+      var r=svg.getBoundingClientRect(),vb=svg.viewBox.baseVal;
+      var mx=(ev.clientX-r.left)/r.width*vb.width,my=(ev.clientY-r.top)/r.height*vb.height;
+      var best=null,bd=1e9;
+      pts.forEach(function(p){
+        var d=Math.hypot(+p.getAttribute("cx")-mx,+p.getAttribute("cy")-my);
+        if(d<bd){bd=d;best=p;}
+      });
+      if(best&&bd<55){
+        var cx=best.getAttribute("cx"),cy=best.getAttribute("cy");
+        if(xh){xh.setAttribute("x1",cx);xh.setAttribute("x2",cx);xh.hidden=false;}
+        if(yh){yh.setAttribute("y1",cy);yh.setAttribute("y2",cy);yh.hidden=false;}
+        if(dot){dot.setAttribute("cx",cx);dot.setAttribute("cy",cy);dot.setAttribute("fill",best.getAttribute("fill"));dot.hidden=false;}
+        if(tip)tip.textContent=best.getAttribute("data-ptip");
+      }
+    });
+    svg.addEventListener("mouseleave",function(){
+      if(xh)xh.hidden=true;
+      if(yh)yh.hidden=true;
+      if(dot)dot.hidden=true;
+      if(tip)tip.textContent="";
+    });
+  });
 });
 document.querySelectorAll(".lb-exp").forEach(function(b){b.addEventListener("click",function(){
   var d=b.closest(".lb-card").querySelector(".lb-detail");d.hidden=!d.hidden;b.textContent=d.hidden?"Expand":"Collapse";
