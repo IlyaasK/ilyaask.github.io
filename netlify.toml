@@ -116,3 +116,24 @@
   for = "/nes-eval/play/nes_palette.pal"
   [headers.values]
     Content-Type = "application/octet-stream"
+
+# NES Harbor: explicit nested CSS & JSON MIME types overriding the /* catch-all.
+[[headers]]
+  for = "/nes-harbor/style.css"
+  [headers.values]
+    Content-Type = "text/css; charset=utf-8"
+
+[[headers]]
+  for = "/nes-harbor/data/*.json"
+  [headers.values]
+    Content-Type = "application/json; charset=utf-8"
+
+[[headers]]
+  for = "/nes-harbor/data/tasks/*.json"
+  [headers.values]
+    Content-Type = "application/json; charset=utf-8"
+
+[[headers]]
+  for = "/nes-harbor/data/traces/*.json"
+  [headers.values]
+    Content-Type = "application/json; charset=utf-8"
