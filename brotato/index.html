@@ -4,52 +4,314 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Brotato RL · Ilyaas Kapadia</title>
-<meta name="description" content="A bit-exact C/CUDA Brotato simulator and a reinforcement-learning policy for Demon endless, trained with PufferLib 5 — playable in the browser." />
+<meta name="description" content="A 3.7M-SPS C/CUDA Brotato simulator and a 100B-step DeepSets + MinGRU + Pointer-Network RL policy for Demon Danger-5 Endless — playable in your browser." />
 <style>
-body{max-width:760px;margin:40px auto;padding:0 18px;font:16px/1.55 system-ui,sans-serif;color:#222;background:#fafafa}
-h1{margin-bottom:4px}video{width:100%;border-radius:8px;background:#111}
-table{border-collapse:collapse;width:100%;margin:12px 0}td,th{border-bottom:1px solid #ddd;padding:6px 8px;text-align:left}
-code{background:#eee;padding:1px 4px;border-radius:3px}a{color:#0a58ca}
-.demo{position:relative;width:100%;aspect-ratio:3/2;border-radius:8px;overflow:hidden;background:#111}
-.demo iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.cap{color:#555;font-size:14px;margin-top:6px}
+  :root {
+    color-scheme: light dark;
+    --bg: #fafafa;
+    --fg: #1c1b1a;
+    --muted: #5c5855;
+    --card: #f0eeec;
+    --border: #d8d4d0;
+    --accent: #0a58ca;
+    --bar-bg: #181616;
+    --bar-fg: #ece8e4;
+    --btn-bg: #282424;
+    --btn-bdr: #443e3d;
+    --btn-act: #c93b4b;
+    --btn-act2: #1f6f54;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121110;
+      --fg: #ebe7e3;
+      --muted: #a39d98;
+      --card: #1c1a19;
+      --border: #302c2a;
+      --accent: #6cb2ff;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 34px auto 64px;
+    padding: 0 16px;
+    font: 16px/1.6 system-ui, -apple-system, sans-serif;
+    color: var(--fg);
+    background: var(--bg);
+    max-width: 1040px;
+  }
+  .prose { max-width: 780px; margin: 0 auto; }
+  h1 { margin: 0 0 4px; font-size: 30px; letter-spacing: -0.02em; }
+  h2 { margin: 28px 0 10px; font-size: 21px; letter-spacing: -0.01em; }
+  p { margin: 10px 0; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 0.9em;
+  }
+  .stage-card {
+    margin: 18px auto 10px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #121010;
+    border: 1px solid #322c2a;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 12px;
+    background: var(--bar-bg);
+    color: var(--bar-fg);
+    border-bottom: 1px solid #2d2827;
+    font-size: 13px;
+  }
+  .toolbar-bottom {
+    border-bottom: 0;
+    border-top: 1px solid #2d2827;
+  }
+  .tgroup {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+  }
+  .tlabel {
+    color: #9f9893;
+    font-size: 12px;
+    margin-right: 3px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  button.tbtn, a.tbtn {
+    appearance: none;
+    background: var(--btn-bg);
+    color: #e8e4e0;
+    border: 1px solid var(--btn-bdr);
+    border-radius: 6px;
+    padding: 5px 10px;
+    font: 600 12.5px/1.2 system-ui, -apple-system, sans-serif;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.12s, border-color 0.12s;
+  }
+  button.tbtn:hover, a.tbtn:hover {
+    background: #363030;
+    border-color: #665d5b;
+  }
+  button.tbtn.active {
+    background: var(--btn-act);
+    border-color: #ff7b89;
+    color: #fff;
+  }
+  button.tbtn.active-alt {
+    background: var(--btn-act2);
+    border-color: #55d6a3;
+    color: #fff;
+  }
+  .status-pill {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    color: #8ee8c8;
+    background: #1f2926;
+    border: 1px solid #314a43;
+    padding: 4px 9px;
+    border-radius: 99px;
+  }
+  .demo {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #121010;
+  }
+  .demo iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  .cap {
+    color: var(--muted);
+    font-size: 14px;
+    margin: 8px auto 0;
+    max-width: 780px;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 14px 0;
+    font-size: 15px;
+  }
+  td, th {
+    border-bottom: 1px solid var(--border);
+    padding: 8px 10px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { font-weight: 600; }
+  ul { padding-left: 20px; }
+  li { margin: 7px 0; }
+  video { width: 100%; border-radius: 8px; background: #111; margin-top: 6px; }
 </style>
 </head>
 <body>
-<h1>Brotato RL</h1>
-<p>A reinforcement-learning environment for <b>Brotato</b> (Demon, Danger 5, endless mode), built in a 12-hour hackathon with <a href="https://github.com/PufferAI/PufferLib">PufferLib 5</a>. Code: <a href="https://github.com/IlyaasK/brotato-rl">github.com/IlyaasK/brotato-rl</a>.</p>
 
-<h2>Play it</h2>
-<div class="demo"><iframe src="/brotato/game.html" title="Brotato simulator"></iframe></div>
-<p class="cap">The same C simulator, compiled to WebAssembly, playing a 10B-step Demon endless Danger-5 policy at 60&nbsp;Hz. Click the canvas first so it takes the keyboard: <b>WASD / arrow keys</b> drive the same 8-way action space, so you can take over from the policy at any moment. <a href="/brotato/game.html">Open full window</a>.</p>
+<div class="prose">
+  <h1>Brotato RL</h1>
+  <p>A C/CUDA reinforcement-learning environment and <b>100B-step</b> policy for <b>Brotato</b> (Demon, Danger&nbsp;5, Endless mode), trained on a single RTX&nbsp;5070 with <a href="https://github.com/PufferAI/PufferLib">PufferLib&nbsp;5</a> and evaluated directly inside the unmodified retail Godot&nbsp;3.7 game. Code: <a href="https://github.com/IlyaasK/brotato-rl">github.com/IlyaasK/brotato-rl</a>.</p>
+</div>
 
-<h2>What it is</h2>
-<ul>
-<li><b>Simulator:</b> a C reimplementation of the game that runs on CPU and CUDA. GPU and CPU results are bit-identical on every state field (20,000 steps &times; 32 envs, every field compared, padding included).</li>
-<li><b>Checked against the real game:</b> a Godot mod drives the real game headless and records every frame. The simulator replays those recordings and matches value for value: the discrete half of the 203-value observation (masks, counts, ids, levels, wave flags) is <b>exact</b> over 827 ticks &mdash; 0 of 130,666 values differ &mdash; and the continuous half is within 1 float32 ULP (max 9.15e-07, none above 1e-06).</li>
-<li><b>Honest bound:</b> the game does not reproduce itself. Two runs with identical seed, pack and actions diverge from each other by <b>0.0656</b> in observations and <b>3.29&nbsp;px</b> in enemy positions (and by up to two waves in outcome), so our agreement with any one run is far tighter than the game's agreement with itself.</li>
-<li><b>Full action space:</b> 31 actions covering movement, buying weapons, items, pets and structures, reroll, lock, ban, recycle, combine, level-ups and crates, with a per-phase action mask. The observation has 203 values.</li>
-<li><b>Training speed:</b> <b>2.2M</b> env steps/s at 4,096 environments, rising to <b>3.9M</b> at 6,144&ndash;7,168 on one RTX&nbsp;5070; a 1B-step run takes 16 minutes, the 10B-step policy below took 3h20m.</li>
-</ul>
+<div class="stage-card">
+  <div class="toolbar">
+    <div class="tgroup">
+      <span class="tlabel">Jump to</span>
+      <button class="tbtn scen active" data-wave="1" onclick="sendCmd('jump', 1, this)">Wave 1 (Fresh)</button>
+      <button class="tbtn scen" data-wave="11" onclick="sendCmd('jump', 11, this)">Wave 11 (Elite)</button>
+      <button class="tbtn scen" data-wave="20" onclick="sendCmd('jump', 20, this)">Wave 20 (Dual Bosses)</button>
+      <button class="tbtn scen" data-wave="32" onclick="sendCmd('jump', 32, this)">Wave 32 (Endless)</button>
+    </div>
+    <div class="tgroup">
+      <span class="status-pill" id="live-pill">Loading WASM…</span>
+      <a class="tbtn" href="/brotato/game.html" target="_blank" rel="noopener">Full Window ↗</a>
+    </div>
+  </div>
 
-<h2>Results so far</h2>
-<table>
-<tr><th></th><th>Result</th></tr>
-<tr><td>Real-game recordings, matching frame for frame</td><td>up to ticks 1977 / 1551 / 1854 (of 3,600 / 3,600 / 2,799), every recorded action matching</td></tr>
-<tr><td>Policy in the simulator</td><td>reaches wave &asymp;3 in the training sweep after 1B steps; 6 weapon slots filled, buys weapons, items and pets</td></tr>
-<tr><td>Same policy in the real game (10B steps)</td><td><b>4.33 waves on average</b> over seeds 1&ndash;3 on both the mid and final checkpoints (best 6), with the simulator matching the game's wave count exactly on 8 of 11 seed pairs</td></tr>
-<tr><td>Reward</td><td>+1 per wave completed, plus potential-based shaping from the <a href="https://brotato.wiki.spellsandguns.com/ArosRising%27s_Guide_to_Endless_Mode">endless-mode guide</a>: harvesting and luck first, the pruner &rarr; potato thrower &rarr; excalibur weapon ladder, Max-HP scaling (materials deliberately unshaped, since paying for <i>holding</i> gold fights the snowball)</td></tr>
-</table>
+  <div class="demo">
+    <iframe id="game-frame" src="/brotato/game.html" title="Brotato RL WebAssembly Demo" allow="autoplay; fullscreen"></iframe>
+  </div>
 
-<h2>Earlier clip</h2>
-<video src="/brotato/demon_policy.mp4" controls autoplay muted loop playsinline></video>
-<p class="cap">A 1B-step policy playing the desktop simulator, before the browser build.</p>
+  <div class="toolbar toolbar-bottom">
+    <div class="tgroup">
+      <span class="tlabel">Speed</span>
+      <button class="tbtn spd" data-spd="0" onclick="sendCmd('speed', 0)">⏸</button>
+      <button class="tbtn spd" data-spd="1" onclick="sendCmd('speed', 1)">0.5×</button>
+      <button class="tbtn spd active" data-spd="2" onclick="sendCmd('speed', 2)">1×</button>
+      <button class="tbtn spd" data-spd="3" onclick="sendCmd('speed', 3)">2×</button>
+      <button class="tbtn spd" data-spd="4" onclick="sendCmd('speed', 4)" title="4x combat + instant shop">4× Fast</button>
+    </div>
+    <div class="tgroup">
+      <button class="tbtn active-alt" id="btn-auto" onclick="toggleAuto()">AI Autopilot: ON</button>
+      <button class="tbtn active-alt" id="btn-brain" onclick="toggleBrain()">AI Brain HUD: ON</button>
+      <button class="tbtn active-alt" id="btn-cam" onclick="toggleCam()">Camera: Follow</button>
+    </div>
+  </div>
+</div>
 
-<h2>Notes</h2>
-<ul>
-<li>The sprites in the demo above were extracted from the author's own copy of the game; the simulator and its repository ship no game art, and they build and run with primitive-shape fallbacks when it is absent.</li>
-<li>No animation data is in the numeric core: each enemy and weapon draws a single frame, so walk/idle/death clips are not played, and per-kind sprite offsets are not applied (tall bosses sit slightly lower than in the game).</li>
-<li>The browser build is single-threaded, which is irrelevant for play.</li>
-</ul>
+<p class="cap">
+  Live C++ simulator + <b>612.5K-parameter DeepSets &rarr; MinGRU &rarr; Pointer-Network</b> policy compiled to WebAssembly.
+  In the shop, the AI pauses ~0.45s per move and highlights what it is buying, locking, banning, or combining.
+  <b>Take over anytime:</b> press <b>WASD / Arrow keys</b> to dodge manually, or switch to <b>Manual Mode</b> (`M`) to click shop cards yourself while the <b>AI Brain HUD</b> (`B`) shows live action probabilities, Critic value <i>V(s)</i>, and the 8&times;3 polar threat radar.
+</p>
+
+<div class="prose">
+  <h2>Results (100B Timesteps · Single RTX 5070)</h2>
+  <table>
+    <tr><th>Benchmark</th><th>Measured Result</th></tr>
+    <tr>
+      <td><b>Unmodified Retail Game</b><br><span style="color:var(--muted);font-size:13.5px;">Brotato v1.1.14.6 (Godot 3.7, Danger 5 Endless, seeds 1&ndash;8)</span></td>
+      <td><b>22.63 mean wave</b> (<code>[20, 35, 29, 12, 20, 14, 26, 25]</code>) &mdash; <b>100%</b> (8/8) Wave 11 Elite clear rate, <b>75%</b> (6/8) reach Wave 20 Dual Bosses, <b>50%</b> (4/8) full Danger-5 Campaign + Endless wins, peak <b>Wave 35 (12,722 kills)</b>; up from 4.33 waves in the 10B baseline</td>
+    </tr>
+    <tr>
+      <td><b>Fast Simulator (<code>brotato_fast</code>)</b><br><span style="color:var(--muted);font-size:13.5px;">Fixed-seed 64-episode evaluation</span></td>
+      <td><b>35.08 mean wave</b>, <b>84.4%</b> Wave 20+ win rate, rolling training peak <b>Wave 75.08</b> (91,763 kills); executes the Wave 25+ Ghost Scepter &rarr; Endless weapon pivot autonomously</td>
+    </tr>
+    <tr>
+      <td><b>Training Throughput</b><br><span style="color:var(--muted);font-size:13.5px;">8,192 parallel GPU envs, BF16 Tensor Cores + CUDA Graphs</span></td>
+      <td><b>3.3M &ndash; 3.7M env steps/s</b> in 7.8&nbsp;GiB VRAM on one RTX&nbsp;5070 (<b>100B</b> steps in 8h&nbsp;23m)</td>
+    </tr>
+    <tr>
+      <td><b>Oracle Parity Simulator (<code>ocean/brotato</code>)</b><br><span style="color:var(--muted);font-size:13.5px;">Frame-by-frame replay vs. recorded retail Godot traces</span></td>
+      <td>Discrete observation fields <b>100% exact</b> over 827 ticks (0 / 130,666 diffs); continuous fields within <b>1 float32 ULP</b> (&le;&nbsp;9.15e-07) &mdash; tighter than two runs of Godot with the same seed</td>
+    </tr>
+  </table>
+
+  <h2>How It Works</h2>
+  <ul>
+    <li><b>Two-tier C/CUDA simulation + Sim2Real bridge:</b> <code>ocean/brotato</code> is a bit-exact reference transcription of Brotato&rsquo;s GDScript and physics used as an oracle; <code>ocean/brotato_fast</code> compresses per-env state to ~22&nbsp;KB in GPU SoA layout with 1-warp-per-env SMEM-cached combat kernels, dual-stream CUDA-Graph interwave execution, and a survivor-verified GPU frontier curriculum. A headless Godot mod (<code>rlbridge-headlessrl</code>) + C++ inference sidecar evaluates checkpoints directly in the real Steam binary.</li>
+    <li><b>Structured 448-float observation &amp; permutation-invariant network:</b> Instead of a flat MLP over raw slots, the policy encodes an <code>8&times;3&times;4</code> egocentric polar radar, split flying bullets vs. oriented slash/pillar boss telegraphs (with exact detonation timers), 6 weapon slots, and 4 interwave offers using <b>count-aware DeepSets</b> (<code>[MaxPool || SumPool/&radic;K]</code>, <i>D</i>=32) + <code>RMSNorm</code> into a 2-layer residual <b>MinGRU</b> (<i>H</i>=256).</li>
+    <li><b>Factored 6-head Pointer-Network Decoder &amp; Decoupled Critic:</b> Action selection factors into a primary verb head (8-way move + hold, buy, 1-way lock, ban, combine/recycle, reroll, start wave, level-up, crate take/recycle) plus <i>D</i>=32 scaled dot-product pointer heads directly attending over the live shop/weapon embeddings, paired with a decoupled 2-layer GELU Critic MLP trained with V-trace (<code>&gamma; = 0.9995</code>) and 4&times; interwave policy-gradient scaling.</li>
+    <li><b>Emergent Demon Endless play:</b> Demon converts 50% of unspent materials into Max HP at wave end and spends Max HP directly in the shop. The trained policy farms permanent Max HP with 6 Ghost Scepters down to 1&nbsp;HP in early shops, uses Ban tokens to thin trap items (<i>Weird Ghost</i>, <i>Handcuffs</i>), locks high-tier items for <i>Fish Hook</i> curse rolls, side-steps elite slash/pillar telegraphs, and stacks <i>Padding</i> + <i>Tardigrades</i> into Wave&nbsp;30+ Endless.</li>
+  </ul>
+
+  <h2>Earlier 1B-Step Hackathon Baseline</h2>
+  <video src="/brotato/demon_policy.mp4" controls muted loop playsinline></video>
+  <p class="cap">An early 1B-step policy (~Wave 4) playing the initial primitive-HUD desktop viewer before the DeepSets + Pointer-Network architecture and retail-graphics WebAssembly port.</p>
+
+  <h2>Notes</h2>
+  <ul>
+    <li>The sprites, tiles, and font in the browser demo above were extracted locally from the author&rsquo;s licensed copy of Brotato for interactive visualization; <a href="https://github.com/IlyaasK/brotato-rl">github.com/IlyaasK/brotato-rl</a> ships zero proprietary game art and builds cleanly with vector-shape fallbacks.</li>
+    <li>Hotkeys inside the canvas: <code>WASD</code> / <code>Arrows</code> move, <code>Space</code> pause, <code>B</code> toggle AI Brain HUD, <code>C</code> toggle Follow/Arena camera, <code>M</code> toggle AI Autopilot vs. Manual play, <code>1</code>&ndash;<code>4</code> jump to Wave 1 / 11 / 20 / 32.</li>
+  </ul>
+</div>
+
+<script>
+  const frame = document.getElementById('game-frame');
+  let state = { speed: 2, autopilot: true, brain: true, camera: true };
+
+  function post(cmd, val) {
+    if (frame && frame.contentWindow) {
+      frame.contentWindow.postMessage({ cmd, val }, '*');
+    }
+  }
+
+  function sendCmd(cmd, val, btn) {
+    post(cmd, val);
+    if (cmd === 'jump') {
+      document.querySelectorAll('.tbtn.scen').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    } else if (cmd === 'speed') {
+      state.speed = val;
+      syncToolbar();
+    }
+  }
+
+  function toggleAuto() { state.autopilot = !state.autopilot; post('autopilot', state.autopilot); syncToolbar(); }
+  function toggleBrain() { state.brain = !state.brain; post('brain', state.brain); syncToolbar(); }
+  function toggleCam() { state.camera = !state.camera; post('camera', state.camera); syncToolbar(); }
+
+  function syncToolbar() {
+    document.querySelectorAll('.tbtn.spd').forEach(b => {
+      b.classList.toggle('active', parseInt(b.dataset.spd, 10) === state.speed);
+    });
+    const bAuto = document.getElementById('btn-auto');
+    bAuto.textContent = 'AI Autopilot: ' + (state.autopilot ? 'ON' : 'OFF (Manual)');
+    bAuto.classList.toggle('active-alt', state.autopilot);
+
+    const bBrain = document.getElementById('btn-brain');
+    bBrain.textContent = 'AI Brain HUD: ' + (state.brain ? 'ON' : 'OFF');
+    bBrain.classList.toggle('active-alt', state.brain);
+
+    const bCam = document.getElementById('btn-cam');
+    bCam.textContent = 'Camera: ' + (state.camera ? 'Follow' : 'Full Arena');
+    bCam.classList.toggle('active-alt', state.camera);
+  }
+
+  window.addEventListener('message', function(ev) {
+    const d = ev.data;
+    if (!d || typeof d !== 'object') return;
+    if (d.type === 'btf_ready') {
+      document.getElementById('live-pill').textContent = 'Wave 1 · Combat';
+    } else if (d.type === 'btf_status') {
+      state.speed = d.speed;
+      state.autopilot = d.autopilot;
+      state.brain = d.brain;
+      state.camera = d.camera;
+      syncToolbar();
+      const pnames = ['Combat', 'Shop', 'Level-Up / Crate'];
+      const ph = pnames[d.phase] || 'Combat';
+      document.getElementById('live-pill').textContent =
+        (d.speed === 0 ? 'PAUSED · ' : '') + 'Wave ' + d.wave + ' · ' + ph;
+    }
+  });
+</script>
 </body>
 </html>
