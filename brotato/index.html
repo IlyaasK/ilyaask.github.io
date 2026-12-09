@@ -160,7 +160,6 @@
   th { font-weight: 600; }
   ul { padding-left: 20px; }
   li { margin: 7px 0; }
-  video { width: 100%; border-radius: 8px; background: #111; margin-top: 6px; }
 </style>
 </head>
 <body>
@@ -218,7 +217,7 @@
     <tr><th>Benchmark</th><th>Measured Result</th></tr>
     <tr>
       <td><b>Unmodified Retail Game</b><br><span style="color:var(--muted);font-size:13.5px;">Brotato v1.1.14.6 (Godot 3.7, Danger 5 Endless, seeds 1&ndash;8)</span></td>
-      <td><b>22.63 mean wave</b> (<code>[20, 35, 29, 12, 20, 14, 26, 25]</code>) &mdash; <b>100%</b> (8/8) Wave 11 Elite clear rate, <b>75%</b> (6/8) reach Wave 20 Dual Bosses, <b>50%</b> (4/8) full Danger-5 Campaign + Endless wins, peak <b>Wave 35 (12,722 kills)</b>; up from 4.33 waves in the 10B baseline</td>
+      <td><b>22.63 mean wave</b> (<code>[20, 35, 29, 12, 20, 14, 26, 25]</code>) &mdash; <b>100%</b> (8/8) Wave 11 Elite clear rate, <b>75%</b> (6/8) reach Wave 20 Dual Bosses, <b>50%</b> (4/8) full Danger-5 Campaign + Endless wins, peak <b>Wave 35 (12,722 kills)</b></td>
     </tr>
     <tr>
       <td><b>Fast Simulator (<code>brotato_fast</code>)</b><br><span style="color:var(--muted);font-size:13.5px;">Fixed-seed 64-episode evaluation</span></td>
@@ -241,10 +240,6 @@
     <li><b>Factored 6-head Pointer-Network Decoder &amp; Decoupled Critic:</b> Action selection factors into a primary verb head (8-way move + hold, buy, 1-way lock, ban, combine/recycle, reroll, start wave, level-up, crate take/recycle) plus <i>D</i>=32 scaled dot-product pointer heads directly attending over the live shop/weapon embeddings, paired with a decoupled 2-layer GELU Critic MLP trained with V-trace (<code>&gamma; = 0.9995</code>) and 4&times; interwave policy-gradient scaling.</li>
     <li><b>Emergent Demon Endless play:</b> Demon converts 50% of unspent materials into Max HP at wave end and spends Max HP directly in the shop. The trained policy farms permanent Max HP with 6 Ghost Scepters down to 1&nbsp;HP in early shops, uses Ban tokens to thin trap items (<i>Weird Ghost</i>, <i>Handcuffs</i>), locks high-tier items for <i>Fish Hook</i> curse rolls, side-steps elite slash/pillar telegraphs, and stacks <i>Padding</i> + <i>Tardigrades</i> into Wave&nbsp;30+ Endless.</li>
   </ul>
-
-  <h2>Earlier 1B-Step Hackathon Baseline</h2>
-  <video src="/brotato/demon_policy.mp4" controls muted loop playsinline></video>
-  <p class="cap">An early 1B-step policy (~Wave 4) playing the initial primitive-HUD desktop viewer before the DeepSets + Pointer-Network architecture and retail-graphics WebAssembly port.</p>
 
   <h2>Notes</h2>
   <ul>
