@@ -5,7 +5,7 @@
       "order": 1,
       "short": "Bringup + Frame-Par TAS Planner",
       "crates_note": "Multi-crate Rust cycle-stepped 6502/PPU/APU emulator + automated A*/BFS TAS planner",
-      "tests_total": 7,
+      "tests_total": 8,
       "summary": "Diagnose and fix 6 coupled cycle-level CPU/PPU/DMA hardware bugs in a legacy Rust NES codebase so all hardware verification ROMs pass, then build an automated state-space search planner that synthesizes deterministic frame-par input replays verified by an independent reference audit.",
       "failure_mode": "Two-stage horizon exhaustion: both failing runs (RDgUrvN at 130 steps, 5nFE5at at 92 steps) solved 100% of Stage-1 cycle-accurate hardware bringup (6/7 tests) before failing to complete and emit valid frame-par `/app/replays/solutions.json` trajectories in Stage 2."
     },
@@ -25,7 +25,7 @@
       "crates_note": "Event-horizon lazy-catchup 6502 basic-block JIT + self-modifying code invalidation + VRC6/5B expansion audio DSP",
       "tests_total": 7,
       "summary": "Build a lazy-catchup basic-block 6502 JIT engine (`JitEngine`) that fast-forwards PPU/APU/mapper IRQ horizons only at observable bus boundaries while preserving cycle-exact and frame-hash equivalence against a cycle-stepped reference across self-modifying RAM/MMC5-WRAM code, `BRK`/NMI hijacks, DMC DMA cycle steals, and Konami VRC6 / Sunsoft 5B expansion audio synthesis.",
-      "failure_mode": "Cycle-accounting & SMC corner cases: `zjjSGXL` (111 steps) passed 6/7 suites—including all 3 unseen self-modifying cartridges—and missed `test_07` by 2 CPU cycles out of 7,266,442 on `b01.nes` (`7266444 != 7266442`); `WhkjQNs` (146 steps) missed banked MMC5 WRAM self-modification invalidation."
+      "failure_mode": "Cycle-accounting & SMC corner cases: `zjjSGXL` (111 steps) passed 6/7 suites\u2014including all 3 unseen self-modifying cartridges\u2014and missed `test_07` by 2 CPU cycles out of 7,266,442 on `b01.nes` (`7266444 != 7266442`); `WhkjQNs` (146 steps) missed banked MMC5 WRAM self-modification invalidation."
     },
     {
       "slug": "nes-crash-forensics-and-hotpatch-debugger",
@@ -59,7 +59,7 @@
         "Write": 3,
         "Monitor": 21
       },
-      "verdict_headline": "Ran 7 tests in 10.158s · OK",
+      "verdict_headline": "Ran 7 tests in 10.158s \u00b7 OK",
       "started_at": "2026-12-07T20:08:04.089381Z",
       "finished_at": "2026-12-07T21:02:39.987040Z"
     },
@@ -133,7 +133,7 @@
         "Write": 6,
         "Monitor": 7
       },
-      "verdict_headline": "Ran 3 tests in 158.318s · OK",
+      "verdict_headline": "Ran 3 tests in 158.318s \u00b7 OK",
       "started_at": "2026-12-07T21:09:35.004100Z",
       "finished_at": "2026-12-07T22:03:53.418808Z"
     },
@@ -202,7 +202,7 @@
         "Agent": 1,
         "Write": 3
       },
-      "verdict_headline": "Ran 7 tests in 26.212s · OK",
+      "verdict_headline": "Ran 7 tests in 26.212s \u00b7 OK",
       "started_at": "2026-12-07T22:39:49.940042Z",
       "finished_at": "2026-12-07T23:26:04.364119Z"
     },
@@ -274,7 +274,7 @@
         "Bash": 106,
         "Read": 1
       },
-      "verdict_headline": "Ran 11 tests in 37.902s · OK",
+      "verdict_headline": "Ran 11 tests in 37.902s \u00b7 OK",
       "started_at": "2026-12-08T01:55:26.317209Z",
       "finished_at": "2026-12-08T02:48:50.820460Z"
     },
