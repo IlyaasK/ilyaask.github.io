@@ -98,6 +98,13 @@ test("homepage stays HTML for browsers and advertises Vary: Accept", async () =>
   assert.match(html, /<h1>Ilyaas Kapadia<\/h1>/);
 });
 
+test("unsupported Accept types get 406 on the homepage", async () => {
+  const response = await get("/", "application/json");
+  assert.equal(response.status, 406);
+  assert.equal(response.headers.get("content-type"), "text/plain; charset=utf-8");
+  assert.match(response.headers.get("vary"), /Accept/);
+});
+
 test("homepage HTML has sequential headings and complete metadata", async () => {
   const html = await (await get("/", "text/html")).text();
 
@@ -111,6 +118,7 @@ test("homepage HTML has sequential headings and complete metadata", async () => 
   assert.match(html, /<link rel="canonical" href="https:\/\/ilya\.as\/">/);
   assert.match(html, /<meta property="og:type" content="website">/);
   assert.match(html, /<meta property="og:image" content="https:\/\/ilya\.as\/images\/og-card\.png">/);
+  assert.match(html, /<link rel="alternate" type="text\/markdown" href="https:\/\/ilya\.as\/index\.md">/);
 
   const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(
     (match) => JSON.parse(match[1]),

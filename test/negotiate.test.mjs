@@ -6,6 +6,8 @@ import handler from "../netlify/edge-functions/agent-friendly.ts";
 import { HOMEPAGE_MARKDOWN } from "../netlify/edge-lib/homepage.mjs";
 import {
   MARKDOWN_CONTENT_TYPE,
+  NOT_ACCEPTABLE_BODY,
+  acceptsPage,
   appendVary,
   markdown404,
   parseAccept,
@@ -74,6 +76,20 @@ test("prefersMarkdown negotiates only when Markdown is at least as preferred", (
   assert.equal(prefersMarkdown(""), false);
 });
 
+test("acceptsPage rejects types the page cannot represent", () => {
+  assert.equal(acceptsPage(""), true);
+  assert.equal(acceptsPage("*/*"), true);
+  assert.equal(acceptsPage("text/*"), true);
+  assert.equal(acceptsPage("text/html"), true);
+  assert.equal(acceptsPage("text/markdown"), true);
+  assert.equal(acceptsPage("text/markdown, text/html;q=0.8"), true);
+  assert.equal(acceptsPage("application/json"), false);
+  assert.equal(acceptsPage("image/png"), false);
+  assert.equal(acceptsPage("text/plain"), false);
+  assert.equal(acceptsPage("text/html;q=0"), false);
+  assert.ok(NOT_ACCEPTABLE_BODY.length > 20);
+});
+
 test("appendVary adds Accept without dropping or duplicating values", () => {
   assert.equal(appendVary("Accept-Encoding", "Accept"), "Accept-Encoding, Accept");
   assert.equal(appendVary("accept-encoding, accept", "Accept"), "accept-encoding, accept");
@@ -119,6 +135,25 @@ test("homepage honours a stronger HTML preference", async () => {
     contextFor("/"),
   );
 
+  assert.match(response.headers.get("content-type"), /^text\/html/);
+});
+
+test("homepage returns 406 for unsupported Accept types", async () => {
+  const response = await handler(request("/", "application/json"), contextFor("/"));
+
+  assert.equal(response.status, 406);
+  assert.equal(response.headers.get("content-type"), "text/plain; charset=utf-8");
+  assert.match(response.headers.get("vary"), /(^|,\s*)Accept(,|$)/i);
+  assert.match(await response.text(), /406 Not Acceptable/);
+});
+
+test("404 stays a 404 even for unsupported Accept types", async () => {
+  const response = await handler(
+    request("/missing", "application/json"),
+    contextFor("/missing", { missing: true }),
+  );
+
+  assert.equal(response.status, 404);
   assert.match(response.headers.get("content-type"), /^text\/html/);
 });
 

@@ -47,6 +47,26 @@ export function prefersMarkdown(accept) {
   return markdown >= qualityFor(entries, "text/html");
 }
 
+const PAGE_TYPES = ["text/html", "text/markdown"];
+
+// True when the client can accept one of the page representations, or when it
+// expresses no preference at all. Used to return 406 for unsupported types.
+export function acceptsPage(accept) {
+  if (!accept || !accept.trim()) return true;
+  const entries = parseAccept(accept);
+  if (entries.length === 0) return true;
+  return entries.some(
+    (entry) =>
+      entry.q > 0 &&
+      (entry.type === "*/*" ||
+        entry.type === "text/*" ||
+        PAGE_TYPES.includes(entry.type)),
+  );
+}
+
+export const NOT_ACCEPTABLE_BODY =
+  "406 Not Acceptable: this URL serves text/html by default and text/markdown for Accept: text/markdown. See https://ilya.as/llms.txt for what is available.\n";
+
 // Add a value to a Vary header without dropping or duplicating existing ones.
 export function appendVary(current, value) {
   const wanted = value.toLowerCase();
