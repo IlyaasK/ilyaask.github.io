@@ -38,3 +38,9 @@ pre {
 .twitter-tweet {
   margin: 1.5em 0;
 }
+
+/* Homepage section headings use h2 for a valid outline but keep the h3 look. */
+.home-section {
+  font-size: 1.17em;
+  margin: 1em 0;
+}

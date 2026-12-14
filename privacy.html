@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Privacy | Ilyaas Kapadia</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Privacy notes for ilya.as: no cookies, no analytics, no accounts; what Netlify logs and what the /learn progress feature stores.">
+<link rel="canonical" href="https://ilya.as/privacy">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<h1><a href="index.html">Ilyaas Kapadia</a></h1>
+<hr>
+<h2>Privacy</h2>
+<p><em>Last updated: 2026-12-14</em></p>
+<p>
+ilya.as is a static personal site. It has no accounts, no sign-in, no
+advertising, no third-party analytics, and no tracking cookies or pixels. I do
+not build profiles of visitors or sell data.
+</p>
+
+<h3>What is processed when you visit</h3>
+<p>
+The site is hosted by Netlify, which delivers pages and keeps standard
+operational logs. Those logs can include your IP address, user agent, requested
+URL, referrer, and timestamp. They are used to serve and secure the site, not to
+identify you. Netlify's own handling is described in the
+<a href="https://www.netlify.com/privacy/">Netlify privacy policy</a>.
+</p>
+
+<h3>The /learn progress tracker</h3>
+<p>
+The unlisted <a href="/learn/">/learn</a> page has checkboxes for a study plan.
+Your checkbox state is saved in your browser's <code>localStorage</code> so it
+survives a reload, and it is also synced to a shared Netlify Blob through
+<code>/api/progress</code> so it matches across your devices. The stored payload
+is only checkbox keys and a 1/0 flag: no name, email, account, or device
+identifier is attached. Because the store is shared, another visitor to /learn
+sees the same checkmarks. Clearing site data for ilya.as removes the local copy;
+email me if you want the shared copy reset.
+</p>
+
+<h3>Email</h3>
+<p>
+If you email <a href="mailto:kapadiiy@mail.uc.edu">kapadiiy@mail.uc.edu</a>, I
+keep the message and the address you wrote from so I can reply and follow up.
+Ask me to delete a thread and I will.
+</p>
+
+<h3>External links</h3>
+<p>
+Pages here link to GitHub, LinkedIn, X, Netlify, and other sites. Once you follow
+one of those links, that site's privacy policy applies instead of this one.
+</p>
+
+<h3>Questions</h3>
+<p>
+For anything about this page, including a request to delete something I hold,
+email <a href="mailto:kapadiiy@mail.uc.edu">kapadiiy@mail.uc.edu</a>.
+</p>
+
+<hr>
+<p>
+<a href="index.html">Home</a> | <a href="/about">About</a> | <a href="/contact">Contact</a> | <a href="/blog/">Writing</a> | <a href="/privacy">Privacy</a> | <a href="mailto:kapadiiy@mail.uc.edu">Email</a>
+</p>
+</body>
+</html>

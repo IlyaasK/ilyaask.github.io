@@ -56,3 +56,5 @@ Allow: /
 
 User-agent: *
 Allow: /
+
+Sitemap: https://ilya.as/sitemap.xml

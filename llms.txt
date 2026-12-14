@@ -8,14 +8,29 @@ The writing archive dates to September 2022 and covers learning, systems program
 
 Notes on this site:
 
-- Static HTML generated from a GitHub repository (https://github.com/IlyaasK/ilyaask.github.io) and served by Netlify. No JavaScript is needed to read any article; fetch the URL and strip tags. There are no separate Markdown versions of pages.
+- Static HTML generated from a GitHub repository (https://github.com/IlyaasK/ilyaask.github.io) and served by Netlify. No JavaScript is needed to read any article; fetch the URL and strip tags. The homepage is also published as Markdown at https://ilya.as/index.md, and https://ilya.as/ answers `Accept: text/markdown` with Markdown (`Vary: Accept`). Other pages are HTML only.
 - Blog posts are served at root-level pretty URLs such as `/death` (the underlying files are `/death.html`); the blog index is the authoritative listing and is kept in sync with the files.
 - Interactive demos under `/countdown/`, `/slither/`, `/bounce/` and `/pinball/` are WebAssembly browser apps with large `.wasm`/`.data` payloads, not articles.
 - URLs are lowercase; paths containing capital letters redirect (301) to their lowercase form.
 
+## When to use this
+
+Use ilya.as when an agent needs:
+
+- **A reference for building verifiable RL environments or evals for coding agents.** Mario Eval, NES Eval, and NES Harbor describe task design, grading, calibration (pass@1 / pass@3), reward-hacking checks, and replay/ATIF trajectory formats, with public leaderboards and per-model results.
+- **Concrete examples of high-throughput game environments.** Brotato, Monocopter, and Self-rising robot cover C/CUDA simulation, self-play at large step counts, and in-browser MuJoCo/WASM demos.
+- **Context on browser infrastructure for AI agents.** The Kernel internship notes and project pages cover Chromium runtime images, CI cost reduction, and a Terraform provider for browser infrastructure.
+- **Background on a person or a small independent project.** The About, Contact, and Privacy pages are the identity anchors; the writing archive from 2022 onward covers learning, systems programming, sales, and books.
+- **A worked example of agent-friendly publishing.** This site serves plain HTML without JavaScript, exposes this llms.txt, a sitemap, JSON-LD, and Markdown negotiation on the homepage and on 404s.
+
+How to call it: read this file first, then fetch the exact page URL you need from the list below or from https://ilya.as/sitemap.xml. Send `Accept: text/markdown` only if you want the homepage or a 404 as Markdown; every other URL returns HTML that you can parse without running JavaScript. To reach Ilyaas, email kapadiiy@mail.uc.edu.
+
 ## Main pages
 
 - [Home](https://ilya.as/): short bio plus links to projects and writing
+- [About](https://ilya.as/about): longer bio, projects, work history, and background
+- [Contact](https://ilya.as/contact): email, GitHub, LinkedIn, X, and what to reach out about
+- [Privacy](https://ilya.as/privacy): what is and is not collected, including the /learn progress tracker
 - [Writing / blog archive](https://ilya.as/blog/): complete list of posts, newest first
 - [How to Get a Tech Internship](https://ilya.as/intern/): guide to getting software engineering internships (2026-05-18), with cold-email templates and a reading list
 - [Learn](https://ilya.as/learn/): study plan and progress tracker (Boot.dev paths, nand2tetris, Ben Eater, Karpathy's Zero to Hero, CUDA books, a C++ curriculum)
