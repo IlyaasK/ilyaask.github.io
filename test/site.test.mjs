@@ -144,6 +144,21 @@ test("missing pages keep the HTML 404 for browsers", async () => {
   assert.match(await response.text(), /404 - Page not found/);
 });
 
+test("/others/ starts with an h1 and carries Article JSON-LD", async () => {
+  const response = await get("/others/");
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.equal([...html.matchAll(/<h([1-6])[\s>]/g)][0][1], "1");
+  assert.match(html, /<h1 class="hero-brand">Others<\/h1>/);
+
+  const block = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  assert.ok(block, "JSON-LD block is present");
+  const data = JSON.parse(block[1]);
+  assert.equal(data["@type"], "Article");
+  assert.equal(data.author.name, "Ilyaas Kapadia");
+  assert.equal(data.url, "https://ilya.as/others/");
+});
+
 test("llms.txt documents when to use the site", async () => {
   const response = await get("/llms.txt");
   assert.equal(response.status, 200);
