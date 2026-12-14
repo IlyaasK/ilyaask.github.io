@@ -31,6 +31,7 @@ Notes on this site:
 - [Bounce](https://ilya.as/bounce): Nokia's 2001 Bounce rebuilt for the browser, played by a trained RL policy (speedrun policy for all 11 levels, in progress)
 - [Pinball](https://ilya.as/pinball): Space Cadet Pinball with a trained agent policy
 - [terraform-provider-kernel](https://github.com/kernel/terraform-provider-kernel): Terraform provider for Kernel's browser infrastructure (contributed during his internship)
+- [Others](https://ilya.as/others/): the 2026 Forbes 400 re-ranked by wealth created for others, calculated as current company value minus the person's own Forbes net worth; includes methodology, source links, and the Tobi Lütke / David Senra clip that inspired it
 
 ## Work and internship
 

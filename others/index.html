@@ -1,0 +1,3087 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Forbes 400, Ranked by Wealth Created for Others</title>
+<meta name="description" content="The 2026 Forbes 400, re-ranked by the wealth each person created for everyone else instead of the wealth they kept. Jensen Huang's idea, via Tobi Lütke and David Senra.">
+<link rel="canonical" href="https://ilya.as/others/">
+<meta property="og:title" content="The Forbes 400, Ranked by Wealth Created for Others">
+<meta property="og:description" content="The 2026 Forbes 400, re-ranked by the wealth each person created for everyone else instead of the wealth they kept.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ilya.as/others/">
+<link rel="stylesheet" href="/style.css">
+<style>
+  :root {
+    --accent: #1d4ed8;
+    --accent-soft: color-mix(in srgb, var(--accent) 10%, transparent);
+    --muted: color-mix(in srgb, CanvasText 62%, transparent);
+    --line: color-mix(in srgb, CanvasText 14%, transparent);
+    --line-strong: color-mix(in srgb, CanvasText 28%, transparent);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --accent: #7aa2ff; }
+  }
+  body { max-width: 900px; }
+  .top { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 2.2rem; font-size: 0.95rem; }
+  .top a { color: var(--muted); text-decoration: none; }
+  .top a:hover { color: CanvasText; }
+  .kicker { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); font-weight: 650; margin: 0 0 0.6rem; }
+  h1 { font-size: clamp(1.9rem, 4.5vw, 2.6rem); line-height: 1.08; letter-spacing: -0.025em; margin: 0 0 0.7rem; }
+  .dek { font-size: 1.08rem; color: var(--muted); margin: 0 0 1.6rem; max-width: 46rem; }
+  .callout {
+    border: 1px solid var(--line-strong);
+    border-left: 3px solid var(--accent);
+    background: var(--accent-soft);
+    padding: 0.9rem 1.1rem;
+    margin: 1.6rem 0 1.8rem;
+    border-radius: 0 6px 6px 0;
+    font-size: 0.98rem;
+  }
+  .callout p { margin: 0.35rem 0; }
+  .callout .math { font-variant-numeric: tabular-nums; font-weight: 650; }
+  .stats { display: flex; flex-wrap: wrap; gap: 0.5rem 1.4rem; margin: 0 0 1.2rem; font-size: 0.9rem; color: var(--muted); }
+  .stats strong { color: CanvasText; font-weight: 650; }
+  .table-wrap { overflow-x: auto; border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong); }
+  table { border-collapse: collapse; width: 100%; font-size: 0.9rem; min-width: 660px; }
+  thead th {
+    text-align: left; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--muted); font-weight: 650; padding: 0.55rem 0.5rem; border-bottom: 1px solid var(--line-strong);
+    white-space: nowrap;
+  }
+  thead th.num { text-align: right; }
+  tbody td { padding: 0.62rem 0.5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover td { background: color-mix(in srgb, CanvasText 3%, transparent); }
+  td.rank { font-variant-numeric: tabular-nums; color: var(--muted); width: 2.2rem; }
+  tr.top3 td.rank { color: var(--accent); font-weight: 750; }
+  tr.top3 td.person strong { color: var(--accent); }
+  td.person { min-width: 10rem; }
+  td.person strong { font-weight: 600; }
+  td.company { color: var(--muted); font-size: 0.86rem; min-width: 12rem; }
+  td.company .meta { display: block; font-size: 0.76rem; opacity: 0.82; margin-top: 0.1rem; white-space: nowrap; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td.big { font-weight: 700; font-size: 0.95rem; }
+  td.own { color: var(--muted); }
+  td.frank { color: var(--muted); }
+  .table-note { font-size: 0.78rem; color: var(--muted); margin: 0.55rem 0 2.2rem; }
+  h2 { font-size: 1.35rem; letter-spacing: -0.015em; margin: 2.6rem 0 0.7rem; }
+  h3 { font-size: 1.05rem; margin: 1.6rem 0 0.4rem; }
+  p, li { max-width: 46rem; }
+  .method p, .method li { font-size: 0.95rem; }
+  .method li { margin: 0.35rem 0; }
+  blockquote {
+    margin: 1.2rem 0; padding: 0.2rem 0 0.2rem 1rem; border-left: 2px solid var(--line-strong);
+    color: color-mix(in srgb, CanvasText 82%, transparent); font-size: 1rem;
+  }
+  blockquote p { margin: 0.5rem 0; }
+  blockquote cite { display: block; font-style: normal; font-size: 0.82rem; color: var(--muted); margin-top: 0.6rem; }
+  details { margin: 2.4rem 0 1rem; border-top: 1px solid var(--line-strong); padding-top: 1.2rem; }
+  summary { cursor: pointer; font-weight: 650; font-size: 1rem; }
+  summary span { color: var(--muted); font-weight: 400; }
+  details .table-wrap { margin-top: 1rem; }
+  details table { min-width: 720px; }
+  details td, details th { padding: 0.45rem 0.5rem; }
+  details td.person { min-width: 12rem; }
+  td.why { color: var(--muted); font-size: 0.8rem; min-width: 14rem; }
+  footer { margin-top: 3rem; padding-top: 1.2rem; border-top: 1px solid var(--line); font-size: 0.9rem; color: var(--muted); }
+  footer a { color: inherit; }
+  @media (max-width: 640px) {
+    body { margin: 26px auto; font-size: 16px; }
+    .top { margin-bottom: 1.4rem; }
+    h1 { font-size: 1.9rem; }
+    .dek { font-size: 1rem; }
+    table { font-size: 0.84rem; }
+  }
+</style>
+</head>
+<body>
+<div class="top">
+  <a href="/">ilya.as</a>
+  <a href="https://www.youtube.com/watch?v=w0oOxs0WKNk&amp;t=1013s">the clip &nearr;</a>
+</div>
+
+<p class="kicker">The 2026 Forbes 400, re-ranked</p>
+<h1>Wealth created for others</h1>
+<p class="dek">Forbes ranks the richest Americans by what they kept. This ranks them by what their companies created for everyone else.</p>
+
+<div class="callout">
+  <p><strong>The idea.</strong> In a conversation with David Senra, Tobi L&uuml;tke relayed a thought from Jensen Huang: the Forbes 400 is a harmful competition, because it measures what a person has. It should measure what a person created.</p>
+  <p>Bezos's version: Amazon is worth $2.7 trillion. He owns $378 billion of it. So he created <span class="math">$2.35 trillion for other people</span>.</p>
+  <p>This is that list, for all 400 members of the 2026 Forbes 400. 93 people can be scored. The other 307 are heirs, investors, employees, sports owners, or founders of companies we could not value.</p>
+</div>
+
+<div class="stats">
+  <span><strong>93</strong> people scored</span>
+  <span><strong>307</strong> unranked</span>
+  <span>Company values as of <strong>December 2026</strong></span>
+  <span>Forbes data as of <strong>September 4, 2026</strong></span>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Person</th>
+        <th>Company</th>
+        <th class="num">Wealth for others</th>
+        <th class="num">Own net worth</th>
+        <th class="num">Forbes</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="top3">
+        <td class="rank">1</td>
+        <td class="person"><strong>Bill Gates</strong></td>
+        <td class="company">Microsoft<span class="meta">$3.27T</span></td>
+        <td class="num big">$3.15T</td>
+        <td class="num own">$116B</td>
+        <td class="num frank">#14</td>
+      </tr>
+      <tr class="top3">
+        <td class="rank">2</td>
+        <td class="person"><strong>Jensen Huang</strong></td>
+        <td class="company">Nvidia<span class="meta">$3.06T</span></td>
+        <td class="num big">$2.86T</td>
+        <td class="num own">$199B</td>
+        <td class="num frank">#8</td>
+      </tr>
+      <tr class="top3">
+        <td class="rank">3</td>
+        <td class="person"><strong>Elon Musk</strong></td>
+        <td class="company">Tesla + SpaceX<span class="meta">$3.35T combined · xAI excluded</span></td>
+        <td class="num big">$2.44T</td>
+        <td class="num own">$908B</td>
+        <td class="num frank">#1</td>
+      </tr>
+      <tr class="top10">
+        <td class="rank">4</td>
+        <td class="person"><strong>Jeff Bezos</strong></td>
+        <td class="company">Amazon<span class="meta">$2.73T</span></td>
+        <td class="num big">$2.35T</td>
+        <td class="num own">$378B</td>
+        <td class="num frank">#2</td>
+      </tr>
+      <tr class="top10">
+        <td class="rank">5</td>
+        <td class="person"><strong>Mark Zuckerberg</strong></td>
+        <td class="company">Meta<span class="meta">$1.76T</span></td>
+        <td class="num big">$1.54T</td>
+        <td class="num own">$212B</td>
+        <td class="num frank">#6</td>
+      </tr>
+      <tr class="top10">
+        <td class="rank">6</td>
+        <td class="person"><strong>Sergey Brin</strong></td>
+        <td class="company">Alphabet<span class="meta">$3.25T · ½ share</span></td>
+        <td class="num big">$1.37T</td>
+        <td class="num own">$256B</td>
+        <td class="num frank">#5</td>
+      </tr>
+      <tr class="top10">
+        <td class="rank">7</td>
+        <td class="person"><strong>Larry Page</strong></td>
+        <td class="company">Alphabet<span class="meta">$3.25T · ½ share</span></td>
+        <td class="num big">$1.35T</td>
+        <td class="num own">$278B</td>
+        <td class="num frank">#3</td>
+      </tr>
+      <tr class="top10">
+        <td class="rank">8</td>
+        <td class="person"><strong>Warren Buffett</strong></td>
+        <td class="company">Berkshire Hathaway<span class="meta">$1.19T · built, not founded</span></td>
+        <td class="num big">$1.05T</td>
+        <td class="num own">$144B</td>
+        <td class="num frank">#10</td>
+      </tr>
+      <tr class="top10">
+        <td class="rank">9</td>
+        <td class="person"><strong>Arthur Blank</strong></td>
+        <td class="company">Home Depot<span class="meta">$345B</span></td>
+        <td class="num big">$332B</td>
+        <td class="num own">$13.2B</td>
+        <td class="num frank">#99</td>
+      </tr>
+      <tr class="top10">
+        <td class="rank">10</td>
+        <td class="person"><strong>Daniela Amodei</strong></td>
+        <td class="company">Anthropic<span class="meta">$1.62T · 1/6 share · private estimate</span></td>
+        <td class="num big">$255B</td>
+        <td class="num own">$15.5B</td>
+        <td class="num frank">#75</td>
+      </tr>
+      <tr class="">
+        <td class="rank">11</td>
+        <td class="person"><strong>Dario Amodei</strong></td>
+        <td class="company">Anthropic<span class="meta">$1.62T · 1/6 share · private estimate</span></td>
+        <td class="num big">$255B</td>
+        <td class="num own">$15.5B</td>
+        <td class="num frank">#75</td>
+      </tr>
+      <tr class="">
+        <td class="rank">12</td>
+        <td class="person"><strong>Jack Clark</strong></td>
+        <td class="company">Anthropic<span class="meta">$1.62T · 1/6 share · private estimate</span></td>
+        <td class="num big">$255B</td>
+        <td class="num own">$15.5B</td>
+        <td class="num frank">#75</td>
+      </tr>
+      <tr class="">
+        <td class="rank">13</td>
+        <td class="person"><strong>Jared Kaplan</strong></td>
+        <td class="company">Anthropic<span class="meta">$1.62T · 1/6 share · private estimate</span></td>
+        <td class="num big">$255B</td>
+        <td class="num own">$15.5B</td>
+        <td class="num frank">#75</td>
+      </tr>
+      <tr class="">
+        <td class="rank">14</td>
+        <td class="person"><strong>Sam McCandlish</strong></td>
+        <td class="company">Anthropic<span class="meta">$1.62T · 1/6 share · private estimate</span></td>
+        <td class="num big">$255B</td>
+        <td class="num own">$15.5B</td>
+        <td class="num frank">#75</td>
+      </tr>
+      <tr class="">
+        <td class="rank">15</td>
+        <td class="person"><strong>Tom Brown</strong></td>
+        <td class="company">Anthropic<span class="meta">$1.62T · 1/6 share · private estimate</span></td>
+        <td class="num big">$255B</td>
+        <td class="num own">$15.5B</td>
+        <td class="num frank">#75</td>
+      </tr>
+      <tr class="">
+        <td class="rank">16</td>
+        <td class="person"><strong>Reed Hastings</strong></td>
+        <td class="company">Netflix<span class="meta">$254B</span></td>
+        <td class="num big">$249B</td>
+        <td class="num own">$4.7B</td>
+        <td class="num frank">#367</td>
+      </tr>
+      <tr class="">
+        <td class="rank">17</td>
+        <td class="person"><strong>George Kurtz</strong></td>
+        <td class="company">CrowdStrike<span class="meta">$238B</span></td>
+        <td class="num big">$226B</td>
+        <td class="num own">$12.3B</td>
+        <td class="num frank">#110</td>
+      </tr>
+      <tr class="">
+        <td class="rank">18</td>
+        <td class="person"><strong>Charles Schwab</strong></td>
+        <td class="company">Charles Schwab<span class="meta">$156B</span></td>
+        <td class="num big">$141B</td>
+        <td class="num own">$14.9B</td>
+        <td class="num frank">#86</td>
+      </tr>
+      <tr class="">
+        <td class="rank">19</td>
+        <td class="person"><strong>Stephen Cohen</strong></td>
+        <td class="company">Palantir<span class="meta">$433B · 1/3 share</span></td>
+        <td class="num big">$138B</td>
+        <td class="num own">$6.7B</td>
+        <td class="num frank">#256</td>
+      </tr>
+      <tr class="">
+        <td class="rank">20</td>
+        <td class="person"><strong>Adam Foroughi</strong></td>
+        <td class="company">AppLovin<span class="meta">$149B</span></td>
+        <td class="num big">$137B</td>
+        <td class="num own">$11.7B</td>
+        <td class="num frank">#124</td>
+      </tr>
+      <tr class="">
+        <td class="rank">21</td>
+        <td class="person"><strong>Weili Dai</strong></td>
+        <td class="company">Marvell<span class="meta">$134B</span></td>
+        <td class="num big">$129B</td>
+        <td class="num own">$4.8B</td>
+        <td class="num frank">#356</td>
+      </tr>
+      <tr class="">
+        <td class="rank">22</td>
+        <td class="person"><strong>Alexander Karp</strong></td>
+        <td class="company">Palantir<span class="meta">$433B · 1/3 share</span></td>
+        <td class="num big">$126B</td>
+        <td class="num own">$18.8B</td>
+        <td class="num frank">#63</td>
+      </tr>
+      <tr class="">
+        <td class="rank">23</td>
+        <td class="person"><strong>Marc Benioff</strong></td>
+        <td class="company">Salesforce<span class="meta">$131B</span></td>
+        <td class="num big">$121B</td>
+        <td class="num own">$9.7B</td>
+        <td class="num frank">#160</td>
+      </tr>
+      <tr class="">
+        <td class="rank">24</td>
+        <td class="person"><strong>Peter Thiel</strong></td>
+        <td class="company">Palantir<span class="meta">$433B · 1/3 share</span></td>
+        <td class="num big">$109B</td>
+        <td class="num own">$35.4B</td>
+        <td class="num frank">#28</td>
+      </tr>
+      <tr class="">
+        <td class="rank">25</td>
+        <td class="person"><strong>Matthew Prince</strong></td>
+        <td class="company">Cloudflare<span class="meta">$111B</span></td>
+        <td class="num big">$103B</td>
+        <td class="num own">$8.3B</td>
+        <td class="num frank">#199</td>
+      </tr>
+      <tr class="">
+        <td class="rank">26</td>
+        <td class="person"><strong>Larry Ellison</strong></td>
+        <td class="company">Oracle<span class="meta">$303B</span></td>
+        <td class="num big">$99.0B</td>
+        <td class="num own">$204B</td>
+        <td class="num frank">#7</td>
+      </tr>
+      <tr class="">
+        <td class="rank">27</td>
+        <td class="person"><strong>Palmer Luckey</strong></td>
+        <td class="company">Anduril<span class="meta">$90.0B · private estimate</span></td>
+        <td class="num big">$84.1B</td>
+        <td class="num own">$5.9B</td>
+        <td class="num frank">#287</td>
+      </tr>
+      <tr class="">
+        <td class="rank">28</td>
+        <td class="person"><strong>Ernest Garcia III</strong></td>
+        <td class="company">Carvana<span class="meta">$86.0B</span></td>
+        <td class="num big">$74.6B</td>
+        <td class="num own">$11.4B</td>
+        <td class="num frank">#134</td>
+      </tr>
+      <tr class="">
+        <td class="rank">29</td>
+        <td class="person"><strong>Scott Cook</strong></td>
+        <td class="company">Intuit<span class="meta">$73.1B</span></td>
+        <td class="num big">$67.9B</td>
+        <td class="num own">$5.2B</td>
+        <td class="num frank">#325</td>
+      </tr>
+      <tr class="">
+        <td class="rank">30</td>
+        <td class="person"><strong>Thomas Frist, Jr. &amp; family</strong></td>
+        <td class="company">HCA Healthcare<span class="meta">$101B</span></td>
+        <td class="num big">$66.9B</td>
+        <td class="num own">$33.6B</td>
+        <td class="num frank">#32</td>
+      </tr>
+      <tr class="">
+        <td class="rank">31</td>
+        <td class="person"><strong>Ion Stoica</strong></td>
+        <td class="company">Databricks<span class="meta">$190B · 1/3 share · private estimate</span></td>
+        <td class="num big">$56.3B</td>
+        <td class="num own">$7.0B</td>
+        <td class="num frank">#245</td>
+      </tr>
+      <tr class="">
+        <td class="rank">32</td>
+        <td class="person"><strong>Matei Zaharia</strong></td>
+        <td class="company">Databricks<span class="meta">$190B · 1/3 share · private estimate</span></td>
+        <td class="num big">$56.3B</td>
+        <td class="num own">$7.0B</td>
+        <td class="num frank">#245</td>
+      </tr>
+      <tr class="">
+        <td class="rank">33</td>
+        <td class="person"><strong>Richard Kinder</strong></td>
+        <td class="company">Kinder Morgan<span class="meta">$69.1B</span></td>
+        <td class="num big">$56.2B</td>
+        <td class="num own">$12.9B</td>
+        <td class="num frank">#100</td>
+      </tr>
+      <tr class="">
+        <td class="rank">34</td>
+        <td class="person"><strong>Ali Ghodsi</strong></td>
+        <td class="company">Databricks<span class="meta">$190B · 1/3 share · private estimate</span></td>
+        <td class="num big">$55.7B</td>
+        <td class="num own">$7.6B</td>
+        <td class="num frank">#224</td>
+      </tr>
+      <tr class="">
+        <td class="rank">35</td>
+        <td class="person"><strong>Michael Xie</strong></td>
+        <td class="company">Fortinet<span class="meta">$127B · ½ share</span></td>
+        <td class="num big">$54.5B</td>
+        <td class="num own">$9.1B</td>
+        <td class="num frank">#177</td>
+      </tr>
+      <tr class="">
+        <td class="rank">36</td>
+        <td class="person"><strong>Ken Xie &amp; family</strong></td>
+        <td class="company">Fortinet<span class="meta">$127B · ½ share</span></td>
+        <td class="num big">$53.0B</td>
+        <td class="num own">$10.6B</td>
+        <td class="num frank">#147</td>
+      </tr>
+      <tr class="">
+        <td class="rank">37</td>
+        <td class="person"><strong>Greg Brockman</strong></td>
+        <td class="company">OpenAI<span class="meta">$852B · 1/11 share · private estimate</span></td>
+        <td class="num big">$52.0B</td>
+        <td class="num own">$25.5B</td>
+        <td class="num frank">#45</td>
+      </tr>
+      <tr class="">
+        <td class="rank">38</td>
+        <td class="person"><strong>Charles Butt</strong></td>
+        <td class="company">Publix<span class="meta">$63.0B · private estimate · third-generation builder</span></td>
+        <td class="num big">$51.7B</td>
+        <td class="num own">$11.3B</td>
+        <td class="num frank">#137</td>
+      </tr>
+      <tr class="">
+        <td class="rank">39</td>
+        <td class="person"><strong>Min Kao &amp; family</strong></td>
+        <td class="company">Garmin<span class="meta">$53.1B</span></td>
+        <td class="num big">$44.4B</td>
+        <td class="num own">$8.7B</td>
+        <td class="num frank">#190</td>
+      </tr>
+      <tr class="">
+        <td class="rank">40</td>
+        <td class="person"><strong>Peter Gassner</strong></td>
+        <td class="company">Veeva Systems<span class="meta">$43.3B</span></td>
+        <td class="num big">$38.6B</td>
+        <td class="num own">$4.7B</td>
+        <td class="num frank">#367</td>
+      </tr>
+      <tr class="">
+        <td class="rank">41</td>
+        <td class="person"><strong>Jack Dorsey</strong></td>
+        <td class="company">Block<span class="meta">$45.1B</span></td>
+        <td class="num big">$37.4B</td>
+        <td class="num own">$7.7B</td>
+        <td class="num frank">#218</td>
+      </tr>
+      <tr class="">
+        <td class="rank">42</td>
+        <td class="person"><strong>Pablo Legorreta</strong></td>
+        <td class="company">Royalty Pharma<span class="meta">$39.8B</span></td>
+        <td class="num big">$34.2B</td>
+        <td class="num own">$5.6B</td>
+        <td class="num frank">#306</td>
+      </tr>
+      <tr class="">
+        <td class="rank">43</td>
+        <td class="person"><strong>Tom Golisano</strong></td>
+        <td class="company">Paychex<span class="meta">$39.4B</span></td>
+        <td class="num big">$33.0B</td>
+        <td class="num own">$6.4B</td>
+        <td class="num frank">#264</td>
+      </tr>
+      <tr class="">
+        <td class="rank">44</td>
+        <td class="person"><strong>Pierre Omidyar</strong></td>
+        <td class="company">eBay<span class="meta">$46.4B</span></td>
+        <td class="num big">$33.0B</td>
+        <td class="num own">$13.4B</td>
+        <td class="num frank">#96</td>
+      </tr>
+      <tr class="">
+        <td class="rank">45</td>
+        <td class="person"><strong>Jay Chaudhry</strong></td>
+        <td class="company">Zscaler<span class="meta">$42.3B</span></td>
+        <td class="num big">$32.6B</td>
+        <td class="num own">$9.7B</td>
+        <td class="num frank">#160</td>
+      </tr>
+      <tr class="">
+        <td class="rank">46</td>
+        <td class="person"><strong>Joe Gebbia</strong></td>
+        <td class="company">Airbnb<span class="meta">$113B · 1/3 share</span></td>
+        <td class="num big">$28.0B</td>
+        <td class="num own">$9.7B</td>
+        <td class="num frank">#160</td>
+      </tr>
+      <tr class="">
+        <td class="rank">47</td>
+        <td class="person"><strong>Ray Davis</strong></td>
+        <td class="company">Energy Transfer<span class="meta">$64.5B · ½ share</span></td>
+        <td class="num big">$27.6B</td>
+        <td class="num own">$4.6B</td>
+        <td class="num frank">#375</td>
+      </tr>
+      <tr class="">
+        <td class="rank">48</td>
+        <td class="person"><strong>David Duffield</strong></td>
+        <td class="company">Workday<span class="meta">$39.0B</span></td>
+        <td class="num big">$27.5B</td>
+        <td class="num own">$11.5B</td>
+        <td class="num frank">#132</td>
+      </tr>
+      <tr class="">
+        <td class="rank">49</td>
+        <td class="person"><strong>Nathan Blecharczyk</strong></td>
+        <td class="company">Airbnb<span class="meta">$113B · 1/3 share</span></td>
+        <td class="num big">$25.8B</td>
+        <td class="num own">$11.9B</td>
+        <td class="num frank">#119</td>
+      </tr>
+      <tr class="">
+        <td class="rank">50</td>
+        <td class="person"><strong>Brian Chesky</strong></td>
+        <td class="company">Airbnb<span class="meta">$113B · 1/3 share</span></td>
+        <td class="num big">$25.1B</td>
+        <td class="num own">$12.6B</td>
+        <td class="num frank">#103</td>
+      </tr>
+      <tr class="">
+        <td class="rank">51</td>
+        <td class="person"><strong>Phil Knight &amp; family</strong></td>
+        <td class="company">Nike<span class="meta">$50.7B</span></td>
+        <td class="num big">$24.9B</td>
+        <td class="num own">$25.8B</td>
+        <td class="num frank">#44</td>
+      </tr>
+      <tr class="">
+        <td class="rank">52</td>
+        <td class="person"><strong>Thomas Peterffy</strong></td>
+        <td class="company">Interactive Brokers<span class="meta">$131B</span></td>
+        <td class="num big">$24.4B</td>
+        <td class="num own">$107B</td>
+        <td class="num frank">#15</td>
+      </tr>
+      <tr class="">
+        <td class="rank">53</td>
+        <td class="person"><strong>Michael Rubin</strong></td>
+        <td class="company">Fanatics<span class="meta">$35.0B · private estimate</span></td>
+        <td class="num big">$23.3B</td>
+        <td class="num own">$11.7B</td>
+        <td class="num frank">#124</td>
+      </tr>
+      <tr class="">
+        <td class="rank">54</td>
+        <td class="person"><strong>Vlad Tenev</strong></td>
+        <td class="company">Robinhood<span class="meta">$60.4B · ½ share</span></td>
+        <td class="num big">$23.1B</td>
+        <td class="num own">$7.1B</td>
+        <td class="num frank">#241</td>
+      </tr>
+      <tr class="">
+        <td class="rank">55</td>
+        <td class="person"><strong>Kelcy Warren</strong></td>
+        <td class="company">Energy Transfer<span class="meta">$64.5B · ½ share</span></td>
+        <td class="num big">$22.9B</td>
+        <td class="num own">$9.3B</td>
+        <td class="num frank">#170</td>
+      </tr>
+      <tr class="">
+        <td class="rank">56</td>
+        <td class="person"><strong>Baiju Bhatt</strong></td>
+        <td class="company">Robinhood<span class="meta">$60.4B · ½ share</span></td>
+        <td class="num big">$22.4B</td>
+        <td class="num own">$7.8B</td>
+        <td class="num frank">#217</td>
+      </tr>
+      <tr class="">
+        <td class="rank">57</td>
+        <td class="person"><strong>Daniel Gilbert</strong></td>
+        <td class="company">Rocket Companies<span class="meta">$44.1B</span></td>
+        <td class="num big">$21.2B</td>
+        <td class="num own">$22.9B</td>
+        <td class="num frank">#51</td>
+      </tr>
+      <tr class="">
+        <td class="rank">58</td>
+        <td class="person"><strong>Steven Hao</strong></td>
+        <td class="company">Cognition<span class="meta">$78.0B · 1/3 share · private estimate</span></td>
+        <td class="num big">$20.2B</td>
+        <td class="num own">$5.8B</td>
+        <td class="num frank">#293</td>
+      </tr>
+      <tr class="">
+        <td class="rank">59</td>
+        <td class="person"><strong>Eric Yuan &amp; family</strong></td>
+        <td class="company">Zoom<span class="meta">$25.3B</span></td>
+        <td class="num big">$19.5B</td>
+        <td class="num own">$5.8B</td>
+        <td class="num frank">#293</td>
+      </tr>
+      <tr class="">
+        <td class="rank">60</td>
+        <td class="person"><strong>Michael Intrator</strong></td>
+        <td class="company">CoreWeave<span class="meta">$22.9B</span></td>
+        <td class="num big">$17.2B</td>
+        <td class="num own">$5.7B</td>
+        <td class="num frank">#302</td>
+      </tr>
+      <tr class="">
+        <td class="rank">61</td>
+        <td class="person"><strong>Brian Armstrong</strong></td>
+        <td class="company">Coinbase<span class="meta">$25.8B</span></td>
+        <td class="num big">$16.9B</td>
+        <td class="num own">$8.9B</td>
+        <td class="num frank">#185</td>
+      </tr>
+      <tr class="">
+        <td class="rank">62</td>
+        <td class="person"><strong>Brett Adcock</strong></td>
+        <td class="company">Figure AI<span class="meta">$39.0B · private estimate</span></td>
+        <td class="num big">$15.6B</td>
+        <td class="num own">$23.4B</td>
+        <td class="num frank">#50</td>
+      </tr>
+      <tr class="">
+        <td class="rank">63</td>
+        <td class="person"><strong>Michael Bloomberg</strong></td>
+        <td class="company">Bloomberg LP<span class="meta">$110B · private estimate</span></td>
+        <td class="num big">$15.1B</td>
+        <td class="num own">$94.9B</td>
+        <td class="num frank">#16</td>
+      </tr>
+      <tr class="">
+        <td class="rank">64</td>
+        <td class="person"><strong>Charles Ergen</strong></td>
+        <td class="company">EchoStar<span class="meta">$27.4B</span></td>
+        <td class="num big">$14.6B</td>
+        <td class="num own">$12.8B</td>
+        <td class="num frank">#101</td>
+      </tr>
+      <tr class="">
+        <td class="rank">65</td>
+        <td class="person"><strong>Robert Pera</strong></td>
+        <td class="company">Ubiquiti<span class="meta">$44.1B</span></td>
+        <td class="num big">$14.5B</td>
+        <td class="num own">$29.6B</td>
+        <td class="num frank">#38</td>
+      </tr>
+      <tr class="">
+        <td class="rank">66</td>
+        <td class="person"><strong>August Troendle</strong></td>
+        <td class="company">Medpace<span class="meta">$16.8B</span></td>
+        <td class="num big">$12.4B</td>
+        <td class="num own">$4.4B</td>
+        <td class="num frank">#396</td>
+      </tr>
+      <tr class="">
+        <td class="rank">67</td>
+        <td class="person"><strong>Harold Hamm &amp; family</strong></td>
+        <td class="company">Continental Resources<span class="meta">$27.0B · private estimate · taken private in 2022</span></td>
+        <td class="num big">$8.0B</td>
+        <td class="num own">$19.0B</td>
+        <td class="num frank">#61</td>
+      </tr>
+      <tr class="">
+        <td class="rank">68</td>
+        <td class="person"><strong>John Bicket</strong></td>
+        <td class="company">Samsara<span class="meta">$24.0B · ½ share</span></td>
+        <td class="num big">$7.6B</td>
+        <td class="num own">$4.4B</td>
+        <td class="num frank">#396</td>
+      </tr>
+      <tr class="">
+        <td class="rank">69</td>
+        <td class="person"><strong>Sanjit Biswas</strong></td>
+        <td class="company">Samsara<span class="meta">$24.0B · ½ share</span></td>
+        <td class="num big">$7.5B</td>
+        <td class="num own">$4.5B</td>
+        <td class="num frank">#380</td>
+      </tr>
+      <tr class="">
+        <td class="rank">70</td>
+        <td class="person"><strong>John Sall</strong></td>
+        <td class="company">SAS Institute<span class="meta">$25.0B · ½ share · private estimate</span></td>
+        <td class="num big">$7.0B</td>
+        <td class="num own">$5.5B</td>
+        <td class="num frank">#311</td>
+      </tr>
+      <tr class="">
+        <td class="rank">71</td>
+        <td class="person"><strong>Edward Stack &amp; family</strong></td>
+        <td class="company">Dick&#x27;s Sporting Goods<span class="meta">$11.1B · built, not founded</span></td>
+        <td class="num big">$6.6B</td>
+        <td class="num own">$4.5B</td>
+        <td class="num frank">#380</td>
+      </tr>
+      <tr class="">
+        <td class="rank">72</td>
+        <td class="person"><strong>Diane Hendricks</strong></td>
+        <td class="company">ABC Supply<span class="meta">$30.0B · private estimate</span></td>
+        <td class="num big">$6.4B</td>
+        <td class="num own">$23.6B</td>
+        <td class="num frank">#48</td>
+      </tr>
+      <tr class="">
+        <td class="rank">73</td>
+        <td class="person"><strong>Edwin Chen</strong></td>
+        <td class="company">Surge AI<span class="meta">$24.0B · private estimate</span></td>
+        <td class="num big">$6.0B</td>
+        <td class="num own">$18.0B</td>
+        <td class="num frank">#65</td>
+      </tr>
+      <tr class="">
+        <td class="rank">74</td>
+        <td class="person"><strong>Chris Larsen</strong></td>
+        <td class="company">Ripple<span class="meta">$40.0B · 1/3 share · private estimate</span></td>
+        <td class="num big">$5.0B</td>
+        <td class="num own">$8.3B</td>
+        <td class="num frank">#199</td>
+      </tr>
+      <tr class="">
+        <td class="rank">75</td>
+        <td class="person"><strong>Abel Avellan</strong></td>
+        <td class="company">AST SpaceMobile<span class="meta">$9.6B</span></td>
+        <td class="num big">$4.8B</td>
+        <td class="num own">$4.8B</td>
+        <td class="num frank">#356</td>
+      </tr>
+      <tr class="">
+        <td class="rank">76</td>
+        <td class="person"><strong>Reinhold Schmieding</strong></td>
+        <td class="company">Arthrex<span class="meta">$10.0B · private estimate</span></td>
+        <td class="num big">$4.2B</td>
+        <td class="num own">$5.8B</td>
+        <td class="num frank">#293</td>
+      </tr>
+      <tr class="">
+        <td class="rank">77</td>
+        <td class="person"><strong>John Menard, Jr.</strong></td>
+        <td class="company">Menards<span class="meta">$20.0B · private estimate</span></td>
+        <td class="num big">$4.0B</td>
+        <td class="num own">$16.0B</td>
+        <td class="num frank">#74</td>
+      </tr>
+      <tr class="">
+        <td class="rank">78</td>
+        <td class="person"><strong>Jim Davis &amp; family</strong></td>
+        <td class="company">New Balance<span class="meta">$10.0B · private estimate</span></td>
+        <td class="num big">$3.3B</td>
+        <td class="num own">$6.7B</td>
+        <td class="num frank">#256</td>
+      </tr>
+      <tr class="">
+        <td class="rank">79</td>
+        <td class="person"><strong>Don Vultaggio &amp; family</strong></td>
+        <td class="company">Arizona Beverages<span class="meta">$8.0B · private estimate</span></td>
+        <td class="num big">$3.3B</td>
+        <td class="num own">$4.7B</td>
+        <td class="num frank">#367</td>
+      </tr>
+      <tr class="">
+        <td class="rank">80</td>
+        <td class="person"><strong>Joe Mansueto</strong></td>
+        <td class="company">Morningstar<span class="meta">$8.5B</span></td>
+        <td class="num big">$3.2B</td>
+        <td class="num own">$5.3B</td>
+        <td class="num frank">#318</td>
+      </tr>
+      <tr class="">
+        <td class="rank">81</td>
+        <td class="person"><strong>Ronald Wanek</strong></td>
+        <td class="company">Ashley Furniture<span class="meta">$10.0B · private estimate</span></td>
+        <td class="num big">$3.1B</td>
+        <td class="num own">$6.9B</td>
+        <td class="num frank">#251</td>
+      </tr>
+      <tr class="">
+        <td class="rank">82</td>
+        <td class="person"><strong>Patrick Ryan</strong></td>
+        <td class="company">Ryan Specialty<span class="meta">$12.0B</span></td>
+        <td class="num big">$2.6B</td>
+        <td class="num own">$9.4B</td>
+        <td class="num frank">#167</td>
+      </tr>
+      <tr class="">
+        <td class="rank">83</td>
+        <td class="person"><strong>Judy Faulkner</strong></td>
+        <td class="company">Epic Systems<span class="meta">$12.0B · private estimate</span></td>
+        <td class="num big">$2.4B</td>
+        <td class="num own">$9.6B</td>
+        <td class="num frank">#164</td>
+      </tr>
+      <tr class="">
+        <td class="rank">84</td>
+        <td class="person"><strong>Elizabeth Uihlein</strong></td>
+        <td class="company">Uline<span class="meta">$20.0B · ½ share · private estimate</span></td>
+        <td class="num big">$2.4B</td>
+        <td class="num own">$7.6B</td>
+        <td class="num frank">#224</td>
+      </tr>
+      <tr class="">
+        <td class="rank">85</td>
+        <td class="person"><strong>Marian Ilitch &amp; family</strong></td>
+        <td class="company">Little Caesars<span class="meta">$10.0B · private estimate</span></td>
+        <td class="num big">$2.4B</td>
+        <td class="num own">$7.6B</td>
+        <td class="num frank">#224</td>
+      </tr>
+      <tr class="">
+        <td class="rank">86</td>
+        <td class="person"><strong>Richard Uihlein</strong></td>
+        <td class="company">Uline<span class="meta">$20.0B · ½ share · private estimate</span></td>
+        <td class="num big">$2.4B</td>
+        <td class="num own">$7.6B</td>
+        <td class="num frank">#224</td>
+      </tr>
+      <tr class="">
+        <td class="rank">87</td>
+        <td class="person"><strong>Bert Beveridge</strong></td>
+        <td class="company">Tito&#x27;s Vodka<span class="meta">$8.0B · private estimate</span></td>
+        <td class="num big">$2.3B</td>
+        <td class="num own">$5.7B</td>
+        <td class="num frank">#302</td>
+      </tr>
+      <tr class="">
+        <td class="rank">88</td>
+        <td class="person"><strong>Gabe Newell</strong></td>
+        <td class="company">Valve<span class="meta">$12.0B · private estimate</span></td>
+        <td class="num big">$1.8B</td>
+        <td class="num own">$10.2B</td>
+        <td class="num frank">#153</td>
+      </tr>
+      <tr class="">
+        <td class="rank">89</td>
+        <td class="person"><strong>Lynda Resnick</strong></td>
+        <td class="company">The Wonderful Company<span class="meta">$15.0B · ½ share · private estimate</span></td>
+        <td class="num big">$1.7B</td>
+        <td class="num own">$5.8B</td>
+        <td class="num frank">#293</td>
+      </tr>
+      <tr class="">
+        <td class="rank">90</td>
+        <td class="person"><strong>Stewart Resnick</strong></td>
+        <td class="company">The Wonderful Company<span class="meta">$15.0B · ½ share · private estimate</span></td>
+        <td class="num big">$1.7B</td>
+        <td class="num own">$5.8B</td>
+        <td class="num frank">#293</td>
+      </tr>
+      <tr class="">
+        <td class="rank">91</td>
+        <td class="person"><strong>John Morris</strong></td>
+        <td class="company">Bass Pro Shops<span class="meta">$10.0B · private estimate</span></td>
+        <td class="num big">$1.7B</td>
+        <td class="num own">$8.3B</td>
+        <td class="num frank">#199</td>
+      </tr>
+      <tr class="">
+        <td class="rank">92</td>
+        <td class="person"><strong>James Goodnight</strong></td>
+        <td class="company">SAS Institute<span class="meta">$25.0B · ½ share · private estimate</span></td>
+        <td class="num big">$1.3B</td>
+        <td class="num own">$11.2B</td>
+        <td class="num frank">#139</td>
+      </tr>
+      <tr class="">
+        <td class="rank">93</td>
+        <td class="person"><strong>Jack Dangermond</strong></td>
+        <td class="company">Esri<span class="meta">$10.0B · private estimate</span></td>
+        <td class="num big">$0.6B</td>
+        <td class="num own">$9.4B</td>
+        <td class="num frank">#167</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<p class="table-note">Wealth for others = current company value &minus; the person's Forbes net worth. Co-founders among the Forbes 400 who built the same company together share credit equally. Private-company values are estimates. Values are rounded; they do not sum across rows because co-founders overlap.</p>
+
+<h2>How the math works</h2>
+<div class="method">
+<p>For each person, I took the company they built, valued it at its current public market cap or latest private valuation, and subtracted their own net worth from the Forbes 400. What is left is the share of the company owned by everyone else: employees, customers, investors, and the public.</p>
+<ul>
+  <li><strong>Who is scored.</strong> Founders and builders of operating companies. Heirs, hedge-fund and private-equity managers, real-estate owners, sports-team owners, and longtime employees are not scored, because the metric is about companies a person created or built.</li>
+  <li><strong>Co-founders.</strong> When several people on the Forbes 400 built the same company together, they split the company's credit equally: Page and Brin, Anthropic's six co-founders, Airbnb's three, Databricks' three, Palantir's three, and a few pairs. Early co-founders who left, or whose stake was small, are not credited with the company's later value.</li>
+  <li><strong>Private companies.</strong> Valued at the latest funding round, tender offer, or a conservative revenue multiple. These are labeled <em>private estimate</em> and are the softest numbers here.</li>
+  <li><strong>Negative results.</strong> If Forbes says someone is worth more than the company, the formula goes negative. Rather than pretend they destroyed wealth, they are left unranked. Michael Dell is the main case: Forbes puts him at $263 billion, above Dell's $188 billion market cap.</li>
+  <li><strong>Berkshire Hathaway.</strong> Buffett did not found Berkshire, but he built it over sixty years. He is included with that caveat. Ballmer, Schmidt, and other early employees are not.</li>
+  <li><strong>Sold and merged companies.</strong> The Broadcom co-founders are not credited with today's Broadcom, which is the former Avago. WhatsApp, Oculus, and other companies that were sold are not credited with their acquirer's value.</li>
+</ul>
+<p>This is an opinionated estimate, not an accounting statement. Company value is not the same as value created, and a founder's net worth includes assets outside the company. The point is the direction of the comparison, not the third decimal place.</p>
+</div>
+
+<blockquote>
+  <p>&ldquo;He thinks that the Forbes 400 list is actually like really detrimental to society because it's like&hellip; this person has 200 or 100 or 50 and it's like makes us some kind of competition. He goes, there should be a list of how much wealth the entrepreneur has created.&hellip; Amazon's worth $2 trillion. I own 200 billion of that 2 trillion, which means I created one or I helped create 1.8 trillion for others.&rdquo;</p>
+  <cite>Tobi L&uuml;tke, relaying Jensen Huang, on <em>Founders</em> with David Senra &middot; 16:53&ndash;17:18 &middot; <a href="https://www.youtube.com/watch?v=w0oOxs0WKNk&amp;t=1013s">watch</a></cite>
+</blockquote>
+
+<p>Later in the same conversation, Tobi says the quiet part out loud: &ldquo;We just make this up.&rdquo; He is talking about market caps. The same warning applies here, with interest.</p>
+
+<details>
+  <summary>The other 307 members of the Forbes 400 <span>&mdash; heirs, investors, employees, sports owners, and founders of companies we could not value</span></summary>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Person</th>
+          <th>Known for</th>
+          <th>Why not ranked</th>
+          <th class="num">Forbes</th>
+          <th class="num">Own net worth</th>
+        </tr>
+      </thead>
+      <tbody>
+      <tr>
+        <td class="person">Michael Dell</td>
+        <td class="company">Dell Technologies</td>
+        <td class="why">Net worth exceeds Dell&#x27;s market value</td>
+        <td class="num frank">#4</td>
+        <td class="num own">$263B</td>
+      </tr>
+      <tr>
+        <td class="person">Steve Ballmer</td>
+        <td class="company">Microsoft</td>
+        <td class="why">Early Microsoft employee</td>
+        <td class="num frank">#9</td>
+        <td class="num own">$156B</td>
+      </tr>
+      <tr>
+        <td class="person">Rob Walton &amp; family</td>
+        <td class="company">Walmart</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#11</td>
+        <td class="num own">$132B</td>
+      </tr>
+      <tr>
+        <td class="person">Jim Walton &amp; family</td>
+        <td class="company">Walmart</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#12</td>
+        <td class="num own">$128B</td>
+      </tr>
+      <tr>
+        <td class="person">Alice Walton</td>
+        <td class="company">Walmart</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#13</td>
+        <td class="num own">$118B</td>
+      </tr>
+      <tr>
+        <td class="person">Julia Koch &amp; family</td>
+        <td class="company">Koch, Inc.</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#17</td>
+        <td class="num own">$84.6B</td>
+      </tr>
+      <tr>
+        <td class="person">Jeff Yass</td>
+        <td class="company">Trading, investments</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#18</td>
+        <td class="num own">$77.8B</td>
+      </tr>
+      <tr>
+        <td class="person">Charles Koch &amp; family</td>
+        <td class="company">Koch, Inc.</td>
+        <td class="why">Inherited and built Koch; company private</td>
+        <td class="num frank">#19</td>
+        <td class="num own">$76.9B</td>
+      </tr>
+      <tr>
+        <td class="person">Ken Griffin</td>
+        <td class="company">Hedge funds</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#20</td>
+        <td class="num own">$60.5B</td>
+      </tr>
+      <tr>
+        <td class="person">Jacqueline Mars</td>
+        <td class="company">Candy, pet food</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#21</td>
+        <td class="num own">$50.3B</td>
+      </tr>
+      <tr>
+        <td class="person">John Mars</td>
+        <td class="company">Candy, pet food</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#21</td>
+        <td class="num own">$50.3B</td>
+      </tr>
+      <tr>
+        <td class="person">Stephen Schwarzman</td>
+        <td class="company">Investments</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#23</td>
+        <td class="num own">$46.4B</td>
+      </tr>
+      <tr>
+        <td class="person">Lukas Walton</td>
+        <td class="company">Walmart</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#24</td>
+        <td class="num own">$44.4B</td>
+      </tr>
+      <tr>
+        <td class="person">Abigail Johnson</td>
+        <td class="company">Fidelity</td>
+        <td class="why">Inherited Fidelity stake; runs the firm</td>
+        <td class="num frank">#25</td>
+        <td class="num own">$41.6B</td>
+      </tr>
+      <tr>
+        <td class="person">Eric Schmidt</td>
+        <td class="company">Google</td>
+        <td class="why">Google CEO, not a founder</td>
+        <td class="num frank">#26</td>
+        <td class="num own">$37.8B</td>
+      </tr>
+      <tr>
+        <td class="person">Marilyn Simons &amp; family</td>
+        <td class="company">Hedge funds</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#27</td>
+        <td class="num own">$36.6B</td>
+      </tr>
+      <tr>
+        <td class="person">Len Blavatnik</td>
+        <td class="company">Music, chemicals</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#29</td>
+        <td class="num own">$35.2B</td>
+      </tr>
+      <tr>
+        <td class="person">Melinda French Gates</td>
+        <td class="company">Microsoft</td>
+        <td class="why">Microsoft credited to Bill Gates</td>
+        <td class="num frank">#30</td>
+        <td class="num own">$34.6B</td>
+      </tr>
+      <tr>
+        <td class="person">Henry Samueli</td>
+        <td class="company">Semiconductors</td>
+        <td class="why">Original Broadcom sold; today&#x27;s Broadcom is Avago</td>
+        <td class="num frank">#31</td>
+        <td class="num own">$33.8B</td>
+      </tr>
+      <tr>
+        <td class="person">Miriam Adelson &amp; family</td>
+        <td class="company">Casinos</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#33</td>
+        <td class="num own">$33.5B</td>
+      </tr>
+      <tr>
+        <td class="person">Elaine Marshall &amp; family</td>
+        <td class="company">Koch, Inc.</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#34</td>
+        <td class="num own">$32.2B</td>
+      </tr>
+      <tr>
+        <td class="person">David Sun</td>
+        <td class="company">Computer hardware</td>
+        <td class="why">Kingston Technology co-founder; company private</td>
+        <td class="num frank">#34</td>
+        <td class="num own">$32.2B</td>
+      </tr>
+      <tr>
+        <td class="person">John Tu</td>
+        <td class="company">Computer hardware</td>
+        <td class="why">Kingston Technology co-founder; company private</td>
+        <td class="num frank">#34</td>
+        <td class="num own">$32.2B</td>
+      </tr>
+      <tr>
+        <td class="person">Lyndal Stephens Greth &amp; family</td>
+        <td class="company">Oil &amp; gas</td>
+        <td class="why">Endeavor Energy sold</td>
+        <td class="num frank">#37</td>
+        <td class="num own">$30.0B</td>
+      </tr>
+      <tr>
+        <td class="person">David Tepper</td>
+        <td class="company">Hedge funds</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#39</td>
+        <td class="num own">$28.5B</td>
+      </tr>
+      <tr>
+        <td class="person">MacKenzie Scott</td>
+        <td class="company">Amazon</td>
+        <td class="why">Amazon credited to Jeff Bezos</td>
+        <td class="num frank">#40</td>
+        <td class="num own">$27.9B</td>
+      </tr>
+      <tr>
+        <td class="person">Israel Englander</td>
+        <td class="company">Hedge funds</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#41</td>
+        <td class="num own">$27.6B</td>
+      </tr>
+      <tr>
+        <td class="person">Stanley Kroenke</td>
+        <td class="company">Sports, real estate</td>
+        <td class="why">Real estate</td>
+        <td class="num frank">#41</td>
+        <td class="num own">$27.6B</td>
+      </tr>
+      <tr>
+        <td class="person">Steve Cohen</td>
+        <td class="company">Hedge funds</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#43</td>
+        <td class="num own">$26.7B</td>
+      </tr>
+      <tr>
+        <td class="person">Rupert Murdoch &amp; family</td>
+        <td class="company">Newspapers, TV network</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#46</td>
+        <td class="num own">$25.0B</td>
+      </tr>
+      <tr>
+        <td class="person">Ernest Garcia, II.</td>
+        <td class="company">Used cars</td>
+        <td class="why">Carvana credited to his son</td>
+        <td class="num frank">#47</td>
+        <td class="num own">$24.3B</td>
+      </tr>
+      <tr>
+        <td class="person">Jerry Jones &amp; family</td>
+        <td class="company">Dallas Cowboys</td>
+        <td class="why">Sports team owner</td>
+        <td class="num frank">#49</td>
+        <td class="num own">$23.5B</td>
+      </tr>
+      <tr>
+        <td class="person">John Doerr</td>
+        <td class="company">Venture capital</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#52</td>
+        <td class="num own">$22.8B</td>
+      </tr>
+      <tr>
+        <td class="person">Christy Walton</td>
+        <td class="company">Walmart</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#53</td>
+        <td class="num own">$22.0B</td>
+      </tr>
+      <tr>
+        <td class="person">Rick Cohen &amp; family</td>
+        <td class="company">Warehouse automation</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#54</td>
+        <td class="num own">$21.9B</td>
+      </tr>
+      <tr>
+        <td class="person">Henry Nicholas, III.</td>
+        <td class="company">Semiconductors</td>
+        <td class="why">Original Broadcom sold; today&#x27;s Broadcom is Avago</td>
+        <td class="num frank">#55</td>
+        <td class="num own">$21.8B</td>
+      </tr>
+      <tr>
+        <td class="person">Stephen Ross</td>
+        <td class="company">Real estate</td>
+        <td class="why">Real estate</td>
+        <td class="num frank">#56</td>
+        <td class="num own">$21.5B</td>
+      </tr>
+      <tr>
+        <td class="person">Todd Graves</td>
+        <td class="company">Fast food</td>
+        <td class="why">Founder; company not valued</td>
+        <td class="num frank">#57</td>
+        <td class="num own">$20.0B</td>
+      </tr>
+      <tr>
+        <td class="person">Donald Bren</td>
+        <td class="company">Real estate</td>
+        <td class="why">Real estate</td>
+        <td class="num frank">#58</td>
+        <td class="num own">$19.8B</td>
+      </tr>
+      <tr>
+        <td class="person">Arthur Dantchik</td>
+        <td class="company">Trading, investments</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#59</td>
+        <td class="num own">$19.5B</td>
+      </tr>
+      <tr>
+        <td class="person">Philip Anschutz</td>
+        <td class="company">Energy, sports, entertainment</td>
+        <td class="why">Sports team owner</td>
+        <td class="num frank">#60</td>
+        <td class="num own">$19.3B</td>
+      </tr>
+      <tr>
+        <td class="person">Ray Dalio</td>
+        <td class="company">Hedge funds</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#62</td>
+        <td class="num own">$18.9B</td>
+      </tr>
+      <tr>
+        <td class="person">Jan Koum</td>
+        <td class="company">WhatsApp</td>
+        <td class="why">WhatsApp sold to Facebook</td>
+        <td class="num frank">#64</td>
+        <td class="num own">$18.5B</td>
+      </tr>
+      <tr>
+        <td class="person">Eric Smidt</td>
+        <td class="company">Hardware stores</td>
+        <td class="why">Executive / employee</td>
+        <td class="num frank">#66</td>
+        <td class="num own">$17.8B</td>
+      </tr>
+      <tr>
+        <td class="person">Nancy Walton Laurie</td>
+        <td class="company">Walmart</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#67</td>
+        <td class="num own">$17.2B</td>
+      </tr>
+      <tr>
+        <td class="person">Antonio Gracias</td>
+        <td class="company">Investments</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#68</td>
+        <td class="num own">$17.1B</td>
+      </tr>
+      <tr>
+        <td class="person">Josh Kushner</td>
+        <td class="company">Venture capital</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#69</td>
+        <td class="num own">$16.7B</td>
+      </tr>
+      <tr>
+        <td class="person">George Kaiser</td>
+        <td class="company">Oil &amp; gas, banking</td>
+        <td class="why">Family oil and bank holdings; private</td>
+        <td class="num frank">#70</td>
+        <td class="num own">$16.5B</td>
+      </tr>
+      <tr>
+        <td class="person">Shahid Khan</td>
+        <td class="company">Sports teams, auto parts</td>
+        <td class="why">Sports team owner</td>
+        <td class="num frank">#70</td>
+        <td class="num own">$16.5B</td>
+      </tr>
+      <tr>
+        <td class="person">Peter Mallouk</td>
+        <td class="company">Wealth planning</td>
+        <td class="why">Executive / employee</td>
+        <td class="num frank">#70</td>
+        <td class="num own">$16.5B</td>
+      </tr>
+      <tr>
+        <td class="person">Edward Johnson, IV.</td>
+        <td class="company">Fidelity</td>
+        <td class="why">Inherited Fidelity stake</td>
+        <td class="num frank">#73</td>
+        <td class="num own">$16.3B</td>
+      </tr>
+      <tr>
+        <td class="person">Robert Kraft</td>
+        <td class="company">Manufacturing, New England Patriots</td>
+        <td class="why">Sports team owner</td>
+        <td class="num frank">#81</td>
+        <td class="num own">$15.2B</td>
+      </tr>
+      <tr>
+        <td class="person">Laurene Powell Jobs</td>
+        <td class="company">Apple, Disney</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#82</td>
+        <td class="num own">$15.1B</td>
+      </tr>
+      <tr>
+        <td class="person">Leon Black</td>
+        <td class="company">Private equity</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#83</td>
+        <td class="num own">$15.0B</td>
+      </tr>
+      <tr>
+        <td class="person">Ken Fisher</td>
+        <td class="company">Money management</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#83</td>
+        <td class="num own">$15.0B</td>
+      </tr>
+      <tr>
+        <td class="person">George Roberts</td>
+        <td class="company">Private equity</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#83</td>
+        <td class="num own">$15.0B</td>
+      </tr>
+      <tr>
+        <td class="person">Ralph Lauren &amp; family</td>
+        <td class="company">Apparel</td>
+        <td class="why">Executive / employee</td>
+        <td class="num frank">#87</td>
+        <td class="num own">$14.8B</td>
+      </tr>
+      <tr>
+        <td class="person">Jeffery Hildebrand</td>
+        <td class="company">Oil &amp; gas</td>
+        <td class="why">Founder; company not valued</td>
+        <td class="num frank">#88</td>
+        <td class="num own">$14.7B</td>
+      </tr>
+      <tr>
+        <td class="person">Elizabeth Johnson</td>
+        <td class="company">Fidelity</td>
+        <td class="why">Inherited Fidelity stake</td>
+        <td class="num frank">#89</td>
+        <td class="num own">$14.4B</td>
+      </tr>
+      <tr>
+        <td class="person">Robert Pender</td>
+        <td class="company">oil &amp; gas</td>
+        <td class="why">Venture Global stake worth less than net worth</td>
+        <td class="num frank">#90</td>
+        <td class="num own">$14.3B</td>
+      </tr>
+      <tr>
+        <td class="person">J. Christopher Reyes</td>
+        <td class="company">Food distribution</td>
+        <td class="why">Executive / employee</td>
+        <td class="num frank">#90</td>
+        <td class="num own">$14.3B</td>
+      </tr>
+      <tr>
+        <td class="person">Jude Reyes</td>
+        <td class="company">Food distribution</td>
+        <td class="why">Executive / employee</td>
+        <td class="num frank">#90</td>
+        <td class="num own">$14.3B</td>
+      </tr>
+      <tr>
+        <td class="person">Michael Sabel</td>
+        <td class="company">oil &amp; gas</td>
+        <td class="why">Venture Global stake worth less than net worth</td>
+        <td class="num frank">#90</td>
+        <td class="num own">$14.3B</td>
+      </tr>
+      <tr>
+        <td class="person">Ann Walton Kroenke</td>
+        <td class="company">Walmart</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#94</td>
+        <td class="num own">$14.0B</td>
+      </tr>
+      <tr>
+        <td class="person">Henry Kravis</td>
+        <td class="company">Private equity</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#95</td>
+        <td class="num own">$13.5B</td>
+      </tr>
+      <tr>
+        <td class="person">Robert Duggan</td>
+        <td class="company">Pharmaceuticals</td>
+        <td class="why">Executive / employee</td>
+        <td class="num frank">#96</td>
+        <td class="num own">$13.4B</td>
+      </tr>
+      <tr>
+        <td class="person">Brad Jacobs</td>
+        <td class="company">Logistics</td>
+        <td class="why">Serial acquirer; holding company not valued</td>
+        <td class="num frank">#98</td>
+        <td class="num own">$13.3B</td>
+      </tr>
+      <tr>
+        <td class="person">Dan Friedkin</td>
+        <td class="company">Toyota dealerships</td>
+        <td class="why">Family Toyota distributorship; private</td>
+        <td class="num frank">#102</td>
+        <td class="num own">$12.7B</td>
+      </tr>
+      <tr>
+        <td class="person">Tilman Fertitta</td>
+        <td class="company">Entertainment, Houston Rockets</td>
+        <td class="why">Sports team owner</td>
+        <td class="num frank">#103</td>
+        <td class="num own">$12.6B</td>
+      </tr>
+      <tr>
+        <td class="person">Marijke Mars</td>
+        <td class="company">Candy, pet food</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#103</td>
+        <td class="num own">$12.6B</td>
+      </tr>
+      <tr>
+        <td class="person">Pamela Mars</td>
+        <td class="company">Candy, pet food</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#103</td>
+        <td class="num own">$12.6B</td>
+      </tr>
+      <tr>
+        <td class="person">Valerie Mars</td>
+        <td class="company">Candy, pet food</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#103</td>
+        <td class="num own">$12.6B</td>
+      </tr>
+      <tr>
+        <td class="person">Victoria Mars</td>
+        <td class="company">Candy, pet food</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#103</td>
+        <td class="num own">$12.6B</td>
+      </tr>
+      <tr>
+        <td class="person">Josh Harris</td>
+        <td class="company">Private equity</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#109</td>
+        <td class="num own">$12.4B</td>
+      </tr>
+      <tr>
+        <td class="person">Andrew Beal</td>
+        <td class="company">Banks, real estate</td>
+        <td class="why">Real estate</td>
+        <td class="num frank">#110</td>
+        <td class="num own">$12.3B</td>
+      </tr>
+      <tr>
+        <td class="person">John Paulson</td>
+        <td class="company">Hedge funds</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#110</td>
+        <td class="num own">$12.3B</td>
+      </tr>
+      <tr>
+        <td class="person">David Steward</td>
+        <td class="company">IT provider</td>
+        <td class="why">Founder; company not valued</td>
+        <td class="num frank">#110</td>
+        <td class="num own">$12.3B</td>
+      </tr>
+      <tr>
+        <td class="person">Jimmy Haslam</td>
+        <td class="company">Gas stations, retail</td>
+        <td class="why">Sports team owner</td>
+        <td class="num frank">#114</td>
+        <td class="num own">$12.2B</td>
+      </tr>
+      <tr>
+        <td class="person">Douglas Leone</td>
+        <td class="company">Venture capital</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#114</td>
+        <td class="num own">$12.2B</td>
+      </tr>
+      <tr>
+        <td class="person">Bubba Cathy</td>
+        <td class="company">Chick-fil-A</td>
+        <td class="why">Chick-fil-A family; not a founder</td>
+        <td class="num frank">#116</td>
+        <td class="num own">$12.0B</td>
+      </tr>
+      <tr>
+        <td class="person">Dan Cathy</td>
+        <td class="company">Chick-fil-A</td>
+        <td class="why">Chick-fil-A family; not a founder</td>
+        <td class="num frank">#116</td>
+        <td class="num own">$12.0B</td>
+      </tr>
+      <tr>
+        <td class="person">Trudy Cathy White</td>
+        <td class="company">Chick-fil-A</td>
+        <td class="why">Chick-fil-A family; not a founder</td>
+        <td class="num frank">#116</td>
+        <td class="num own">$12.0B</td>
+      </tr>
+      <tr>
+        <td class="person">Terrence Pegula</td>
+        <td class="company">Natural gas</td>
+        <td class="why">Sports team owner</td>
+        <td class="num frank">#120</td>
+        <td class="num own">$11.8B</td>
+      </tr>
+      <tr>
+        <td class="person">Roger Penske</td>
+        <td class="company">Cars</td>
+        <td class="why">Founder; company not valued</td>
+        <td class="num frank">#120</td>
+        <td class="num own">$11.8B</td>
+      </tr>
+      <tr>
+        <td class="person">Antony Ressler</td>
+        <td class="company">Finance</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#120</td>
+        <td class="num own">$11.8B</td>
+      </tr>
+      <tr>
+        <td class="person">Mark Stevens</td>
+        <td class="company">Venture capital</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#120</td>
+        <td class="num own">$11.8B</td>
+      </tr>
+      <tr>
+        <td class="person">Michael Dorrell</td>
+        <td class="company">Investing</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#124</td>
+        <td class="num own">$11.7B</td>
+      </tr>
+      <tr>
+        <td class="person">Randa Duncan Williams</td>
+        <td class="company">Pipelines</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#124</td>
+        <td class="num own">$11.7B</td>
+      </tr>
+      <tr>
+        <td class="person">Dannine Avara</td>
+        <td class="company">Pipelines</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#128</td>
+        <td class="num own">$11.6B</td>
+      </tr>
+      <tr>
+        <td class="person">Orlando Bravo</td>
+        <td class="company">Private equity</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#128</td>
+        <td class="num own">$11.6B</td>
+      </tr>
+      <tr>
+        <td class="person">Milane Frantz</td>
+        <td class="company">Pipelines</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#128</td>
+        <td class="num own">$11.6B</td>
+      </tr>
+      <tr>
+        <td class="person">Ramzi Musallam</td>
+        <td class="company">Private equity</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#128</td>
+        <td class="num own">$11.6B</td>
+      </tr>
+      <tr>
+        <td class="person">Micky Arison &amp; family</td>
+        <td class="company">Carnival Cruises</td>
+        <td class="why">Inherited Carnival</td>
+        <td class="num frank">#132</td>
+        <td class="num own">$11.5B</td>
+      </tr>
+      <tr>
+        <td class="person">Vinod Khosla</td>
+        <td class="company">Sun Microsystems, venture capital</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#134</td>
+        <td class="num own">$11.4B</td>
+      </tr>
+      <tr>
+        <td class="person">John Malone</td>
+        <td class="company">Cable television</td>
+        <td class="why">Media investor</td>
+        <td class="num frank">#134</td>
+        <td class="num own">$11.4B</td>
+      </tr>
+      <tr>
+        <td class="person">Scott Duncan</td>
+        <td class="company">Pipelines</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#137</td>
+        <td class="num own">$11.3B</td>
+      </tr>
+      <tr>
+        <td class="person">Gayle Benson</td>
+        <td class="company">New Orleans Saints</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#139</td>
+        <td class="num own">$11.2B</td>
+      </tr>
+      <tr>
+        <td class="person">Charlie Mills</td>
+        <td class="company">Medical supplies</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#141</td>
+        <td class="num own">$11.0B</td>
+      </tr>
+      <tr>
+        <td class="person">William Ackman</td>
+        <td class="company">Hedge funds</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#142</td>
+        <td class="num own">$10.9B</td>
+      </tr>
+      <tr>
+        <td class="person">Robert F. Smith</td>
+        <td class="company">Private equity</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#142</td>
+        <td class="num own">$10.9B</td>
+      </tr>
+      <tr>
+        <td class="person">Ron Baron</td>
+        <td class="company">Money management</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#144</td>
+        <td class="num own">$10.8B</td>
+      </tr>
+      <tr>
+        <td class="person">David Shaw</td>
+        <td class="company">Hedge funds</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#144</td>
+        <td class="num own">$10.8B</td>
+      </tr>
+      <tr>
+        <td class="person">Stephen Bisciotti</td>
+        <td class="company">Staffing, Baltimore Ravens</td>
+        <td class="why">Sports team owner</td>
+        <td class="num frank">#146</td>
+        <td class="num own">$10.7B</td>
+      </tr>
+      <tr>
+        <td class="person">Tom Gores</td>
+        <td class="company">Private equity</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#147</td>
+        <td class="num own">$10.6B</td>
+      </tr>
+      <tr>
+        <td class="person">Don Hankey</td>
+        <td class="company">Auto loans</td>
+        <td class="why">Founder; company not valued</td>
+        <td class="num frank">#149</td>
+        <td class="num own">$10.5B</td>
+      </tr>
+      <tr>
+        <td class="person">Bruce Kovner</td>
+        <td class="company">Hedge funds</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#150</td>
+        <td class="num own">$10.4B</td>
+      </tr>
+      <tr>
+        <td class="person">Ken Langone</td>
+        <td class="company">Investments</td>
+        <td class="why">Home Depot co-founder and backer</td>
+        <td class="num frank">#151</td>
+        <td class="num own">$10.3B</td>
+      </tr>
+      <tr>
+        <td class="person">Patrick Soon-Shiong</td>
+        <td class="company">Pharmaceuticals</td>
+        <td class="why">Abraxis sold; now private investments</td>
+        <td class="num frank">#151</td>
+        <td class="num own">$10.3B</td>
+      </tr>
+      <tr>
+        <td class="person">Elisabeth DeLuca &amp; family</td>
+        <td class="company">Subway</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#153</td>
+        <td class="num own">$10.2B</td>
+      </tr>
+      <tr>
+        <td class="person">Harry Stine &amp; family</td>
+        <td class="company">Agriculture</td>
+        <td class="why">Founder; company not valued</td>
+        <td class="num frank">#153</td>
+        <td class="num own">$10.2B</td>
+      </tr>
+      <tr>
+        <td class="person">Jeff Greene</td>
+        <td class="company">Real estate, investments</td>
+        <td class="why">Real estate</td>
+        <td class="num frank">#156</td>
+        <td class="num own">$10.1B</td>
+      </tr>
+      <tr>
+        <td class="person">Li Ge</td>
+        <td class="company">Pharmaceuticals</td>
+        <td class="why">Executive / employee</td>
+        <td class="num frank">#156</td>
+        <td class="num own">$10.1B</td>
+      </tr>
+      <tr>
+        <td class="person">Denise York &amp; family</td>
+        <td class="company">San Francisco 49ers</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#158</td>
+        <td class="num own">$10.0B</td>
+      </tr>
+      <tr>
+        <td class="person">Neil Bluhm</td>
+        <td class="company">Real estate</td>
+        <td class="why">Real estate</td>
+        <td class="num frank">#159</td>
+        <td class="num own">$9.9B</td>
+      </tr>
+      <tr>
+        <td class="person">David Geffen</td>
+        <td class="company">Movies, record labels</td>
+        <td class="why">Record labels and DreamWorks sold</td>
+        <td class="num frank">#160</td>
+        <td class="num own">$9.7B</td>
+      </tr>
+      <tr>
+        <td class="person">Jonathan Gray</td>
+        <td class="company">Investments</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#165</td>
+        <td class="num own">$9.5B</td>
+      </tr>
+      <tr>
+        <td class="person">Philippe Laffont</td>
+        <td class="company">Hedge fund</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#165</td>
+        <td class="num own">$9.5B</td>
+      </tr>
+      <tr>
+        <td class="person">Lin Bin</td>
+        <td class="company">Smartphones</td>
+        <td class="why">Founder; company not valued</td>
+        <td class="num frank">#167</td>
+        <td class="num own">$9.4B</td>
+      </tr>
+      <tr>
+        <td class="person">John Overdeck</td>
+        <td class="company">Hedge funds</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#170</td>
+        <td class="num own">$9.3B</td>
+      </tr>
+      <tr>
+        <td class="person">J. Joe Ricketts &amp; family</td>
+        <td class="company">TD Ameritrade</td>
+        <td class="why">Ameritrade sold</td>
+        <td class="num frank">#170</td>
+        <td class="num own">$9.3B</td>
+      </tr>
+      <tr>
+        <td class="person">David Siegel</td>
+        <td class="company">Hedge funds</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#170</td>
+        <td class="num own">$9.3B</td>
+      </tr>
+      <tr>
+        <td class="person">Les Wexner &amp; family</td>
+        <td class="company">Retail</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#170</td>
+        <td class="num own">$9.3B</td>
+      </tr>
+      <tr>
+        <td class="person">Todd Boehly</td>
+        <td class="company">Finance</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#175</td>
+        <td class="num own">$9.2B</td>
+      </tr>
+      <tr>
+        <td class="person">Tench Coxe</td>
+        <td class="company">Venture capital</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#175</td>
+        <td class="num own">$9.2B</td>
+      </tr>
+      <tr>
+        <td class="person">Tamara Gustavson</td>
+        <td class="company">Self storage</td>
+        <td class="why">Inherited Public Storage stake</td>
+        <td class="num frank">#177</td>
+        <td class="num own">$9.1B</td>
+      </tr>
+      <tr>
+        <td class="person">Igor Olenicoff</td>
+        <td class="company">Real estate</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#177</td>
+        <td class="num own">$9.1B</td>
+      </tr>
+      <tr>
+        <td class="person">Dennis Washington</td>
+        <td class="company">Construction, mining</td>
+        <td class="why">Founder; company not valued</td>
+        <td class="num frank">#177</td>
+        <td class="num own">$9.1B</td>
+      </tr>
+      <tr>
+        <td class="person">William Goldring &amp; family</td>
+        <td class="company">Liquor</td>
+        <td class="why">Sazerac is private</td>
+        <td class="num frank">#181</td>
+        <td class="num own">$9.0B</td>
+      </tr>
+      <tr>
+        <td class="person">Sami Mnaymneh</td>
+        <td class="company">Private equity</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#181</td>
+        <td class="num own">$9.0B</td>
+      </tr>
+      <tr>
+        <td class="person">Leonard Stern</td>
+        <td class="company">Real estate</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#181</td>
+        <td class="num own">$9.0B</td>
+      </tr>
+      <tr>
+        <td class="person">Tony Tamer</td>
+        <td class="company">Private equity</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#181</td>
+        <td class="num own">$9.0B</td>
+      </tr>
+      <tr>
+        <td class="person">Stanley Druckenmiller</td>
+        <td class="company">Hedge funds</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#185</td>
+        <td class="num own">$8.9B</td>
+      </tr>
+      <tr>
+        <td class="person">Carl Cook</td>
+        <td class="company">Medical devices</td>
+        <td class="why">Executive / employee</td>
+        <td class="num frank">#187</td>
+        <td class="num own">$8.8B</td>
+      </tr>
+      <tr>
+        <td class="person">Jeffrey Lurie</td>
+        <td class="company">Philadelphia Eagles</td>
+        <td class="why">Sports team owner</td>
+        <td class="num frank">#187</td>
+        <td class="num own">$8.8B</td>
+      </tr>
+      <tr>
+        <td class="person">Robert Rowling</td>
+        <td class="company">Hotels, investments</td>
+        <td class="why">Investor; sold family oilfields</td>
+        <td class="num frank">#187</td>
+        <td class="num own">$8.8B</td>
+      </tr>
+      <tr>
+        <td class="person">Steven Rales</td>
+        <td class="company">Manufacturing, investments</td>
+        <td class="why">Sports team owner</td>
+        <td class="num frank">#190</td>
+        <td class="num own">$8.7B</td>
+      </tr>
+      <tr>
+        <td class="person">Michael Milken</td>
+        <td class="company">Investments</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#192</td>
+        <td class="num own">$8.6B</td>
+      </tr>
+      <tr>
+        <td class="person">Dustin Moskovitz</td>
+        <td class="company">Facebook</td>
+        <td class="why">Facebook co-founder who left in 2008</td>
+        <td class="num frank">#192</td>
+        <td class="num own">$8.6B</td>
+      </tr>
+      <tr>
+        <td class="person">George Soros</td>
+        <td class="company">Hedge funds</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#192</td>
+        <td class="num own">$8.6B</td>
+      </tr>
+      <tr>
+        <td class="person">Charles Simonyi</td>
+        <td class="company">Microsoft</td>
+        <td class="why">Early Microsoft employee</td>
+        <td class="num frank">#195</td>
+        <td class="num own">$8.5B</td>
+      </tr>
+      <tr>
+        <td class="person">James Clark</td>
+        <td class="company">Netscape, investments</td>
+        <td class="why">Founder; company not valued</td>
+        <td class="num frank">#196</td>
+        <td class="num own">$8.4B</td>
+      </tr>
+      <tr>
+        <td class="person">Pauline MacMillan Keinath</td>
+        <td class="company">Cargill</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#196</td>
+        <td class="num own">$8.4B</td>
+      </tr>
+      <tr>
+        <td class="person">Leo KoGuan</td>
+        <td class="company">IT provider</td>
+        <td class="why">Founder; company not valued</td>
+        <td class="num frank">#196</td>
+        <td class="num own">$8.4B</td>
+      </tr>
+      <tr>
+        <td class="person">Andrew Cherng</td>
+        <td class="company">Fast food</td>
+        <td class="why">Founder; company not valued</td>
+        <td class="num frank">#199</td>
+        <td class="num own">$8.3B</td>
+      </tr>
+      <tr>
+        <td class="person">Peggy Cherng</td>
+        <td class="company">Fast food</td>
+        <td class="why">Executive / employee</td>
+        <td class="num frank">#199</td>
+        <td class="num own">$8.3B</td>
+      </tr>
+      <tr>
+        <td class="person">Ray Lee Hunt</td>
+        <td class="company">Oil, real estate</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#199</td>
+        <td class="num own">$8.3B</td>
+      </tr>
+      <tr>
+        <td class="person">Marc Rowan</td>
+        <td class="company">Private equity</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#199</td>
+        <td class="num own">$8.3B</td>
+      </tr>
+      <tr>
+        <td class="person">Vincent Viola</td>
+        <td class="company">Electronic trading</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#199</td>
+        <td class="num own">$8.3B</td>
+      </tr>
+      <tr>
+        <td class="person">Daniel Ziff</td>
+        <td class="company">Investments</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#199</td>
+        <td class="num own">$8.3B</td>
+      </tr>
+      <tr>
+        <td class="person">Dirk Ziff</td>
+        <td class="company">Investments</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#199</td>
+        <td class="num own">$8.3B</td>
+      </tr>
+      <tr>
+        <td class="person">Robert Ziff</td>
+        <td class="company">Investments</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#199</td>
+        <td class="num own">$8.3B</td>
+      </tr>
+      <tr>
+        <td class="person">Ty Warner</td>
+        <td class="company">Plush toys, real estate</td>
+        <td class="why">Real estate</td>
+        <td class="num frank">#210</td>
+        <td class="num own">$8.2B</td>
+      </tr>
+      <tr>
+        <td class="person">Chase Coleman, III.</td>
+        <td class="company">Investments</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#211</td>
+        <td class="num own">$8.1B</td>
+      </tr>
+      <tr>
+        <td class="person">Paul Tudor Jones, II.</td>
+        <td class="company">Hedge funds</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#211</td>
+        <td class="num own">$8.1B</td>
+      </tr>
+      <tr>
+        <td class="person">Karen Pritzker</td>
+        <td class="company">Hotels, investments</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#211</td>
+        <td class="num own">$8.1B</td>
+      </tr>
+      <tr>
+        <td class="person">Edward Roski, Jr.</td>
+        <td class="company">Real estate</td>
+        <td class="why">Real estate</td>
+        <td class="num frank">#211</td>
+        <td class="num own">$8.1B</td>
+      </tr>
+      <tr>
+        <td class="person">Clifford Asness</td>
+        <td class="company">Money management</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#215</td>
+        <td class="num own">$8.0B</td>
+      </tr>
+      <tr>
+        <td class="person">Steven Spielberg</td>
+        <td class="company">Movies</td>
+        <td class="why">Founder; company not valued</td>
+        <td class="num frank">#216</td>
+        <td class="num own">$7.9B</td>
+      </tr>
+      <tr>
+        <td class="person">Jim Kavanaugh</td>
+        <td class="company">IT provider</td>
+        <td class="why">Executive / employee</td>
+        <td class="num frank">#218</td>
+        <td class="num own">$7.7B</td>
+      </tr>
+      <tr>
+        <td class="person">Michael Kim</td>
+        <td class="company">Private equity</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#218</td>
+        <td class="num own">$7.7B</td>
+      </tr>
+      <tr>
+        <td class="person">Cal McNair</td>
+        <td class="company">Houston Texans</td>
+        <td class="why">Sports team owner</td>
+        <td class="num frank">#218</td>
+        <td class="num own">$7.7B</td>
+      </tr>
+      <tr>
+        <td class="person">Michael Moritz</td>
+        <td class="company">Venture capital</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#218</td>
+        <td class="num own">$7.7B</td>
+      </tr>
+      <tr>
+        <td class="person">Herb Simon</td>
+        <td class="company">Real estate</td>
+        <td class="why">Real estate</td>
+        <td class="num frank">#218</td>
+        <td class="num own">$7.7B</td>
+      </tr>
+      <tr>
+        <td class="person">Mike Brown &amp; family</td>
+        <td class="company">Cincinnati Bengals</td>
+        <td class="why">Sports team owner</td>
+        <td class="num frank">#224</td>
+        <td class="num own">$7.6B</td>
+      </tr>
+      <tr>
+        <td class="person">Jim Kennedy</td>
+        <td class="company">Media, automotive</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#224</td>
+        <td class="num own">$7.6B</td>
+      </tr>
+      <tr>
+        <td class="person">Joseph Liemandt</td>
+        <td class="company">Software</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#224</td>
+        <td class="num own">$7.6B</td>
+      </tr>
+      <tr>
+        <td class="person">Blair Parry-Okeden</td>
+        <td class="company">Media, automotive</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#224</td>
+        <td class="num own">$7.6B</td>
+      </tr>
+      <tr>
+        <td class="person">Thomas Pritzker</td>
+        <td class="company">Hotels, investments</td>
+        <td class="why">Founder; company not valued</td>
+        <td class="num frank">#232</td>
+        <td class="num own">$7.5B</td>
+      </tr>
+      <tr>
+        <td class="person">Thai Lee</td>
+        <td class="company">IT provider</td>
+        <td class="why">Executive / employee</td>
+        <td class="num frank">#233</td>
+        <td class="num own">$7.4B</td>
+      </tr>
+      <tr>
+        <td class="person">H. Ross Perot, Jr.</td>
+        <td class="company">Real estate</td>
+        <td class="why">Real estate</td>
+        <td class="num frank">#233</td>
+        <td class="num own">$7.4B</td>
+      </tr>
+      <tr>
+        <td class="person">Howard Lutnick &amp; family</td>
+        <td class="company">Finance</td>
+        <td class="why">Executive; not a founder</td>
+        <td class="num frank">#235</td>
+        <td class="num own">$7.3B</td>
+      </tr>
+      <tr>
+        <td class="person">Lynsi Snyder</td>
+        <td class="company">In-N-Out Burger</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#235</td>
+        <td class="num own">$7.3B</td>
+      </tr>
+      <tr>
+        <td class="person">Mark Walter</td>
+        <td class="company">Finance, asset management</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#235</td>
+        <td class="num own">$7.3B</td>
+      </tr>
+      <tr>
+        <td class="person">Mike Hollingshead &amp; family</td>
+        <td class="company">Concrete</td>
+        <td class="why">Founder; company not valued</td>
+        <td class="num frank">#238</td>
+        <td class="num own">$7.2B</td>
+      </tr>
+      <tr>
+        <td class="person">Paul Singer</td>
+        <td class="company">Hedge funds</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#238</td>
+        <td class="num own">$7.2B</td>
+      </tr>
+      <tr>
+        <td class="person">Jayshree Ullal</td>
+        <td class="company">Computer networking</td>
+        <td class="why">Executive / employee</td>
+        <td class="num frank">#238</td>
+        <td class="num own">$7.2B</td>
+      </tr>
+      <tr>
+        <td class="person">Neal Blue &amp; family</td>
+        <td class="company">Defense</td>
+        <td class="why">Executive / employee</td>
+        <td class="num frank">#241</td>
+        <td class="num own">$7.1B</td>
+      </tr>
+      <tr>
+        <td class="person">Rick Caruso</td>
+        <td class="company">Real estate</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#241</td>
+        <td class="num own">$7.1B</td>
+      </tr>
+      <tr>
+        <td class="person">Ronda Stryker</td>
+        <td class="company">Medical equipment</td>
+        <td class="why">Inherited Stryker stake</td>
+        <td class="num frank">#241</td>
+        <td class="num own">$7.1B</td>
+      </tr>
+      <tr>
+        <td class="person">Robert Bass</td>
+        <td class="company">Oil, investments</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#245</td>
+        <td class="num own">$7.0B</td>
+      </tr>
+      <tr>
+        <td class="person">Edythe Broad &amp; family</td>
+        <td class="company">Homebuilding, insurance</td>
+        <td class="why">Inherited Broad fortune</td>
+        <td class="num frank">#245</td>
+        <td class="num own">$7.0B</td>
+      </tr>
+      <tr>
+        <td class="person">Robert Clark</td>
+        <td class="company">Construction</td>
+        <td class="why">Founder; company not valued</td>
+        <td class="num frank">#245</td>
+        <td class="num own">$7.0B</td>
+      </tr>
+      <tr>
+        <td class="person">Donald Trump</td>
+        <td class="company">Real estate</td>
+        <td class="why">Real estate</td>
+        <td class="num frank">#245</td>
+        <td class="num own">$7.0B</td>
+      </tr>
+      <tr>
+        <td class="person">John Brown</td>
+        <td class="company">Medical equipment</td>
+        <td class="why">Longtime Stryker executive</td>
+        <td class="num frank">#251</td>
+        <td class="num own">$6.9B</td>
+      </tr>
+      <tr>
+        <td class="person">Jeremy Jacobs, Sr. &amp; family</td>
+        <td class="company">Food service</td>
+        <td class="why">Sports team owner</td>
+        <td class="num frank">#251</td>
+        <td class="num own">$6.9B</td>
+      </tr>
+      <tr>
+        <td class="person">Charles B. Johnson</td>
+        <td class="company">Franklin Templeton</td>
+        <td class="why">Inherited Franklin Resources stake</td>
+        <td class="num frank">#251</td>
+        <td class="num own">$6.9B</td>
+      </tr>
+      <tr>
+        <td class="person">Mark Cuban</td>
+        <td class="company">Online media, Dallas Mavericks</td>
+        <td class="why">Broadcast.com sold to Yahoo</td>
+        <td class="num frank">#255</td>
+        <td class="num own">$6.8B</td>
+      </tr>
+      <tr>
+        <td class="person">Mat Ishbia</td>
+        <td class="company">Mortgage lender</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#256</td>
+        <td class="num own">$6.7B</td>
+      </tr>
+      <tr>
+        <td class="person">Mitchell Morgan &amp; family</td>
+        <td class="company">Real estate</td>
+        <td class="why">Real estate</td>
+        <td class="num frank">#256</td>
+        <td class="num own">$6.7B</td>
+      </tr>
+      <tr>
+        <td class="person">Johnelle Hunt</td>
+        <td class="company">Trucking</td>
+        <td class="why">Inherited J.B. Hunt stake</td>
+        <td class="num frank">#260</td>
+        <td class="num own">$6.6B</td>
+      </tr>
+      <tr>
+        <td class="person">Robert Hale, Jr.</td>
+        <td class="company">Telecom</td>
+        <td class="why">Founder; company not valued</td>
+        <td class="num frank">#261</td>
+        <td class="num own">$6.5B</td>
+      </tr>
+      <tr>
+        <td class="person">Eric Lefkofsky</td>
+        <td class="company">Groupon, investments</td>
+        <td class="why">Founder; company not valued</td>
+        <td class="num frank">#261</td>
+        <td class="num own">$6.5B</td>
+      </tr>
+      <tr>
+        <td class="person">Jon Yarbrough</td>
+        <td class="company">Gambling machines</td>
+        <td class="why">Video Gaming Technologies sold</td>
+        <td class="num frank">#261</td>
+        <td class="num own">$6.5B</td>
+      </tr>
+      <tr>
+        <td class="person">Margot Birmingham Perot</td>
+        <td class="company">Computer services, real estate</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#264</td>
+        <td class="num own">$6.4B</td>
+      </tr>
+      <tr>
+        <td class="person">Justin Ishbia</td>
+        <td class="company">Private equity</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#264</td>
+        <td class="num own">$6.4B</td>
+      </tr>
+      <tr>
+        <td class="person">Stephen Feinberg &amp; family</td>
+        <td class="company">Private equity</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#267</td>
+        <td class="num own">$6.3B</td>
+      </tr>
+      <tr>
+        <td class="person">Bill Haslam</td>
+        <td class="company">Gas stations</td>
+        <td class="why">Family business; not a founder</td>
+        <td class="num frank">#267</td>
+        <td class="num own">$6.3B</td>
+      </tr>
+      <tr>
+        <td class="person">Peter Cancro</td>
+        <td class="company">Jersey Mike&#x27;s Subs</td>
+        <td class="why">Executive / employee</td>
+        <td class="num frank">#269</td>
+        <td class="num own">$6.2B</td>
+      </tr>
+      <tr>
+        <td class="person">John Catsimatidis</td>
+        <td class="company">Oil, real estate</td>
+        <td class="why">Real estate</td>
+        <td class="num frank">#269</td>
+        <td class="num own">$6.2B</td>
+      </tr>
+      <tr>
+        <td class="person">John Henry</td>
+        <td class="company">Sports</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#269</td>
+        <td class="num own">$6.2B</td>
+      </tr>
+      <tr>
+        <td class="person">Doug Meijer &amp; family</td>
+        <td class="company">Supermarkets</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#269</td>
+        <td class="num own">$6.2B</td>
+      </tr>
+      <tr>
+        <td class="person">Hank Meijer &amp; family</td>
+        <td class="company">Supermarkets</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#269</td>
+        <td class="num own">$6.2B</td>
+      </tr>
+      <tr>
+        <td class="person">Mark Meijer &amp; family</td>
+        <td class="company">Supermarkets</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#269</td>
+        <td class="num own">$6.2B</td>
+      </tr>
+      <tr>
+        <td class="person">Michael Novogratz</td>
+        <td class="company">Investments, cryptocurrency</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#269</td>
+        <td class="num own">$6.2B</td>
+      </tr>
+      <tr>
+        <td class="person">Trevor Rees-Jones</td>
+        <td class="company">Oil &amp; gas</td>
+        <td class="why">Founded Chief Oil &amp; Gas; sold and private</td>
+        <td class="num frank">#269</td>
+        <td class="num own">$6.2B</td>
+      </tr>
+      <tr>
+        <td class="person">Rakesh Gangwal</td>
+        <td class="company">Airline</td>
+        <td class="why">Founder; company not valued</td>
+        <td class="num frank">#277</td>
+        <td class="num own">$6.1B</td>
+      </tr>
+      <tr>
+        <td class="person">Joseph Grendys</td>
+        <td class="company">Poultry processing</td>
+        <td class="why">Executive / employee</td>
+        <td class="num frank">#277</td>
+        <td class="num own">$6.1B</td>
+      </tr>
+      <tr>
+        <td class="person">Peter Kellogg</td>
+        <td class="company">Investments</td>
+        <td class="why">Executive / employee</td>
+        <td class="num frank">#277</td>
+        <td class="num own">$6.1B</td>
+      </tr>
+      <tr>
+        <td class="person">Annette Lerner &amp; family</td>
+        <td class="company">Real estate</td>
+        <td class="why">Real estate</td>
+        <td class="num frank">#277</td>
+        <td class="num own">$6.1B</td>
+      </tr>
+      <tr>
+        <td class="person">Eren Ozmen</td>
+        <td class="company">Aerospace</td>
+        <td class="why">Executive / employee</td>
+        <td class="num frank">#277</td>
+        <td class="num own">$6.1B</td>
+      </tr>
+      <tr>
+        <td class="person">Jean (Gigi) Pritzker</td>
+        <td class="company">Hotels, investments</td>
+        <td class="why">Founder; company not valued</td>
+        <td class="num frank">#277</td>
+        <td class="num own">$6.1B</td>
+      </tr>
+      <tr>
+        <td class="person">Barry Diller</td>
+        <td class="company">Online media</td>
+        <td class="why">IAC stake worth less than net worth</td>
+        <td class="num frank">#283</td>
+        <td class="num own">$6.0B</td>
+      </tr>
+      <tr>
+        <td class="person">Archie Aldis Emmerson &amp; family</td>
+        <td class="company">Timberland, lumber mills</td>
+        <td class="why">Executive / employee</td>
+        <td class="num frank">#283</td>
+        <td class="num own">$6.0B</td>
+      </tr>
+      <tr>
+        <td class="person">Robert Faith</td>
+        <td class="company">Real estate management</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#283</td>
+        <td class="num own">$6.0B</td>
+      </tr>
+      <tr>
+        <td class="person">Rupert Johnson, Jr.</td>
+        <td class="company">Franklin Templeton</td>
+        <td class="why">Inherited Franklin Resources stake</td>
+        <td class="num frank">#283</td>
+        <td class="num own">$6.0B</td>
+      </tr>
+      <tr>
+        <td class="person">Fatih Ozmen</td>
+        <td class="company">Aerospace</td>
+        <td class="why">Executive / employee</td>
+        <td class="num frank">#287</td>
+        <td class="num own">$5.9B</td>
+      </tr>
+      <tr>
+        <td class="person">Isaac Perlmutter</td>
+        <td class="company">Marvel comics</td>
+        <td class="why">Executive / employee</td>
+        <td class="num frank">#287</td>
+        <td class="num own">$5.9B</td>
+      </tr>
+      <tr>
+        <td class="person">Russell Savage</td>
+        <td class="company">Energy drinks</td>
+        <td class="why">Rockstar sold to PepsiCo</td>
+        <td class="num frank">#287</td>
+        <td class="num own">$5.9B</td>
+      </tr>
+      <tr>
+        <td class="person">Jeff Skoll</td>
+        <td class="company">EBay</td>
+        <td class="why">Early eBay employee</td>
+        <td class="num frank">#287</td>
+        <td class="num own">$5.9B</td>
+      </tr>
+      <tr>
+        <td class="person">Romesh T. Wadhwani</td>
+        <td class="company">Software</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#287</td>
+        <td class="num own">$5.9B</td>
+      </tr>
+      <tr>
+        <td class="person">Gordon Getty &amp; family</td>
+        <td class="company">Getty Oil</td>
+        <td class="why">Getty Oil heir</td>
+        <td class="num frank">#293</td>
+        <td class="num own">$5.8B</td>
+      </tr>
+      <tr>
+        <td class="person">Penny Pritzker</td>
+        <td class="company">Hotels, investments</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#293</td>
+        <td class="num own">$5.8B</td>
+      </tr>
+      <tr>
+        <td class="person">Robert Rich, Jr.</td>
+        <td class="company">Frozen foods</td>
+        <td class="why">Family business; not a founder</td>
+        <td class="num frank">#293</td>
+        <td class="num own">$5.8B</td>
+      </tr>
+      <tr>
+        <td class="person">Gary Rollins &amp; family</td>
+        <td class="company">Pest control</td>
+        <td class="why">Founder; company not valued</td>
+        <td class="num frank">#293</td>
+        <td class="num own">$5.8B</td>
+      </tr>
+      <tr>
+        <td class="person">Ben Lamm</td>
+        <td class="company">Biotech</td>
+        <td class="why">Founder; company not valued</td>
+        <td class="num frank">#302</td>
+        <td class="num own">$5.7B</td>
+      </tr>
+      <tr>
+        <td class="person">Stephen Mandel, Jr.</td>
+        <td class="company">Hedge funds</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#302</td>
+        <td class="num own">$5.7B</td>
+      </tr>
+      <tr>
+        <td class="person">Steven Klinsky</td>
+        <td class="company">Investments</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#306</td>
+        <td class="num own">$5.6B</td>
+      </tr>
+      <tr>
+        <td class="person">Dan Kurzius</td>
+        <td class="company">Email marketing</td>
+        <td class="why">Mailchimp sold to Intuit</td>
+        <td class="num frank">#306</td>
+        <td class="num own">$5.6B</td>
+      </tr>
+      <tr>
+        <td class="person">Robert Low</td>
+        <td class="company">Trucking</td>
+        <td class="why">Founder; company not valued</td>
+        <td class="num frank">#306</td>
+        <td class="num own">$5.6B</td>
+      </tr>
+      <tr>
+        <td class="person">Thomas Tull</td>
+        <td class="company">Movies, investments</td>
+        <td class="why">Legendary Entertainment sold</td>
+        <td class="num frank">#306</td>
+        <td class="num own">$5.6B</td>
+      </tr>
+      <tr>
+        <td class="person">Andy Mills</td>
+        <td class="company">Medical supplies</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#311</td>
+        <td class="num own">$5.5B</td>
+      </tr>
+      <tr>
+        <td class="person">Luke Nosek</td>
+        <td class="company">Venture capital</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#311</td>
+        <td class="num own">$5.5B</td>
+      </tr>
+      <tr>
+        <td class="person">John A. Sobrato &amp; family</td>
+        <td class="company">Real estate</td>
+        <td class="why">Real estate</td>
+        <td class="num frank">#311</td>
+        <td class="num own">$5.5B</td>
+      </tr>
+      <tr>
+        <td class="person">Larry Gies</td>
+        <td class="company">private equity</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#315</td>
+        <td class="num own">$5.4B</td>
+      </tr>
+      <tr>
+        <td class="person">Ronald Lauder</td>
+        <td class="company">Estee Lauder</td>
+        <td class="why">Estee Lauder heir</td>
+        <td class="num frank">#315</td>
+        <td class="num own">$5.4B</td>
+      </tr>
+      <tr>
+        <td class="person">Ratmir Timashev</td>
+        <td class="company">Software</td>
+        <td class="why">Founder; company not valued</td>
+        <td class="num frank">#315</td>
+        <td class="num own">$5.4B</td>
+      </tr>
+      <tr>
+        <td class="person">Paul Foster</td>
+        <td class="company">Oil refining</td>
+        <td class="why">Western Refining sold</td>
+        <td class="num frank">#318</td>
+        <td class="num own">$5.3B</td>
+      </tr>
+      <tr>
+        <td class="person">George Lucas</td>
+        <td class="company">Star Wars</td>
+        <td class="why">Lucasfilm sold to Disney</td>
+        <td class="num frank">#318</td>
+        <td class="num own">$5.3B</td>
+      </tr>
+      <tr>
+        <td class="person">Gwendolyn Sontheim Meyer</td>
+        <td class="company">Cargill</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#318</td>
+        <td class="num own">$5.3B</td>
+      </tr>
+      <tr>
+        <td class="person">Phil Ruffin</td>
+        <td class="company">Casinos, real estate</td>
+        <td class="why">Real estate</td>
+        <td class="num frank">#318</td>
+        <td class="num own">$5.3B</td>
+      </tr>
+      <tr>
+        <td class="person">Dan Snyder</td>
+        <td class="company">Washington Commanders</td>
+        <td class="why">Sports team owner</td>
+        <td class="num frank">#318</td>
+        <td class="num own">$5.3B</td>
+      </tr>
+      <tr>
+        <td class="person">Marc Stad</td>
+        <td class="company">Venture capital</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#318</td>
+        <td class="num own">$5.3B</td>
+      </tr>
+      <tr>
+        <td class="person">Catherine Commisso &amp; family</td>
+        <td class="company">Telecom</td>
+        <td class="why">Inherited Mediacom</td>
+        <td class="num frank">#325</td>
+        <td class="num own">$5.2B</td>
+      </tr>
+      <tr>
+        <td class="person">Daniel D&#x27;Aniello</td>
+        <td class="company">Private equity</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#325</td>
+        <td class="num own">$5.2B</td>
+      </tr>
+      <tr>
+        <td class="person">Dagmar Dolby &amp; family</td>
+        <td class="company">Dolby Laboratories</td>
+        <td class="why">Inherited Dolby stake</td>
+        <td class="num frank">#325</td>
+        <td class="num own">$5.2B</td>
+      </tr>
+      <tr>
+        <td class="person">David Filo</td>
+        <td class="company">Yahoo</td>
+        <td class="why">Yahoo sold its core business</td>
+        <td class="num frank">#325</td>
+        <td class="num own">$5.2B</td>
+      </tr>
+      <tr>
+        <td class="person">Thomas Hagen &amp; family</td>
+        <td class="company">Insurance</td>
+        <td class="why">Longtime executive; not a founder</td>
+        <td class="num frank">#325</td>
+        <td class="num own">$5.2B</td>
+      </tr>
+      <tr>
+        <td class="person">Helen Johnson-Leipold</td>
+        <td class="company">Cleaning products</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#325</td>
+        <td class="num own">$5.2B</td>
+      </tr>
+      <tr>
+        <td class="person">Gail Miller &amp; family</td>
+        <td class="company">Car dealerships</td>
+        <td class="why">Sports team owner</td>
+        <td class="num frank">#325</td>
+        <td class="num own">$5.2B</td>
+      </tr>
+      <tr>
+        <td class="person">Mitchell Rales</td>
+        <td class="company">Manufacturing, investments</td>
+        <td class="why">Sports team owner</td>
+        <td class="num frank">#325</td>
+        <td class="num own">$5.2B</td>
+      </tr>
+      <tr>
+        <td class="person">Thomas Secunda</td>
+        <td class="company">Bloomberg LP</td>
+        <td class="why">Bloomberg co-founder; firm credited to Michael Bloomberg</td>
+        <td class="num frank">#325</td>
+        <td class="num own">$5.2B</td>
+      </tr>
+      <tr>
+        <td class="person">Jon Stryker</td>
+        <td class="company">Medical equipment</td>
+        <td class="why">Inherited Stryker stake</td>
+        <td class="num frank">#325</td>
+        <td class="num own">$5.2B</td>
+      </tr>
+      <tr>
+        <td class="person">H. Fisk Johnson</td>
+        <td class="company">Cleaning products</td>
+        <td class="why">Executive / employee</td>
+        <td class="num frank">#336</td>
+        <td class="num own">$5.1B</td>
+      </tr>
+      <tr>
+        <td class="person">S. Curtis Johnson</td>
+        <td class="company">Cleaning products</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#336</td>
+        <td class="num own">$5.1B</td>
+      </tr>
+      <tr>
+        <td class="person">Marc Lore</td>
+        <td class="company">Jet.com</td>
+        <td class="why">Jet.com sold to Walmart</td>
+        <td class="num frank">#336</td>
+        <td class="num own">$5.1B</td>
+      </tr>
+      <tr>
+        <td class="person">Winifred J. Marquart</td>
+        <td class="company">Cleaning products</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#336</td>
+        <td class="num own">$5.1B</td>
+      </tr>
+      <tr>
+        <td class="person">Richard Schulze</td>
+        <td class="company">Best Buy</td>
+        <td class="why">Executive / employee</td>
+        <td class="num frank">#336</td>
+        <td class="num own">$5.1B</td>
+      </tr>
+      <tr>
+        <td class="person">Mark Shoen</td>
+        <td class="company">U-Haul</td>
+        <td class="why">Inherited U-Haul stake</td>
+        <td class="num frank">#336</td>
+        <td class="num own">$5.1B</td>
+      </tr>
+      <tr>
+        <td class="person">Steven Udvar-Hazy</td>
+        <td class="company">Aircraft leasing</td>
+        <td class="why">Founded aircraft-leasing firms; not valued</td>
+        <td class="num frank">#336</td>
+        <td class="num own">$5.1B</td>
+      </tr>
+      <tr>
+        <td class="person">James Chambers</td>
+        <td class="company">Media, automotive</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#343</td>
+        <td class="num own">$5.0B</td>
+      </tr>
+      <tr>
+        <td class="person">Ben Chestnut</td>
+        <td class="company">Email marketing</td>
+        <td class="why">Mailchimp sold to Intuit</td>
+        <td class="num frank">#343</td>
+        <td class="num own">$5.0B</td>
+      </tr>
+      <tr>
+        <td class="person">Todd Christopher</td>
+        <td class="company">Hair care products</td>
+        <td class="why">Vogue International sold</td>
+        <td class="num frank">#343</td>
+        <td class="num own">$5.0B</td>
+      </tr>
+      <tr>
+        <td class="person">Scott Kapnick</td>
+        <td class="company">Private equity</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#343</td>
+        <td class="num own">$5.0B</td>
+      </tr>
+      <tr>
+        <td class="person">David MacNeil</td>
+        <td class="company">Automobile accessories</td>
+        <td class="why">Founder; company not valued</td>
+        <td class="num frank">#343</td>
+        <td class="num own">$5.0B</td>
+      </tr>
+      <tr>
+        <td class="person">Arturo Moreno</td>
+        <td class="company">Billboards, Los Angeles Angels</td>
+        <td class="why">Outdoor Systems sold; sports owner</td>
+        <td class="num frank">#343</td>
+        <td class="num own">$5.0B</td>
+      </tr>
+      <tr>
+        <td class="person">Anthony Pritzker</td>
+        <td class="company">Hotels, investments</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#343</td>
+        <td class="num own">$5.0B</td>
+      </tr>
+      <tr>
+        <td class="person">Katharine Rayner</td>
+        <td class="company">Media, automotive</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#343</td>
+        <td class="num own">$5.0B</td>
+      </tr>
+      <tr>
+        <td class="person">Margaretta Taylor</td>
+        <td class="company">Media, automotive</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#343</td>
+        <td class="num own">$5.0B</td>
+      </tr>
+      <tr>
+        <td class="person">Byron Trott</td>
+        <td class="company">Investments</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#343</td>
+        <td class="num own">$5.0B</td>
+      </tr>
+      <tr>
+        <td class="person">Jim Coulter</td>
+        <td class="company">Private equity</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#353</td>
+        <td class="num own">$4.9B</td>
+      </tr>
+      <tr>
+        <td class="person">Robert Johnson &amp; family</td>
+        <td class="company">Johnson &amp; Johnson, New York Jets</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#353</td>
+        <td class="num own">$4.9B</td>
+      </tr>
+      <tr>
+        <td class="person">John Middleton</td>
+        <td class="company">Tobacco</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#353</td>
+        <td class="num own">$4.9B</td>
+      </tr>
+      <tr>
+        <td class="person">Austen Cargill, II.</td>
+        <td class="company">Cargill</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#356</td>
+        <td class="num own">$4.8B</td>
+      </tr>
+      <tr>
+        <td class="person">James Cargill, II.</td>
+        <td class="company">Cargill</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#356</td>
+        <td class="num own">$4.8B</td>
+      </tr>
+      <tr>
+        <td class="person">Hamilton James &amp; family</td>
+        <td class="company">Investments</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#356</td>
+        <td class="num own">$4.8B</td>
+      </tr>
+      <tr>
+        <td class="person">Marianne Liebmann</td>
+        <td class="company">Cargill</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#356</td>
+        <td class="num own">$4.8B</td>
+      </tr>
+      <tr>
+        <td class="person">C. Dean Metropoulos</td>
+        <td class="company">Investments</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#356</td>
+        <td class="num own">$4.8B</td>
+      </tr>
+      <tr>
+        <td class="person">Daniel Och</td>
+        <td class="company">Hedge funds</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#356</td>
+        <td class="num own">$4.8B</td>
+      </tr>
+      <tr>
+        <td class="person">Rodger Riney &amp; family</td>
+        <td class="company">Discount brokerage</td>
+        <td class="why">Founder; company not valued</td>
+        <td class="num frank">#356</td>
+        <td class="num own">$4.8B</td>
+      </tr>
+      <tr>
+        <td class="person">Donald Sterling</td>
+        <td class="company">Real estate</td>
+        <td class="why">Real estate</td>
+        <td class="num frank">#356</td>
+        <td class="num own">$4.8B</td>
+      </tr>
+      <tr>
+        <td class="person">Herbert Wertheim</td>
+        <td class="company">Investments</td>
+        <td class="why">Investor</td>
+        <td class="num frank">#356</td>
+        <td class="num own">$4.8B</td>
+      </tr>
+      <tr>
+        <td class="person">Wendy Abrams</td>
+        <td class="company">Medical supplies</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#367</td>
+        <td class="num own">$4.7B</td>
+      </tr>
+      <tr>
+        <td class="person">Eleanor Butt Crook &amp; family</td>
+        <td class="company">Supermarkets</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#367</td>
+        <td class="num own">$4.7B</td>
+      </tr>
+      <tr>
+        <td class="person">Jennifer Gilbert</td>
+        <td class="company">Rocket Mortgage</td>
+        <td class="why">Rocket credited to Dan Gilbert</td>
+        <td class="num frank">#367</td>
+        <td class="num own">$4.7B</td>
+      </tr>
+      <tr>
+        <td class="person">Michael Jordan</td>
+        <td class="company">Charlotte Hornets, endorsements</td>
+        <td class="why">Sports team owner</td>
+        <td class="num frank">#367</td>
+        <td class="num own">$4.7B</td>
+      </tr>
+      <tr>
+        <td class="person">Stewart Rahr</td>
+        <td class="company">Drug distribution</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#367</td>
+        <td class="num own">$4.7B</td>
+      </tr>
+      <tr>
+        <td class="person">Keith Dunleavy &amp; family</td>
+        <td class="company">Health IT, Investments</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#375</td>
+        <td class="num own">$4.6B</td>
+      </tr>
+      <tr>
+        <td class="person">Drayton McLane, Jr.</td>
+        <td class="company">Walmart, logistics</td>
+        <td class="why">Family business sold to Walmart</td>
+        <td class="num frank">#375</td>
+        <td class="num own">$4.6B</td>
+      </tr>
+      <tr>
+        <td class="person">Bob Parsons</td>
+        <td class="company">Web hosting</td>
+        <td class="why">Sold most of GoDaddy</td>
+        <td class="num frank">#375</td>
+        <td class="num own">$4.6B</td>
+      </tr>
+      <tr>
+        <td class="person">Michael Saylor</td>
+        <td class="company">Cryptocurrency</td>
+        <td class="why">Strategy is now a bitcoin holding company</td>
+        <td class="num frank">#375</td>
+        <td class="num own">$4.6B</td>
+      </tr>
+      <tr>
+        <td class="person">Sid Bass</td>
+        <td class="company">Oil, investments</td>
+        <td class="why">Heir</td>
+        <td class="num frank">#380</td>
+        <td class="num own">$4.5B</td>
+      </tr>
+      <tr>
+        <td class="person">George Bishop</td>
+        <td class="company">Oil &amp; gas</td>
+        <td class="why">GeoSouthern sold</td>
+        <td class="num frank">#380</td>
+        <td class="num own">$4.5B</td>
+      </tr>
+      <tr>
+        <td class="person">Edward DeBartolo, Jr.</td>
+        <td class="company">Shopping centers</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#380</td>
+        <td class="num own">$4.5B</td>
+      </tr>
+      <tr>
+        <td class="person">James Duff</td>
+        <td class="company">Tires, diversified</td>
+        <td class="why">Founder; company not valued</td>
+        <td class="num frank">#380</td>
+        <td class="num own">$4.5B</td>
+      </tr>
+      <tr>
+        <td class="person">Thomas Duff</td>
+        <td class="company">Tires, diversified</td>
+        <td class="why">Founder; company not valued</td>
+        <td class="num frank">#380</td>
+        <td class="num own">$4.5B</td>
+      </tr>
+      <tr>
+        <td class="person">Behdad Eghbali</td>
+        <td class="company">Private equity</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#380</td>
+        <td class="num own">$4.5B</td>
+      </tr>
+      <tr>
+        <td class="person">José E. Feliciano</td>
+        <td class="company">Private equity</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#380</td>
+        <td class="num own">$4.5B</td>
+      </tr>
+      <tr>
+        <td class="person">Amos Hostetter, Jr.</td>
+        <td class="company">Cable television</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#380</td>
+        <td class="num own">$4.5B</td>
+      </tr>
+      <tr>
+        <td class="person">Theodore Leonsis</td>
+        <td class="company">Sports teams</td>
+        <td class="why">Sports team owner</td>
+        <td class="num frank">#380</td>
+        <td class="num own">$4.5B</td>
+      </tr>
+      <tr>
+        <td class="person">David Rubenstein</td>
+        <td class="company">Private equity</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#380</td>
+        <td class="num own">$4.5B</td>
+      </tr>
+      <tr>
+        <td class="person">Lynn Schusterman &amp; family</td>
+        <td class="company">Oil &amp; gas, investments</td>
+        <td class="why">Samson Resources heir</td>
+        <td class="num frank">#380</td>
+        <td class="num own">$4.5B</td>
+      </tr>
+      <tr>
+        <td class="person">Thomas Siebel</td>
+        <td class="company">Business software</td>
+        <td class="why">Siebel Systems sold; C3.ai stake worth less</td>
+        <td class="num frank">#380</td>
+        <td class="num own">$4.5B</td>
+      </tr>
+      <tr>
+        <td class="person">Daniel Sundheim</td>
+        <td class="company">Hedge funds</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#380</td>
+        <td class="num own">$4.5B</td>
+      </tr>
+      <tr>
+        <td class="person">Carl Thoma</td>
+        <td class="company">Private equity</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#380</td>
+        <td class="num own">$4.5B</td>
+      </tr>
+      <tr>
+        <td class="person">Jim Davis</td>
+        <td class="company">Staffing &amp; recruiting</td>
+        <td class="why">Founder; company not valued</td>
+        <td class="num frank">#396</td>
+        <td class="num own">$4.4B</td>
+      </tr>
+      <tr>
+        <td class="person">Daniel Loeb</td>
+        <td class="company">Hedge funds</td>
+        <td class="why">Investor / fund manager</td>
+        <td class="num frank">#396</td>
+        <td class="num own">$4.4B</td>
+      </tr>
+      <tr>
+        <td class="person">E. Joe Shoen</td>
+        <td class="company">U-Haul</td>
+        <td class="why">Inherited U-Haul stake</td>
+        <td class="num frank">#396</td>
+        <td class="num own">$4.4B</td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+</details>
+
+<h2>Sources &amp; caveats</h2>
+<div class="method">
+<ul>
+  <li>Forbes 400 names, ranks, net worth, and bios: the <a href="https://www.forbes.com/forbes-400/">2026 Forbes 400</a>, published September 2026, data as of September 4, 2026.</li>
+  <li>Public company values: market caps from CompaniesMarketCap, December 2026. Private company values: latest announced funding round, tender offer, or press-reported valuation; see the note on each row.</li>
+  <li>The transcript excerpt is from the auto-generated captions of <a href="https://www.youtube.com/watch?v=w0oOxs0WKNk">Jensen Huang, AI &amp; Why Founders Are Irreplaceable | Tobi L&uuml;tke, Shopify</a>. Lightly cleaned for readability.</li>
+  <li>This page is static. No trackers, no JavaScript. It will go stale the moment markets move.</li>
+  <li>Not financial advice. Not even close.</li>
+</ul>
+</div>
+
+<footer>
+  <p>Built by <a href="/">Ilyaas Kapadia</a>. Updated December 14, 2026. <a href="/">Home</a> &middot; <a href="/fpv/">Portfolio</a> &middot; <a href="/blog/">Writing</a> &middot; <a href="mailto:kapadiiy@mail.uc.edu">Email</a></p>
+</footer>
+</body>
+</html>
