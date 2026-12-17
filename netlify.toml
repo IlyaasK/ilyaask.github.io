@@ -148,7 +148,12 @@
   [headers.values]
     Content-Type = "application/json; charset=utf-8"
 
-# CUDA RL (Brotato CUDA Harbor): explicit nested CSS & JSON MIME types overriding the /* catch-all.
+# CUDA RL (Brotato CUDA Harbor): explicit nested CSS, PNG & JSON MIME types overriding the /* catch-all.
+[[headers]]
+  for = "/cuda-rl/og-card.png"
+  [headers.values]
+    Content-Type = "image/png"
+
 [[headers]]
   for = "/cuda-rl/style.css"
   [headers.values]
