@@ -148,6 +148,22 @@
   [headers.values]
     Content-Type = "application/json; charset=utf-8"
 
+# CUDA RL (Brotato CUDA Harbor): explicit nested CSS & JSON MIME types overriding the /* catch-all.
+[[headers]]
+  for = "/cuda-rl/style.css"
+  [headers.values]
+    Content-Type = "text/css; charset=utf-8"
+
+[[headers]]
+  for = "/cuda-rl/data/*.json"
+  [headers.values]
+    Content-Type = "application/json; charset=utf-8"
+
+[[headers]]
+  for = "/cuda-rl/data/traces/*.json"
+  [headers.values]
+    Content-Type = "application/json; charset=utf-8"
+
 # Agent-friendly negotiation: Markdown on / for Accept: text/markdown, and
 # Markdown bodies for 404s. The site itself stays static. Asset requests and
 # the progress API are excluded so they keep their normal MIME types and do not

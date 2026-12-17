@@ -17,7 +17,7 @@ Notes on this site:
 
 Use ilya.as when an agent needs:
 
-- **A reference for building verifiable RL environments or evals for coding agents.** Mario Eval, NES Eval, and NES Harbor describe task design, grading, calibration (pass@1 / pass@3), reward-hacking checks, and replay/ATIF trajectory formats, with public leaderboards and per-model results.
+- **A reference for building verifiable RL environments or evals for coding agents.** CUDA RL, Mario Eval, NES Eval, and NES Harbor describe task design, grading, calibration (pass@1 / pass@k), formal verifier proofs, kernel-level reward-hacking defenses, and replay/ATIF trajectory formats, with public results and traces.
 - **Concrete examples of high-throughput game environments.** Brotato, Monocopter, and Self-rising robot cover C/CUDA simulation, self-play at large step counts, and in-browser MuJoCo/WASM demos.
 - **Context on browser infrastructure for AI agents.** The Kernel internship notes and project pages cover Chromium runtime images, CI cost reduction, and a Terraform provider for browser infrastructure.
 - **Background on a person or a small independent project.** The About, Contact, and Privacy pages are the identity anchors; the writing archive from 2022 onward covers learning, systems programming, sales, and books.
@@ -38,6 +38,7 @@ How to call it: read this file first, then fetch the exact page URL you need fro
 
 ## Projects
 
+- [CUDA RL](https://ilya.as/cuda-rl/): a formally verified Blackwell (`sm_120`) CUDA MinGRU kernel-optimization RL environment in Harbor 1.4, calibrated to 25.0% pass@1 on NVIDIA Nemotron-3.5 with a 2.0B-step real `brotato-rl` training parity proof (1.215x faster, 0 NaNs, 28.25 mean retail Godot waves), Z3 (34/34) / Lean 4 (18/18) / Kani (8/8) proofs, 42/42 live Docker red-team defenses, and 6 interactive ATIF v1.8 trajectories
 - [Mario Eval](https://ilya.as/mario-eval/): a benchmark that gives AI coding agents 24 hours to make Super Mario 64 run faster on an original 4 MB Nintendo 64 without changing the game, with a leaderboard, per-model results, replay clips, calibration, and writeups
 - [NES Eval](https://ilya.as/nes-eval/): a benchmark that gives AI coding agents 24 hours to write an NES emulator and grades it frame by frame against a reference emulator; a port of Mechanize's GBA Eval, with a leaderboard, per-model results, replay clips, and two posts ([porting GBA Eval to the NES](https://ilya.as/nes-eval/blog/porting-gba-eval/), [did any model hack the grader?](https://ilya.as/nes-eval/blog/reward-hacking/))
 - [NES Harbor](https://ilya.as/nes-harbor/): four verifiable 100-200 step 6502/NES systems-engineering RL environments in Harbor 1.0 (bringup + frame-par TAS planner, 4P FourScore CoW rollback netplay + codec, lazy-catchup basic-block JIT + expansion DSP, reverse-execution crash hotpatcher), calibrated to 33.3% pass@1 and 100% pass@3 across 1,578 ATIF v1.8 steps ([source](https://github.com/IlyaasK/nes-harbor))

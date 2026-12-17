@@ -14,6 +14,7 @@ Before this, I was a mountain biker, a salesperson, and a businessperson. I writ
 
 ## Projects
 
+- [CUDA RL](https://ilya.as/cuda-rl/) - a formally verified Blackwell (\`sm_120\`) CUDA kernel-optimization RL environment in Harbor 1.4, calibrated to 25.0% pass@1 on NVIDIA Nemotron-3.5 with a 2.0B-step real \`brotato-rl\` training parity proof (1.215x faster), Z3/Lean 4/Kani proofs, 42/42 live Docker red-team defenses, and interactive ATIF trajectories
 - [Mario Eval](https://ilya.as/mario-eval/) - a benchmark that gives AI coding agents 24 hours to make Super Mario 64 run faster on an original 4 MB Nintendo 64 without changing the game
 - [NES Eval](https://ilya.as/nes-eval/) - a benchmark that gives AI coding agents 24 hours to write an NES emulator, graded frame by frame against a reference; a port of Mechanize's GBA Eval
 - [NES Harbor](https://ilya.as/nes-harbor/) - four 100-200 step verifiable 6502/NES systems-engineering RL environments in Harbor 1.0 (bringup + TAS planner, 4P CoW rollback netplay, basic-block JIT, time-travel crash hotpatcher), calibrated to 33.3% pass@1 / 100% pass@3 with interactive ATIF trajectories
