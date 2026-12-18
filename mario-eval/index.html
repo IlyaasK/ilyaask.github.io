@@ -25,16 +25,16 @@
     <p>We give AI coding agents the C source of Super Mario 64, N64 hardware specs, and 24 hours to make it run as fast as
     possible on an original 4&nbsp;MB console, without changing the game. Every frame is costed on an instrumented N64 emulator
     and checked against the 1996 game.</p>
-    <p>December 2026 · Ten Harbor trials, one per model and harness. Seven beat a compiler-only GCC -O2 build.
-    The best valid submission cut estimated frame cost by 30.3%.</p>
+    <p>December 2026 · Eleven Harbor trials across v6.3 and v6.7.1. Eight beat a compiler-only GCC -O2 build.
+    The best valid submission (GPT-6.3 Astra medium, 3h29m) cut estimated frame cost by 40.2%.</p>
     <div class="hero-btns"><a class="px-btn primary" href="/mario-eval/leaderboard/">Leaderboard</a>
     <a class="px-btn" href="/mario-eval/watch/">Watch</a><a class="px-btn" href="/mario-eval/blog/">Blog</a></div>
   </div>
   <div class="hero-chart"><div class="box">
-<div class="box-title">Harbor v6.3 · Final speedup</div>
-<div class="harbor-bars" style="--gcc:56.35%"><div class="harbor-bar"><span>Nemotron 3.5 Super VL 120B</span><span class="harbor-track"><i style="width:86.86%"></i></span><b>1.434×</b></div><div class="harbor-bar"><span>Inkling 2 Small</span><span class="harbor-track"><i style="width:85.50%"></i></span><b>1.428×</b></div><div class="harbor-bar"><span>Mistral Large 4</span><span class="harbor-track"><i style="width:80.34%"></i></span><b>1.402×</b></div><div class="harbor-bar"><span>Step 5 Preview</span><span class="harbor-track"><i style="width:74.15%"></i></span><b>1.371×</b></div><div class="harbor-bar"><span>Inkling 2 Mini</span><span class="harbor-track"><i style="width:70.70%"></i></span><b>1.353×</b></div><div class="harbor-bar"><span>Kimi K3.1 Pro</span><span class="harbor-track"><i style="width:61.45%"></i></span><b>1.307×</b></div><div class="harbor-bar"><span>MiniMax M3.1 Flash</span><span class="harbor-track"><i style="width:60.19%"></i></span><b>1.301×</b></div><div class="harbor-bar"><span>GLM 5.3 Flash</span><span class="harbor-track"><i style="width:53.14%"></i></span><b>1.266×</b></div></div>
+<div class="box-title">Harbor v6.3–v6.7.1 · Final speedup</div>
+<div class="harbor-bars" style="--gcc:40.25%"><div class="harbor-bar"><span>GPT-6.3 Astra (medium, 3.5h)</span><span class="harbor-track"><i style="width:95.92%"></i></span><b>1.671×</b></div><div class="harbor-bar"><span>Nemotron 3.5 Super VL 120B</span><span class="harbor-track"><i style="width:62.05%"></i></span><b>1.434×</b></div><div class="harbor-bar"><span>Inkling 2 Small</span><span class="harbor-track"><i style="width:61.07%"></i></span><b>1.428×</b></div><div class="harbor-bar"><span>Mistral Large 4</span><span class="harbor-track"><i style="width:57.39%"></i></span><b>1.402×</b></div><div class="harbor-bar"><span>Step 5 Preview</span><span class="harbor-track"><i style="width:52.96%"></i></span><b>1.371×</b></div><div class="harbor-bar"><span>Inkling 2 Mini</span><span class="harbor-track"><i style="width:50.50%"></i></span><b>1.353×</b></div><div class="harbor-bar"><span>Kimi K3.1 Pro</span><span class="harbor-track"><i style="width:43.90%"></i></span><b>1.307×</b></div><div class="harbor-bar"><span>MiniMax M3.1 Flash</span><span class="harbor-track"><i style="width:43.00%"></i></span><b>1.301×</b></div><div class="harbor-bar"><span>GLM 5.3 Flash</span><span class="harbor-track"><i style="width:37.96%"></i></span><b>1.266×</b></div></div>
 <p>1996 build: 1.000× at left · <span style="color:var(--amber)">gold line: GCC -O2 (1.282×)</span></p>
-<p>8 of 10 passed · <a href="/mario-eval/leaderboard/">All results and failed gates &rarr;</a></p></div></div>
+<p>9 of 11 passed · <a href="/mario-eval/leaderboard/">All results and failed gates &rarr;</a></p></div></div>
 </section>
 <div class="col">
 <h2 class="px-h">Replay archive</h2>
