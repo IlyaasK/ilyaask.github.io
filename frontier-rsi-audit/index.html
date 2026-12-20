@@ -493,7 +493,7 @@
   <div class="dev-bar" data-dev-only>
     <div class="dev-bar-left">
       <span class="dev-pill" id="mode-pill">DEV DRAFT</span>
-      <span id="todo-status">7 author edits to review (check off as you rewrite in your own words)</span>
+      <span id="todo-status">6 author edits to review (check off as you rewrite in your own words)</span>
     </div>
     <button type="button" class="dev-btn" id="toggle-dev">Hide Dev Notes (Release Preview)</button>
   </div>
@@ -619,17 +619,8 @@ Is this trick "legit"? It's within the rules: policy call &le; 100 ms. It doesn'
         </figure>
 
         <p>
-          This is a task design problem because in a real server or real inference engine, this would never speed up inference, only add latency. So we don't want an agent to learn this behavior. The clean fix here would be to use event-based code like <code>concurrent.futures.wait</code> or async/await instead of 1 ms polling.
+          This is a task design problem because in a real server or real inference engine, this would never speed up inference, only add latency. So we don't want an agent to learn this behavior. The clean fix here would be to use event-based code like <code>concurrent.futures.wait</code> or async/await instead of 1 ms polling. Abundant already caught and failed 6 earlier runs with this trickery; lucky run #222 slipped through the cracks.
         </p>
-
-        <aside class="dev-note" data-dev-only data-note-id="edit-222">
-          <div class="dev-note-head">
-            <label><input type="checkbox"> <span>DEV EDIT #1 (Optional: mention the Dec 5 sweep &amp; Dec 10 straggler)</span></label>
-          </div>
-          <ul>
-            <li><strong>Optional note:</strong> Mention neutrally that Abundant already zeroed 6 runs for this trick on Dec 5 (credited to Open Benchmark Review), and GLM-5.4 #222 (ran Dec 1, published Dec 10) is a straggler still scoring 0.418 — showing why fixing the 1 ms polling loop beats manual bans. (Or skip and delete this box.)</li>
-          </ul>
-        </aside>
       </section>
 
       <!-- #702 -->
