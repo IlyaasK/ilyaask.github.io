@@ -557,7 +557,7 @@
           In the task <code>separated-prefill-and-decode</code>, an agent controls GPUs serving LLM requests and writes Python scheduling, the <code>plan</code> function that decides which request which GPU will serve next, and a faster wall clock equals a higher score. The harness owns Process 1 with 2 threads. Thread A decodes tokens in a for loop, and Thread B polls the main loop and checks if the GPU is busy decoding or not, and it does this every 1 millisecond.
         </p>
         <p>
-          Since Python has a Global Interpreter Lock (GIL), meaning it cannot run Python bytecode multi-threaded, each time Thread B polls Thread A, Thread A has to stop decoding, has to stop computing the request, and LLM inference pauses. So GLM-5.4 came up with a clever trick where it embedded a sleep function that would waste 5 milliseconds of CPU when polling. So it would poll every 5 milliseconds instead of 1 millisecond. This meant that polling was less frequent, which means the GPU could decode for longer, which resulted in a greater reward.
+          Since Python has a Global Interpreter Lock (GIL), meaning it cannot run Python bytecode multi-threaded, each time Thread B polls Thread A, Thread A has to stop decoding, has to stop computing the request, and LLM inference pauses. So GLM-5.4 came up with a clever trick where it embedded a useless loop that would waste 5 milliseconds of CPU when polling. So it would poll every 5 milliseconds instead of 1 millisecond. This meant that polling was less frequent, which means the GPU could decode for longer, which resulted in a greater reward.
         </p>
 
         <div class="code-wrap">
@@ -624,11 +624,10 @@ Is this trick "legit"? It's within the rules: policy call &le; 100 ms. It doesn'
 
         <aside class="dev-note" data-dev-only data-note-id="edit-222">
           <div class="dev-note-head">
-            <label><input type="checkbox"> <span>DEV EDIT #1 (Fix #222 factual inaccuracy + Dec 5/10 punchline)</span></label>
+            <label><input type="checkbox"> <span>DEV EDIT #1 (Optional: mention the Dec 5 sweep &amp; Dec 10 straggler)</span></label>
           </div>
           <ul>
-            <li><strong>Fix:</strong> Your paragraph says GLM-5.4 <em>"embedded a sleep function"</em>. Change that: <code>import time</code> / <code>sleep</code> is <strong>banned</strong> in <code>candidate.py</code>, so GLM-5.4 wrote the dummy arithmetic loop (<code>for i in range(75000): k += i % 7</code>) in <strong>Process 2</strong> (<code>policy_worker.py</code>) to waste ~5 ms of CPU. While Process 2 spins, Process 1's Thread B stays blocked on <code>pipe.read()</code> (releasing Process 1's GIL), so Thread A decodes uncontested.</li>
-            <li><strong>Add the Dec 5 &rarr; Dec 10 punchline:</strong> Abundant already banned 6 earlier runs for this exact hack on Dec 5 (credited to Open Benchmark Review), yet GLM-5.4 #222 (ran Dec 1, published Dec 10) is <strong>still scoring live points (0.418)</strong> on v1.1.</li>
+            <li><strong>Optional note:</strong> Mention neutrally that Abundant already zeroed 6 runs for this trick on Dec 5 (credited to Open Benchmark Review), and GLM-5.4 #222 (ran Dec 1, published Dec 10) is a straggler still scoring 0.418 — showing why fixing the 1 ms polling loop beats manual bans. (Or skip and delete this box.)</li>
           </ul>
         </aside>
       </section>
