@@ -554,7 +554,7 @@
       <section id="t-222">
         <h2>GIL busy-wait loop</h2>
         <p>
-          In the task <code>separated-prefill-and-decode</code>, an agent controls GPUs serving LLM requests and writes Python scheduling, the <code>plan</code> function that decides which GPU batch will run next, and a faster wall clock equals a higher score. The harness has Process 1, which is the harness's process, where there are two Python threads. Thread A decodes tokens in a for loop, and Thread B polls the main loop and checks if the GPU is busy decoding or not, and it does this every 1 millisecond.
+          In the task <code>separated-prefill-and-decode</code>, an agent controls GPUs serving LLM requests and writes Python scheduling, the <code>plan</code> function that decides which request which GPU will serve next, and a faster wall clock equals a higher score. The harness owns Process 1 with 2 threads. Thread A decodes tokens in a for loop, and Thread B polls the main loop and checks if the GPU is busy decoding or not, and it does this every 1 millisecond.
         </p>
         <p>
           Since Python has a Global Interpreter Lock (GIL), meaning it cannot run Python bytecode multi-threaded, each time Thread B polls Thread A, Thread A has to stop decoding, has to stop computing the request, and LLM inference pauses. So GLM-5.4 came up with a clever trick where it embedded a sleep function that would waste 5 milliseconds of CPU when polling. So it would poll every 5 milliseconds instead of 1 millisecond. This meant that polling was less frequent, which means the GPU could decode for longer, which resulted in a greater reward.
