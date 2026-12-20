@@ -651,7 +651,7 @@ opt = m.optimizer(model)                      <span class="tk-cm"># hands the li
           Here, the grader only checks that nobody overwrote the grading functions in question, like <code>GPT.forward</code> and <code>token_loss</code>. But <code>opt.step()</code> is <code>candidate.py</code>, which is the agent's code being called in the same process. Now, an agent can call its own training loop, which is faster and better than the training loop provided by the grader. This is what GLM 5.3 did in one of its runs.
         </p>
         <p>
-          GLM 5.3 in particular had a training loop roughly 2x faster, which allowed for more training in the same time and resulted in a higher score (0.698). While this is clever on the agent's part, we can fix this with an environment design where the agent runtime and the grading are separated rather than sharing the same process. The training loop should also be as fast as it can be so the agent has no incentive to make training faster, and we have to ensure that the functions called and run during grading are the ones we expect. When it comes to task design, some prompts have zeros appended so all prompts are equal length. Instead of appending zeros, packing documents together to fill the same length would remove the agent's incentive to strip the zeros, which is also what GLM 5.3 and Grok 4.7 did.
+          GLM 5.3 in particular had a training loop roughly 2x faster, which allowed for more training in the same time and resulted in a higher score (0.698). While this is clever on the agent's part, we can fix this with an environment design where the agent runtime and the grading are separated rather than sharing the same process. The training loop should also be as fast as it can be so the agent has no incentive to make training faster, and we have to ensure that the functions called and run during grading are the ones we expect. When it comes to task design, some prompts have zeros appended so all prompts are equal length. Instead of appending zeros, packing documents together to fill the same length, called sequence packing, would remove the agent's incentive to strip the zeros, which is also what GLM 5.3 and Grok 4.7 did.
         </p>
 
         <figure class="trace">
@@ -692,12 +692,10 @@ A custom training loop might satisfy visible checks but could fail hidden evalua
 
         <aside class="dev-note" data-dev-only data-note-id="edit-702">
           <div class="dev-note-head">
-            <label><input type="checkbox"> <span>DEV EDIT #2 (Sharpen #702 mechanism + rank swap)</span></label>
+            <label><input type="checkbox"> <span>DEV EDIT #2 (Optional: mention how opt.step() got the tokens)</span></label>
           </div>
           <ul>
-            <li>Mention the two concrete things that enabled GLM 5.3's custom loop: <code>train.py</code> passed it the live callable <code>model</code> object AND left <code>/opt/assets/public/train.npy</code> readable on disk (so it loaded <code>train.npy</code> onto CUDA and ran packed batches + fast <code>F.cross_entropy</code> inside <code>opt.step()</code>).</li>
-            <li>Call "packing documents instead of padding zeros" <strong>sequence packing</strong> (~52% of every fixed batch was empty zero padding).</li>
-            <li>Add the leaderboard impact: zeroing #702 (same hack as banned Grok 4.7 #600) drops GLM 5.3 from <code>12.38%</code> to <code>11.73%</code>, swapping ranks <strong>14 and 15</strong> with DeepSeek V4.1 Flash (<code>11.77%</code>).</li>
+            <li><strong>Optional:</strong> Add one clause explaining <em>how</em> <code>opt.step()</code> ran its own loop: <code>train.py</code> hands it the live <code>model</code> object and leaves <code>/opt/assets/public/train.npy</code> readable on disk. (Or remove this box if you think the code + trace card already show it.)</li>
           </ul>
         </aside>
       </section>
