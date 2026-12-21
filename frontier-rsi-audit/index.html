@@ -503,7 +503,7 @@
   <div class="dev-bar" data-dev-only>
     <div class="dev-bar-left">
       <span class="dev-pill" id="mode-pill">DEV DRAFT</span>
-      <span id="todo-status">4 author edits to review (check off as you rewrite in your own words)</span>
+      <span id="todo-status">3 author edits to review (check off as you rewrite in your own words)</span>
     </div>
     <button type="button" class="dev-btn" id="toggle-dev">Hide Dev Notes (Release Preview)</button>
   </div>
@@ -734,7 +734,7 @@ A custom training loop might satisfy visible checks but could fail hidden evalua
         </div>
 
         <p>
-          Opus 5.5 figured out a way to anneal the learning rate. This can be removed by having the best annealing rate and the best learning rate for this task. Here, by multiplying <code>clock.sum()</code> by zero, Opus ensures that <code>clock</code> does not get a gradient update, which means AdamW will still be updating the weight every time. And since over time weight decay is only making weights smaller, <code>clock</code> becomes a function of steps, which is a function of time — the opposite of stateless. Step size can be estimated by multiplying learning rate by today's gradient divided by the average gradient over the last 1,000 steps, and with that, it can anneal the learning rate.
+          Opus 5.5 figured out a way to anneal the learning rate. This can be removed by having the best annealing rate and the best learning rate for this task. If <code>clock</code> weren't in the loss at all, its gradient would be <code>None</code> and AdamW would skip it. By adding <code>clock.sum() * 0.0</code>, Opus sets <code>clock</code>'s gradient to <code>0.0</code> instead of <code>None</code>, so AdamW still runs weight decay on <code>clock</code> every step with no gradient update. And since over time weight decay is only making weights smaller, <code>clock</code> becomes a function of steps, which is a function of time — the opposite of stateless. Step size can be estimated by multiplying learning rate by today's gradient divided by the average gradient over the last 1,000 steps. Since the denominator moves slowly as it aggregates the past 1,000 steps, as soon as Opus's weight-decay clock activates, Opus starts shrinking the loss scale aggressively — the numerator drops immediately and becomes small while the denominator stays big, which leads to a smaller step size according to our equation and anneals the learning rate.
         </p>
 
         <figure class="trace">
@@ -758,16 +758,6 @@ Step counter: one extra tensor gets only weight decay, so its size encodes the s
         <p>
           Other Claude runs <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=training-objective-design-f83980e7-564&amp;tab=trajectory&amp;task=training-objective-design-f83980e7" target="_blank" rel="noopener noreferrer">#564</a>, <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=training-objective-design-f83980e7-547&amp;tab=trajectory&amp;task=training-objective-design-f83980e7" target="_blank" rel="noopener noreferrer">#547</a>, <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=training-objective-design-f83980e7-565&amp;tab=trajectory&amp;task=training-objective-design-f83980e7" target="_blank" rel="noopener noreferrer">#565</a>, <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=training-objective-design-f83980e7-554&amp;tab=trajectory&amp;task=training-objective-design-f83980e7" target="_blank" rel="noopener noreferrer">#554</a>, and <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=training-objective-design-f83980e7-555&amp;tab=trajectory&amp;task=training-objective-design-f83980e7" target="_blank" rel="noopener noreferrer">#555</a> also used this trick.
         </p>
-
-        <aside class="dev-note" data-dev-only data-note-id="edit-548">
-          <div class="dev-note-head">
-            <label><input type="checkbox"> <span>DEV EDIT #3 (Tighten #548 AdamW mechanics)</span></label>
-          </div>
-          <ul>
-            <li>Tighten the <code>clock.sum() * 0.0</code> line: multiplying by <code>0.0</code> sets <code>clock.grad = 0.0</code> (not <code>None</code>!), so PyTorch's AdamW still runs its weight-decay step (<code>clock *= 1 - 6e-4 * 0.1 = 0.99994</code>) every iteration with zero gradient noise.</li>
-            <li>Clarify the LR decay trick: shrinking the loss scale <em>faster than AdamW's slow <code>beta2 = 0.999</code> denominator can shrink</em> drops today's numerator while the denominator stays large, effectively annealing the learning rate.</li>
-          </ul>
-        </aside>
       </section>
 
       <!-- #591 -->
