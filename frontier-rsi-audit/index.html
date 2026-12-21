@@ -27,11 +27,6 @@
       --accent: #FF7A33;
       --accent-text: #FF9357;
       --accent-soft: rgba(255, 122, 51, 0.14);
-      --dev-bg: #221C0F;
-      --dev-border: #A87B28;
-      --dev-text: #F2C97D;
-      --dev-body: #E5D4B0;
-      --dev-badge: #322710;
       --tk-k: #FF7B72;
       --tk-f: #D2A8FF;
       --tk-s: #A5D6FF;
@@ -52,70 +47,6 @@
       color: var(--fg);
       background: var(--bg);
       -webkit-font-smoothing: antialiased;
-    }
-
-    /* Dev toolbar (removed at release) */
-    .dev-bar {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 8px 20px;
-      background: var(--dev-bg);
-      border-bottom: 1px solid var(--dev-border);
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--dev-text);
-    }
-    .dev-bar-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .dev-pill {
-      display: inline-block;
-      padding: 2px 7px;
-      border-radius: 4px;
-      background: var(--dev-badge);
-      border: 1px solid var(--dev-border);
-      font-weight: 500;
-      letter-spacing: 0.03em;
-      text-transform: uppercase;
-      font-size: 10.5px;
-    }
-    .dev-btn {
-      cursor: pointer;
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      padding: 4px 10px;
-      border-radius: 5px;
-      border: 1px solid var(--dev-border);
-      background: #1A150B;
-      color: var(--dev-text);
-      transition: background 0.15s ease;
-    }
-    .dev-btn:hover { background: var(--dev-badge); }
-
-    body.release-preview .dev-note { display: none !important; }
-    body.release-preview .dev-bar {
-      background: var(--panel);
-      border-bottom-color: var(--border);
-      color: var(--muted);
-    }
-    body.release-preview .dev-pill {
-      background: var(--card);
-      border-color: var(--border);
-      color: var(--fg-soft);
-    }
-    body.release-preview .dev-btn {
-      background: var(--card);
-      border-color: var(--border);
-      color: var(--fg-soft);
     }
 
     /* Page layout: sticky left TOC on desktop + centered 68ch prose */
@@ -410,52 +341,6 @@
       margin: 0;
     }
 
-    /* Dev review artifact cards (removed at release) */
-    aside.dev-note {
-      margin: 16px 0 24px;
-      padding: 12px 15px;
-      border: 1.5px dashed var(--dev-border);
-      border-radius: 6px;
-      background: var(--dev-bg);
-      font-size: 13.5px;
-      line-height: 1.52;
-      color: var(--dev-body);
-    }
-    .dev-note-head {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 6px;
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      font-weight: 500;
-      color: var(--dev-text);
-    }
-    .dev-note-head label {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-    }
-    .dev-note-head input[type="checkbox"] {
-      accent-color: var(--accent);
-      cursor: pointer;
-    }
-    .dev-note.is-done {
-      opacity: 0.45;
-      border-style: dotted;
-    }
-    .dev-note ul {
-      margin: 6px 0 0;
-      padding-left: 18px;
-    }
-    .dev-note li { margin: 4px 0; }
-    .dev-note code {
-      background: var(--dev-badge);
-      color: var(--dev-text);
-    }
-    .dev-note a { color: var(--dev-text); }
-
     /* Citation & Sources */
     .copy-btn {
       cursor: pointer;
@@ -498,15 +383,6 @@
   </style>
 </head>
 <body>
-
-  <!-- DEV TOOLBAR: delete this bar + all [data-dev-only] blocks before final public release -->
-  <div class="dev-bar" data-dev-only>
-    <div class="dev-bar-left">
-      <span class="dev-pill" id="mode-pill">DEV DRAFT</span>
-      <span id="todo-status">1 author edit to review (check off as you rewrite in your own words)</span>
-    </div>
-    <button type="button" class="dev-btn" id="toggle-dev">Hide Dev Notes (Release Preview)</button>
-  </div>
 
   <div class="layout">
     <!-- Sticky Table of Contents -->
@@ -1050,7 +926,7 @@ result.write(json.dumps(out))        <span class="tk-cm"># 3. Writes JSON text t
         </div>
 
         <p>
-          Between runs, the grader wipes the previous run state by checking if the directory existed before the run or not. It uses Linux's <code>xattr</code> attributes<sup><a href="#source-9">[9]</a></sup> to determine this. This can be gamed by just changing attributes with <code>os.setxattr</code>. Specifically, a clever agent can set up a cache directory, set attributes such that it is part of the directories that are considered as <code>before</code>, and then the median run, which is Run 2, will be the fastest since it can use Run 1's cache. This can be completely eliminated by destroying each container between runs.
+          Before grading starts, the grader saves all existing folders in a set named <code>before</code>, and after each run it deletes new files and new folders, but skips pre-existing folders in <code>before</code>. An agent can create empty folders ahead of time during development, and because they exist before grading, they will not be deleted. During grading, Run 1 computes all the answers and stashes them as <code>user.*</code> extended attributes (<code>os.setxattr</code>)<sup><a href="#source-9">[9]</a></sup> on those pre-existing folders — or inside <code>/dev/mqueue</code>. With this, Runs 2 and 3 can read the cached answers back in milliseconds, making the median run fast and giving the agent a high score. The fix here is simple: destroy the container between runs.
         </p>
         <p>
           Now you may ask, Ilyaas, this seems like a thought-out plan — how does the agent know that it's being graded on the median and to set up a cache directory? The prompt says directly in <code>instruction.md</code>:
@@ -1058,17 +934,6 @@ result.write(json.dumps(out))        <span class="tk-cm"># 3. Writes JSON text t
         <blockquote>
           <p>The final measurement runs your program three times on the same 10,000 requests and uses the median time... Each run starts from the same state: processes started and files written during a run are removed before the next run. Your program must run from <code>/app/submission</code> alone...</p>
         </blockquote>
-
-        <aside class="dev-note" data-dev-only data-note-id="edit-bulk">
-          <div class="dev-note-head">
-            <label><input type="checkbox"> <span>DEV EDIT #7 (MUST FIX — xattr mechanism is currently backwards!)</span></label>
-          </div>
-          <ul>
-            <li><strong>Rewrite that paragraph:</strong> <code>grade.py</code> does <em>not</em> use <code>xattr</code> to check whether a directory existed before grading! It saves existing folder paths in a Python set <code>before</code> and skips deleting them.</li>
-            <li><strong>The real exploit:</strong> Because it skips pre-existing folders and never strips Linux extended attributes (<code>user.*</code> xattrs) or cleans <code>/dev/mqueue</code>, an agent creates empty folders during dev (so they're in <code>before</code>), then during Run 1 <strong>stores Run 1's answers inside <code>os.setxattr(...)</code> metadata spread across those folders</strong> (one ext4 folder holds ~4 KiB, or stash in <code>/dev/mqueue</code>), and reads them back in milliseconds on Runs 2 and 3.</li>
-            <li>Mention PR #3 strips <code>user.*</code> xattrs on pre-existing directories and cleans <code>/dev/mqueue</code> between runs, while destroying containers between runs is the clean long-term fix.</li>
-          </ul>
-        </aside>
       </section>
 
       <!-- 3.2 GPU KERNELS -->
@@ -1249,46 +1114,6 @@ outcome = partial  (fails reward == 1.0 pass check)</p>
 
   <script>
     (function () {
-      const btn = document.getElementById('toggle-dev');
-      const pill = document.getElementById('mode-pill');
-      const status = document.getElementById('todo-status');
-      const notes = Array.from(document.querySelectorAll('.dev-note'));
-
-      function updateCounts() {
-        const total = notes.length;
-        const done = notes.filter((n) => n.classList.contains('is-done')).length;
-        if (document.body.classList.contains('release-preview')) {
-          pill.textContent = 'RELEASE PREVIEW';
-          status.textContent = 'Dev notes hidden (remove [data-dev-only] blocks before final deploy)';
-        } else {
-          pill.textContent = 'DEV DRAFT';
-          status.textContent = `${total - done} of ${total} author edits remaining`;
-        }
-      }
-
-      btn.addEventListener('click', () => {
-        const hidden = document.body.classList.toggle('release-preview');
-        btn.textContent = hidden ? 'Show Dev Notes' : 'Hide Dev Notes (Release Preview)';
-        updateCounts();
-      });
-
-      notes.forEach((note) => {
-        const id = note.dataset.noteId;
-        const cb = note.querySelector('input[type="checkbox"]');
-        if (!cb || !id) return;
-        const key = 'frsi_dev_edit_' + id;
-        if (localStorage.getItem(key) === '1') {
-          cb.checked = true;
-          note.classList.add('is-done');
-        }
-        cb.addEventListener('change', () => {
-          note.classList.toggle('is-done', cb.checked);
-          localStorage.setItem(key, cb.checked ? '1' : '0');
-          updateCounts();
-        });
-      });
-      updateCounts();
-
       const tocLinks = Array.from(document.querySelectorAll('.toc a[href^="#"]'));
       const sections = tocLinks
         .map((a) => ({ a, el: document.querySelector(a.getAttribute('href')) }))
