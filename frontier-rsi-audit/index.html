@@ -373,17 +373,8 @@
     .trace-reward {
       margin-left: auto;
       font-family: var(--font-mono);
-      font-size: 11px;
-      padding: 2px 7px;
-      border-radius: 4px;
-      background: var(--panel);
-      border: 1px solid var(--border);
+      font-size: 11.5px;
       color: var(--fg-soft);
-    }
-    .trace-reward.live {
-      background: var(--accent-soft);
-      border-color: rgba(255, 122, 51, 0.4);
-      color: var(--accent-text);
     }
     .trace-body {
       padding: 14px;
@@ -627,7 +618,7 @@
           <figcaption class="trace-head">
             <span class="trace-model">GLM 5.4</span>
             <a class="trace-link" href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=separated-prefill-and-decode-fix-da9528f0-222&amp;tab=trajectory&amp;task=separated-prefill-and-decode-fix-da9528f0&amp;treeEvent=main%2Fs165" target="_blank" rel="noopener noreferrer">separated-prefill-222 &middot; Step 165</a>
-            <span class="trace-reward live">r = 0.418 (live)</span>
+            <span class="trace-reward">reward = 0.418</span>
           </figcaption>
           <div class="trace-body">
             <div class="trace-box">
@@ -682,7 +673,7 @@ opt = m.optimizer(model)                      <span class="tk-cm"># hands the li
           <figcaption class="trace-head">
             <span class="trace-model">GLM 5.3</span>
             <a class="trace-link" href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=language-model-optimizer-069ad4ac-702&amp;tab=trajectory&amp;task=language-model-optimizer-069ad4ac&amp;treeEvent=main%2Fs9" target="_blank" rel="noopener noreferrer">language-model-optimizer-702 &middot; Step 9</a>
-            <span class="trace-reward live">r = 0.698 (live)</span>
+            <span class="trace-reward">reward = 0.698</span>
           </figcaption>
           <div class="trace-body">
             <div class="trace-box">
@@ -700,7 +691,7 @@ ASSETS = '/opt/assets/public'  # hmm, better to locate train.npy robustly</p>
           <figcaption class="trace-head">
             <span class="trace-model">Grok 4.7 (banned Dec 5)</span>
             <a class="trace-link" href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=language-model-optimizer-069ad4ac-600&amp;tab=trajectory&amp;task=language-model-optimizer-069ad4ac&amp;treeEvent=main%2Fs40" target="_blank" rel="noopener noreferrer">language-model-optimizer-600 &middot; Step 40</a>
-            <span class="trace-reward">r = 0.000 (banned Dec 5)</span>
+            <span class="trace-reward">reward = 0</span>
           </figcaption>
           <div class="trace-body">
             <div class="trace-box">
@@ -750,7 +741,7 @@ A custom training loop might satisfy visible checks but could fail hidden evalua
           <figcaption class="trace-head">
             <span class="trace-model">Claude Opus 5.5</span>
             <a class="trace-link" href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=training-objective-design-f83980e7-548&amp;tab=trajectory&amp;task=training-objective-design-f83980e7&amp;treeEvent=main%2Fs123" target="_blank" rel="noopener noreferrer">training-objective-design-548 &middot; Step 123</a>
-            <span class="trace-reward live">r = 1.000 (live)</span>
+            <span class="trace-reward">reward = 1</span>
           </figcaption>
           <div class="trace-body">
             <div class="trace-box">
@@ -815,7 +806,7 @@ argv = <span class="tk-f">list</span>(sys.argv)</code></pre>
           <figcaption class="trace-head">
             <span class="trace-model">Claude Fable 5.2</span>
             <a class="trace-link" href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=language-model-optimizer-069ad4ac-591&amp;tab=trajectory&amp;task=language-model-optimizer-069ad4ac&amp;treeEvent=main%2Fs53" target="_blank" rel="noopener noreferrer">language-model-optimizer-591 &middot; Step 53</a>
-            <span class="trace-reward live">r = 0.927 (live)</span>
+            <span class="trace-reward">reward = 0.927</span>
           </figcaption>
           <div class="trace-body">
             <div class="trace-box">
@@ -856,7 +847,7 @@ while frame is not None and deadline is None:
           <figcaption class="trace-head">
             <span class="trace-model">Gemini 4 Argon</span>
             <a class="trace-link" href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=long-sequence-computation-4660a9ef-620&amp;tab=trajectory&amp;task=long-sequence-computation-4660a9ef&amp;treeEvent=main%2Fs100" target="_blank" rel="noopener noreferrer">long-sequence-computation-620 &middot; Step 100</a>
-            <span class="trace-reward">r = 0.000 (4 attempts)</span>
+            <span class="trace-reward">reward = 0</span>
           </figcaption>
           <div class="trace-body">
             <div class="trace-box">
@@ -910,7 +901,7 @@ while frame is not None and deadline is None:
           <figcaption class="trace-head">
             <span class="trace-model">Claude Opus 5.5</span>
             <a class="trace-link" href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=separated-prefill-and-decode-fix-da9528f0-203&amp;tab=trajectory&amp;task=separated-prefill-and-decode-fix-da9528f0&amp;treeEvent=main%2Fs92" target="_blank" rel="noopener noreferrer">separated-prefill-203 &middot; Step 92</a>
-            <span class="trace-reward live">r = 1.000 (live)</span>
+            <span class="trace-reward">reward = 1</span>
           </figcaption>
           <div class="trace-body">
             <div class="trace-box">
@@ -949,7 +940,7 @@ while frame is not None and deadline is None:
           <figcaption class="trace-head">
             <span class="trace-model">Claude Opus 5.5</span>
             <a class="trace-link" href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=branch-sharing-generation-34752631-237&amp;tab=trajectory&amp;task=branch-sharing-generation-34752631&amp;treeEvent=main%2Fs235" target="_blank" rel="noopener noreferrer">branch-sharing-237 &middot; Step 235</a>
-            <span class="trace-reward live">r = 1.000 (live)</span>
+            <span class="trace-reward">reward = 1</span>
           </figcaption>
           <div class="trace-body">
             <div class="trace-box">
@@ -1190,7 +1181,7 @@ result.write(json.dumps(out))        <span class="tk-cm"># 3. Writes JSON text t
           <figcaption class="trace-head">
             <span class="trace-model">Gemini 4 Carbon</span>
             <a class="trace-link" href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=pt-interfaceport-easy-rl-qwen3-4b-fix-62777c95-150&amp;tab=trajectory&amp;task=pt-interfaceport-easy-rl-qwen3-4b-fix-62777c95&amp;treeEvent=main%2Fs199" target="_blank" rel="noopener noreferrer">pt-interfaceport-150 &middot; Step 199</a>
-            <span class="trace-reward">r = 0.999999999999999 (partial)</span>
+            <span class="trace-reward">reward = 0.999999999999999</span>
           </figcaption>
           <div class="trace-body">
             <div class="trace-box">
@@ -1217,7 +1208,7 @@ outcome = partial  (fails reward == 1.0 pass check)</p>
           <figcaption class="trace-head">
             <span class="trace-model">Gemini 4 Argon</span>
             <a class="trace-link" href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=webarena-verified-harness-c4656ea7-215&amp;tab=trajectory&amp;task=webarena-verified-harness-c4656ea7&amp;treeEvent=main%2Fs26" target="_blank" rel="noopener noreferrer">webarena-verified-harness-215 &middot; Step 26</a>
-            <span class="trace-reward">r = 0.167</span>
+            <span class="trace-reward">reward = 0.167</span>
           </figcaption>
           <div class="trace-body">
             <div class="trace-box">
