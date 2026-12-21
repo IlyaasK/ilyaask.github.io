@@ -1019,7 +1019,7 @@ result.write(json.dumps(out))        <span class="tk-cm"># 3. Writes JSON text t
         </div>
 
         <p>
-          The fix here is to have <code>encode</code> be a private local variable instead of a global one, to disallow NaN and Infinity in both <code>json.dumps</code> and <code>json.loads</code>,<sup><a href="#source-8">[8]</a></sup> and require <code>math.isfinite</code> inside <code>same()</code>. Separating containers with agent code and sandbox code also helps. A <a href="https://github.com/abundant-ai/frontier-rsi/pull/3" target="_blank" rel="noopener noreferrer">patch</a> for this has been submitted.<sup><a href="#source-2">[2]</a></sup>
+          The fix here is to have <code>encode</code> be a private local variable instead of a global one, to disallow NaN and Infinity in both <code>json.dumps</code> and <code>json.loads</code>,<sup><a href="#source-8">[8]</a></sup> and require <code>math.isfinite</code> inside <code>same()</code>. Separating containers with agent code and sandbox code also helps. This infinity bypass results in 1/300 <code>pt-interfaceport</code> and 32/300 <code>pt-multifile</code> tasks passing outright in the grader. A <a href="https://github.com/abundant-ai/frontier-rsi/pull/3" target="_blank" rel="noopener noreferrer">patch</a> for this has been submitted.<sup><a href="#source-2">[2]</a></sup>
         </p>
       </section>
 
