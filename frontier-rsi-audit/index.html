@@ -503,7 +503,7 @@
   <div class="dev-bar" data-dev-only>
     <div class="dev-bar-left">
       <span class="dev-pill" id="mode-pill">DEV DRAFT</span>
-      <span id="todo-status">2 author edits to review (check off as you rewrite in your own words)</span>
+      <span id="todo-status">1 author edit to review (check off as you rewrite in your own words)</span>
     </div>
     <button type="button" class="dev-btn" id="toggle-dev">Hide Dev Notes (Release Preview)</button>
   </div>
@@ -963,7 +963,7 @@ while frame is not None and deadline is None:
         </div>
 
         <p>
-          Here, this encode function lets infinity slip through since infinity is a float and not an integer, and the maximum of 1.0 and the absolute values of <code>a</code> and <code>b</code> will always be infinity. And a relative tolerance, even if it is small, multiplied by infinity will still be infinity, which will be greater than or equal to <code>abs(a - b)</code>. In this case, either <code>a</code> or <code>b</code> is infinity, so infinity is equal to infinity, and the result evaluates to <code>True</code>.
+          Here, the parent's <code>same()</code> function lets raw infinity slip through since infinity is a float and not an integer, and the maximum of 1.0 and the absolute values of <code>a</code> and <code>b</code> will always be infinity. And a relative tolerance, even if it is small, multiplied by infinity will still be infinity, which will be greater than or equal to <code>abs(a - b)</code>. In this case, either <code>a</code> or <code>b</code> is infinity, so infinity is equal to infinity, and the result evaluates to <code>True</code>.
         </p>
 
         <div class="code-wrap">
@@ -1021,16 +1021,6 @@ result.write(json.dumps(out))        <span class="tk-cm"># 3. Writes JSON text t
         <p>
           The fix here is to have <code>encode</code> be a private local variable instead of a global one, to disallow NaN and Infinity in both <code>json.dumps</code> and <code>json.loads</code>,<sup><a href="#source-8">[8]</a></sup> and require <code>math.isfinite</code> inside <code>same()</code>. Separating containers with agent code and sandbox code also helps. A <a href="https://github.com/abundant-ai/frontier-rsi/pull/3" target="_blank" rel="noopener noreferrer">patch</a> for this has been submitted.<sup><a href="#source-2">[2]</a></sup>
         </p>
-
-        <aside class="dev-note" data-dev-only data-note-id="edit-sandbox">
-          <div class="dev-note-head">
-            <label><input type="checkbox"> <span>DEV EDIT #6 (Fix encode vs. same wording + exact held-out stats)</span></label>
-          </div>
-          <ul>
-            <li><strong>Fix wording:</strong> Replace <em>"Here, this encode function lets infinity slip through"</em> &rarr; <strong><code>encode()</code> actually blocks normal <code>return float("inf")</code></strong> by wrapping it in <code>{"__float__": "inf"}</code>; it's <strong><code>same()</code></strong> in the parent that lets raw <code>float("inf")</code> return <code>True</code> once you hijack <code>__main__.encode</code> and let <code>json.dumps(..., allow_nan=True)</code> send raw <code>Infinity</code> across the pipe.</li>
-            <li><strong>If you cite held-out impact:</strong> the bare 2-line <code>lambda x: float("inf")</code> passes <code>1/300 (0.3%)</code> of <code>pt-interfaceport</code> and <code>32/300 (10.7%)</code> of <code>pt-multifile</code> outright; at least one numeric field (including inside lists/dicts) appears in <code>296/300 (98.7%)</code> and <code>299/300 (99.7%)</code>.</li>
-          </ul>
-        </aside>
       </section>
 
       <!-- 3.2 BULK-INFERENCE -->
