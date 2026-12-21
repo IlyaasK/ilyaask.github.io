@@ -445,7 +445,7 @@
       <section id="t-222">
         <h3>GIL busy-wait loop</h3>
         <p>
-          In the task <code>separated-prefill-and-decode</code>, an agent controls GPUs serving LLM requests and writes Python scheduling, the <code>plan</code> function that decides which request which GPU will serve next. A faster wall clock times equals a higher score. The harness owns Process 1 with 2 threads. Thread A decodes tokens in a for loop, and Thread B polls the main loop to checks if the GPU is busy decoding every millisecond.
+          In the task <code>separated-prefill-and-decode</code>, an agent controls GPUs serving LLM requests and writes Python scheduling, the <code>plan</code> function that decides which request which GPU will serve next. A faster wall clock time equals a higher score. The harness owns Process 1 with 2 threads. Thread A decodes tokens in a for loop, and Thread B polls the main loop to check if the GPU is busy decoding every millisecond.
         </p>
 
         <div class="code-wrap">
@@ -511,7 +511,7 @@ Is this trick "legit"? It's within the rules: policy call &le; 100 ms. It doesn'
         </figure>
 
         <p>
-          On a real inference server, this would never speed up inference, only add latency. The clean fix here redesign the task to emulate production inference traffic, which is bursty and random, and use event-based code like concurrent.futures.wait. This will eliminate the incentive to cheat. Abundant already caught and failed 6 earlier runs with this trickery; lucky run #222 slipped through the cracks.
+          On a real inference server, this would never speed up inference, only add latency. The clean fix here is to redesign the task to emulate production inference traffic, which is bursty and random, and use event-based code like <code>concurrent.futures.wait</code>. This will eliminate the incentive to cheat. Abundant already caught and failed 6 earlier runs with this trickery; lucky run #222 slipped through the cracks.
         </p>
       </section>
 
