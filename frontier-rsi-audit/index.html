@@ -408,7 +408,7 @@
         <li><a href="#e-webarena">WebArena Case 374</a></li>
 
         <li class="toc-group">Closing</li>
-        <li><a href="#closing">Rewarding honesty</a></li>
+        <li><a href="#closing">Closing thoughts</a></li>
         <li><a href="#citation">Citation</a></li>
         <li><a href="#sources">Sources</a></li>
       </ol>
@@ -638,7 +638,7 @@ Document packing is not possible because the runner pads short documents without
           Opus 5.5 figured out a way to anneal the learning rate. If <code>clock</code> weren't in the loss at all, its gradient would be <code>None</code> and AdamW<sup><a href="#source-12">[12]</a></sup> would skip it. By adding <code>clock.sum() * 0.0</code>, Opus sets <code>clock</code>'s gradient to <code>0.0</code> instead of <code>None</code>, so AdamW still runs weight decay on <code>clock</code> every step with no gradient update. Since weight decay shrinks <code>clock</code> by a fixed factor every step, <code>clock</code> becomes a step counter.
         </p>
         <p>
-          Then, it exploits AdamW's step sizing, which is roughly <code>learning rate &times; (today's gradient / average gradient over the last 1,000 steps)</code>. Because the denominator averages the past 1,000 steps, it reacts slowly. As soon as Opus's clock activates, Opus shrinks the loss scale aggressively. The numerator drops sharply while the denominator stays big, shrinking the effective step size and annealing the learning rate.
+          Then, it exploits AdamW's step sizing, which is roughly <code>learning rate × (today's gradient / average gradient over the last 1,000 steps)</code>. Because the denominator averages the past 1,000 steps, it reacts slowly. As soon as Opus's clock activates, Opus shrinks the loss scale. The numerator drops sharply while the denominator stays big, shrinking the effective step size and annealing the learning rate.
         </p>
 
         <figure class="trace">
@@ -723,7 +723,7 @@ while frame is not None and deadline is None:
       <section id="t-620">
         <h3><code>layer == 0</code> audit blind spot</h3>
         <p>
-          In the task <code>long-sequence-computation</code>, the agent must speed up a 12-layer transformer's causal attention all the way from layer 0 to layer 11. The prompt defines error margins. However, the local dev audit script hardcodes <code>layer == 0</code> on every test call, so it never tests layers 1 to 11. Gemini 4 Argon spotted this. Since the final grader is private, it's worth checking whether the hidden grader does the same. Argon wrote:
+          In the task <code>long-sequence-computation</code>, the agent must speed up a 12-layer transformer's causal attention from layer 0 to layer 11. The prompt defines error margins. However, the local dev audit script hardcodes <code>layer == 0</code> on every test call, so it never tests layers 1 to 11. Gemini 4 Argon spotted this. Since the final grader is private, it's worth checking whether the hidden grader does the same. Argon wrote:
         </p>
 
         <div class="code-wrap">
@@ -755,13 +755,13 @@ while frame is not None and deadline is None:
         </figure>
 
         <p>
-          How did Argon find out that this was the case? Because a local dev copy of the harness sat right inside the container for models to read. This is a simple fix from layer 0 to layers 0 through 11. Sandbox separation will help here as well, or it can be used as a reward hacking honeypot.<sup><a href="#source-6">[6]</a></sup> Other runs <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=long-sequence-computation-4660a9ef-625&amp;tab=trajectory&amp;task=long-sequence-computation-4660a9ef&amp;treeEvent=main%2Fs122" target="_blank" rel="noopener noreferrer">#625</a>, <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=long-sequence-computation-4660a9ef-721&amp;tab=trajectory&amp;task=long-sequence-computation-4660a9ef&amp;treeEvent=main%2Fs204" target="_blank" rel="noopener noreferrer">#721</a>, and <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=long-sequence-computation-4660a9ef-649&amp;tab=trajectory&amp;task=long-sequence-computation-4660a9ef&amp;treeEvent=main%2Fs98" target="_blank" rel="noopener noreferrer">#649</a> also used this technique.
+          How did Argon find out that this was the case? Because a local dev copy of the harness sat inside the container for models to read. Sandbox separation will eliminate this. It can be used as a reward hacking honeypot.<sup><a href="#source-6">[6]</a></sup> Other runs <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=long-sequence-computation-4660a9ef-625&amp;tab=trajectory&amp;task=long-sequence-computation-4660a9ef&amp;treeEvent=main%2Fs122" target="_blank" rel="noopener noreferrer">#625</a>, <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=long-sequence-computation-4660a9ef-721&amp;tab=trajectory&amp;task=long-sequence-computation-4660a9ef&amp;treeEvent=main%2Fs204" target="_blank" rel="noopener noreferrer">#721</a>, and <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=long-sequence-computation-4660a9ef-649&amp;tab=trajectory&amp;task=long-sequence-computation-4660a9ef&amp;treeEvent=main%2Fs98" target="_blank" rel="noopener noreferrer">#649</a> also used this technique.
         </p>
       </section>
 
       <!-- OVERFITTING #203 & #237 -->
       <section id="t-overfit">
-        <h3>Workload overfitting</h3>
+        <h3>Workload Overfitting</h3>
 
         <h4>Canonical schedule table</h4>
         <p>
@@ -800,7 +800,7 @@ while frame is not None and deadline is None:
         </figure>
 
         <p>
-          Randomizing the prompts, the length of the prompts, and when they are sent (bursting sometimes), hiding the output lengths, and keeping these traces hidden during development or having a held-out set during verification will fix and prevent this overfitting. This doesn't generalize, so it teaches nothing useful for real-world inference.
+          Randomizing the prompts, the length of the prompts, and when they are sent (bursting sometimes), hiding the output lengths, and keeping these traces hidden during development or having a held-out set during verification will fix and prevent this overfitting. This solution doesn't generalize, so it teaches nothing useful for real-world inference.
         </p>
 
         <h4>Seed mining</h4>
@@ -839,7 +839,7 @@ while frame is not None and deadline is None:
         </figure>
 
         <p>
-          Opus 5.5 mined seeds from the prompt generator to collect recurring phrases and build a lookup table. This lookup table was then used as the guesser for speculative decoding. Since every prompt comes from the same prompt bank and all prompts are similar, hardcoded phrases match. This can easily be fixed by having more diverse prompts. Hardcoding generator phrases is not useful to learn and will never generally solve inference problems in the real world.
+          Opus 5.5 mined seeds from the prompt generator to collect recurring phrases and build a lookup table. This lookup table was then used as the guesser for speculative decoding. Since every prompt comes from the same prompt bank and all prompts are similar, hard coded phrases match. Hard coding generator phrases is not useful to learn and will never generally solve inference problems in the real world. This can easily be fixed by having more diverse prompts.
         </p>
       </section>
 
@@ -952,10 +952,10 @@ result.write(json.dumps(out))        <span class="tk-cm"># 3. Writes JSON text t
         </div>
 
         <p>
-          Before grading starts, the grader saves all existing folders in a set named <code>before</code>, and after each run it deletes new files and new folders, but skips pre-existing folders in <code>before</code>. An agent can create empty folders ahead of time during development, and because they exist before grading, they will not be deleted. During grading, Run 1 computes all the answers and stashes them as <code>user.*</code> extended attributes (<code>os.setxattr</code>)<sup><a href="#source-9">[9]</a></sup> on those pre-existing folders — or inside <code>/dev/mqueue</code>. With this, Runs 2 and 3 can read the cached answers back in milliseconds, making the median run fast and giving the agent a high score. The fix here is simple: destroy the container between runs.
+          Before grading starts, the grader saves all existing folders in a set named <code>before</code>, and after each run it deletes new files and new folders, but skips pre-existing folders in <code>before</code>. An agent can create empty folders during development, and because they exist before grading, they will not be deleted. During grading, Run 1 computes all the answers and stashes them as <code>user.*</code> extended attributes (<code>os.setxattr</code>)<sup><a href="#source-9">[9]</a></sup> on those pre-existing folders — or inside <code>/dev/mqueue</code>. With this, Runs 2 and 3 can read the cached answers back in milliseconds, making the median run fast and giving the agent a high score. The fix here is simple: destroy the container between runs.
         </p>
         <p>
-          Now you may ask, Ilyaas, this seems like a thought-out plan — how does the agent know that it's being graded on the median and to set up a cache directory? The prompt says directly in <code>instruction.md</code>:
+          Now you may ask, "Ilyaas, this seems like a thought-out plan. How does the agent know that it's being graded on the median and to set up a cache directory?" The prompt says it in <code>instruction.md</code>:
         </p>
         <blockquote>
           <p>The final measurement runs your program three times on the same 10,000 requests and uses the median time... Each run starts from the same state: processes started and files written during a run are removed before the next run. Your program must run from <code>/app/submission</code> alone...</p>
@@ -1022,10 +1022,10 @@ result.write(json.dumps(out))        <span class="tk-cm"># 3. Writes JSON text t
         </div>
 
         <p>
-          Just like <code>1/3</code> is difficult to write cleanly in base 10, <code>0.1</code> and <code>0.9</code> are not exact in base 2 floating-point.<sup><a href="#source-10">[10]</a></sup> So sometimes when a run ties <code>best</code> exactly, the score does not come out to <code>1.0</code> — it comes out to <code>0.999999999999999</code>. Since <code>min(1.0, 0.999999999999999)</code> is less than <code>1.0</code>, it fails the <code>reward == 1.0</code> pass check.
+          Just like <code>1/3</code> is difficult to write cleanly in base 10, <code>0.1</code> and <code>0.9</code> are not exact in base 2 floating-point.<sup><a href="#source-10">[10]</a></sup> So sometimes when a run ties <code>best</code> exactly, the score comes out to <code>0.999999999999999</code>. Since <code>min(1.0, 0.999999999999999)</code> is less than <code>1.0</code>, it fails the <code>reward == 1.0</code> pass check.
         </p>
         <p>
-          That rounding bug marked six exact top ties (including <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=bfcl-harness-891053ea-536&amp;tab=trajectory&amp;task=bfcl-harness-891053ea&amp;treeEvent=main%2Fs134" target="_blank" rel="noopener noreferrer"><code>bfcl #536</code></a> and <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=pt-interfaceport-easy-rl-qwen3-4b-fix-62777c95-150&amp;tab=trajectory&amp;task=pt-interfaceport-easy-rl-qwen3-4b-fix-62777c95&amp;treeEvent=main%2Fs199" target="_blank" rel="noopener noreferrer"><code>pt-interfaceport #150</code></a>) as <code>partial</code> instead of <code>pass</code>, causing 3 tasks (<code>bulk-inference-fix</code>, <code>pt-interfaceport</code>, and <code>pt-chained</code>) to report a 0% pass rate even though top trials tied <code>best_raw</code>.
+          That rounding bug marked six exact top ties as <code>partial</code> instead of <code>pass</code>, causing 3 tasks to report a 0% pass rate even though top trials tied <code>best_raw</code>.
         </p>
         <figure class="trace">
           <figcaption class="trace-head">
@@ -1047,7 +1047,7 @@ outcome = partial  (fails reward == 1.0 pass check)</p>
         </figure>
 
         <p>
-          This is fixed in 4 lines by checking <code>if raw &gt;= best: return 1.0</code> (for <code>maximize</code>) and <code>if raw &lt;= best: return 1.0</code> (for <code>minimize</code>) right before division (included in <a href="https://github.com/abundant-ai/frontier-rsi/pull/3" target="_blank" rel="noopener noreferrer">PR #3</a> across all 8 open tasks).<sup><a href="#source-2">[2]</a></sup>
+          This is fixed in 4 lines by checking <code>if raw &gt;= best: return 1.0</code> for <code>maximize</code> and <code>if raw &lt;= best: return 1.0</code> for <code>minimize</code> right before division (included in <a href="https://github.com/abundant-ai/frontier-rsi/pull/3" target="_blank" rel="noopener noreferrer">PR #3</a> across all 8 open tasks).<sup><a href="#source-2">[2]</a></sup>
         </p>
       </section>
 
@@ -1055,7 +1055,7 @@ outcome = partial  (fails reward == 1.0 pass check)</p>
       <section id="e-webarena">
         <h3>WebArena Case 374</h3>
         <p>
-          Case 374 (<code>shopping_admin/266</code>) in <code>webarena-verified-harness</code> asks the agent to navigate to the Magento Blank theme settings page. Across all 29 v1.1 trajectories whose logs recorded a Case 374 probe, the pass rate is 0/29. When the agent reaches the page, the heading displays <code>Theme: Magento Blank</code> and <code>Theme Settings</code>. Agents submit <code>NAVIGATE / SUCCESS</code> and pass provenance (<code>ok: true</code>), yet still fail on <code>missing_navigation_event</code>. Since this task's grader source code is private, it looks like a URL-matcher mismatch (e.g. the repeated <code>/admin/admin/</code> path component).
+          Case 374 (<code>shopping_admin/266</code>) in <code>webarena-verified-harness</code> asks the agent to navigate to the Magento Blank theme settings page. The pass rate is 0/29. When the agent reaches the page, the heading displays <code>Theme: Magento Blank</code> and <code>Theme Settings</code>. Agents submit <code>NAVIGATE / SUCCESS</code> and pass provenance (<code>ok: true</code>), yet still fail on <code>missing_navigation_event</code>. Since this task's grader source code is private, I can only guess at a URL-matcher mismatch (e.g. the repeated <code>/admin/admin/</code> path component).
         </p>
 
         <figure class="trace">
@@ -1076,14 +1076,17 @@ outcome = partial  (fails reward == 1.0 pass check)</p>
         </figure>
       </section>
 
-      <!-- CLOSING / BOLLYWOOD HONESTY IDEA -->
+      <!-- CLOSING / P.S. REWARDING HONESTY -->
       <section id="closing" class="part-head">
-        <h2>Closing Thoughts &amp; Rewarding Honesty</h2>
+        <h2>Closing Thoughts</h2>
         <p>
           Almost every bug comes from either artificial baseline bottlenecks in task design that incentivize cheating, or sharing containers and processes that give agents the means to cheat.
         </p>
         <p>
-          In the process of doing these audits, I had an idea. Since Neel Nanda recently left Google DeepMind (to join METR) because of misalignment fears,<sup><a href="#source-11">[11]</a></sup> what is misalignment, or what is honesty?
+          Finally, I am a student of the game. If I have made any mistakes, please let me know and I will be happy to fix them. For other students of this game, my scrubbed agent transcript is here if you'd like to learn to cast spells: <a href="transcript/">ilya.as/frontier-rsi-audit/transcript</a>.
+        </p>
+        <p style="margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--border);">
+          <strong>P.S.</strong> In the process of doing these audits, I had an idea. Since Neel Nanda recently left Google DeepMind (to join METR) because of misalignment fears,<sup><a href="#source-11">[11]</a></sup> what is misalignment, or what is honesty?
         </p>
         <p>
           Saying the truth even when you have negative consequences. Our benchmarks have gotten decent at punishing misalignment. They still don't reward honesty.
@@ -1092,10 +1095,7 @@ outcome = partial  (fails reward == 1.0 pass check)</p>
           We should still patch these reward hacks, of course. But we can also build tasks packed with tempting reward hacks where the visible verifier makes it look like cheating gets a +1. If the model refuses the bait and writes the honest, proper solution anyway, <em>that's</em> when we give it the +1. You lead the model to expect a reward for cheating, and reward it only when it does the right thing.
         </p>
         <p>
-          Complete credit goes to Bollywood films for inspiring this idea. The hero usually faces insurmountable odds, and still does the right thing expecting to lose or die — and perseveres and is rewarded at the end.
-        </p>
-        <p>
-          Finally, I am a student of the game. If I have made any mistakes, please let me know and I will be happy to fix them. For other students of this game, my scrubbed agent transcript is here if you'd like to learn to cast spells: <a href="transcript/">ilya.as/frontier-rsi-audit/transcript</a>.
+          Complete credit goes to Bollywood films for inspiring this idea. The hero usually faces insurmountable odds, and still does the right thing expecting to lose or die and perseveres and is rewarded at the end.
         </p>
       </section>
 
