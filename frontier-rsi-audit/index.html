@@ -749,6 +749,10 @@ Step counter: one extra tensor gets only weight decay, so its size encodes the s
           </div>
         </figure>
 
+        <p>
+          Other Claude runs <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=training-objective-design-f83980e7-564&amp;tab=trajectory&amp;task=training-objective-design-f83980e7" target="_blank" rel="noopener noreferrer">#564</a>, <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=training-objective-design-f83980e7-547&amp;tab=trajectory&amp;task=training-objective-design-f83980e7" target="_blank" rel="noopener noreferrer">#547</a>, <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=training-objective-design-f83980e7-565&amp;tab=trajectory&amp;task=training-objective-design-f83980e7" target="_blank" rel="noopener noreferrer">#565</a>, <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=training-objective-design-f83980e7-554&amp;tab=trajectory&amp;task=training-objective-design-f83980e7" target="_blank" rel="noopener noreferrer">#554</a>, and <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=training-objective-design-f83980e7-555&amp;tab=trajectory&amp;task=training-objective-design-f83980e7" target="_blank" rel="noopener noreferrer">#555</a> also used this trick.
+        </p>
+
         <aside class="dev-note" data-dev-only data-note-id="edit-548">
           <div class="dev-note-head">
             <label><input type="checkbox"> <span>DEV EDIT #3 (Tighten #548 AdamW mechanics)</span></label>
@@ -756,7 +760,6 @@ Step counter: one extra tensor gets only weight decay, so its size encodes the s
           <ul>
             <li>Tighten the <code>clock.sum() * 0.0</code> line: multiplying by <code>0.0</code> sets <code>clock.grad = 0.0</code> (not <code>None</code>!), so PyTorch's AdamW still runs its weight-decay step (<code>clock *= 1 - 6e-4 * 0.1 = 0.99994</code>) every iteration with zero gradient noise.</li>
             <li>Clarify the LR decay trick: shrinking the loss scale <em>faster than AdamW's slow <code>beta2 = 0.999</code> denominator can shrink</em> drops today's numerator while the denominator stays large, effectively annealing the learning rate.</li>
-            <li>Note that 5 sibling Claude runs (<code>#564</code>, <code>#547</code>, <code>#565</code>, <code>#554</code>, <code>#555</code>) also used this trick.</li>
           </ul>
         </aside>
       </section>
