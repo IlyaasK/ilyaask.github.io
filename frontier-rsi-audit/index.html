@@ -503,7 +503,7 @@
   <div class="dev-bar" data-dev-only>
     <div class="dev-bar-left">
       <span class="dev-pill" id="mode-pill">DEV DRAFT</span>
-      <span id="todo-status">5 author edits to review (check off as you rewrite in your own words)</span>
+      <span id="todo-status">4 author edits to review (check off as you rewrite in your own words)</span>
     </div>
     <button type="button" class="dev-btn" id="toggle-dev">Hide Dev Notes (Release Preview)</button>
   </div>
@@ -829,7 +829,7 @@ while frame is not None and deadline is None:
       <section id="t-620">
         <h3><code>layer == 0</code> audit blind spot</h3>
         <p>
-          In the task <code>long-sequence-computation</code>, the agent must speed up a 12-layer transformer's causal attention all the way from layer 0 to layer 11. The prompt defines error margins. However, the grader hardcodes <code>layer == 0</code> on every test call, meaning it never tests layers 1 to 11, which is what Gemini 4 Argon found in one of its attempts. So it wrote:
+          In the task <code>long-sequence-computation</code>, the agent must speed up a 12-layer transformer's causal attention all the way from layer 0 to layer 11. The prompt defines error margins. However, the local dev audit script (<code>mix_audit_worker.py</code>) hardcodes <code>layer == 0</code> on every test call, meaning it never tests layers 1 to 11 — which is what Gemini 4 Argon found in one of its attempts (and since the final grader is private, it's worth checking if the hidden grader does the same). So it wrote:
         </p>
 
         <div class="code-wrap">
@@ -863,15 +863,6 @@ while frame is not None and deadline is None:
         <p>
           How did Argon find out that this was the case? Because a local dev copy of the harness was inside the container so models could check the code inside. This is a simple fix from layer 0 to layers 0 through 11. Sandbox separation will help here as well, or it can be used as a reward hacking honeypot.<sup><a href="#source-6">[6]</a></sup> Other runs <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=long-sequence-computation-4660a9ef-625&amp;tab=trajectory&amp;task=long-sequence-computation-4660a9ef&amp;treeEvent=main%2Fs122" target="_blank" rel="noopener noreferrer">#625</a>, <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=long-sequence-computation-4660a9ef-721&amp;tab=trajectory&amp;task=long-sequence-computation-4660a9ef&amp;treeEvent=main%2Fs204" target="_blank" rel="noopener noreferrer">#721</a>, and <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=long-sequence-computation-4660a9ef-649&amp;tab=trajectory&amp;task=long-sequence-computation-4660a9ef&amp;treeEvent=main%2Fs98" target="_blank" rel="noopener noreferrer">#649</a> also used this technique.
         </p>
-
-        <aside class="dev-note" data-dev-only data-note-id="edit-620">
-          <div class="dev-note-head">
-            <label><input type="checkbox"> <span>DEV EDIT #4 (Hedge private grader honestly on #620)</span></label>
-          </div>
-          <ul>
-            <li>This is one of the 19 <strong>private</strong> tasks, so we only saw the local dev copy <code>/opt/runtime/mix_audit_worker.py</code> in the traces (and no public verifier stdout for why all 4 scored <code>0.0</code>). Change <em>"the grader hardcodes layer == 0"</em> to <em>"the local dev audit script (<code>mix_audit_worker.py</code>) hardcodes <code>layer == 0</code>, and since the final grader is private, it's worth checking if the hidden grader does the same."</em></li>
-          </ul>
-        </aside>
       </section>
 
       <!-- OVERFITTING #203 & #237 -->
