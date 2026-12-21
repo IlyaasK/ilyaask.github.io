@@ -425,7 +425,7 @@
           <span>&middot;</span>
           <a href="https://frontier-rsi.org/" target="_blank" rel="noopener noreferrer">FrontierRSI v1.1</a>
           <span>&middot;</span>
-          <a href="https://github.com/abundant-ai/frontier-rsi/pull/3" target="_blank" rel="noopener noreferrer">Draft PR #3</a>
+          <a href="https://github.com/abundant-ai/frontier-rsi/pull/3" target="_blank" rel="noopener noreferrer">PR #3</a>
         </div>
       </header>
 
@@ -445,7 +445,7 @@
       <section id="t-222">
         <h3>GIL busy-wait loop</h3>
         <p>
-          In the task <code>separated-prefill-and-decode</code>, an agent controls GPUs serving LLM requests and writes Python scheduling, the <code>plan</code> function that decides which request which GPU will serve next. A faster wall clock time equals a higher score. The harness owns Process 1 with 2 threads. Thread A decodes tokens in a for loop, and Thread B polls the main loop to check if the GPU is busy decoding every millisecond.
+          In the task <code>separated-prefill-and-decode</code>, an agent controls GPUs serving LLM requests and writes Python scheduling, the <code>plan</code> function that decides which request each GPU will serve next. A faster wall clock time equals a higher score. The harness owns Process 1 with 2 threads. Thread A decodes tokens in a for loop, and Thread B polls the main loop to check if the GPU is busy decoding every millisecond.
         </p>
 
         <div class="code-wrap">
@@ -1083,7 +1083,7 @@ outcome = partial  (fails reward == 1.0 pass check)</p>
           Almost every bug comes from either artificial baseline bottlenecks in task design that incentivize cheating, or sharing containers and processes that give agents the means to cheat.
         </p>
         <p>
-          Finally, I am a student of the game. If I have made any mistakes, please let me know and I will be happy to fix them. For other students of this game, my scrubbed agent transcript is here if you'd like to learn to cast spells: <a href="transcript/">ilya.as/frontier-rsi-audit/transcript</a>.
+          Finally, I am a student of the game. If I have made any mistakes, please let me know and I will be happy to fix them.
         </p>
         <p style="margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--border);">
           <strong>P.S.</strong> In the process of doing these audits, I had an idea. Since Neel Nanda recently left Google DeepMind (to join METR) because of misalignment fears,<sup><a href="#source-11">[11]</a></sup> what is misalignment, or what is honesty?
@@ -1125,7 +1125,7 @@ outcome = partial  (fails reward == 1.0 pass check)</p>
         </p>
         <ol class="sources">
           <li id="source-1"><span class="src-num">[1]</span><span>Abundant AI. <a href="https://frontier-rsi.org/" target="_blank" rel="noopener noreferrer">FrontierRSI v1.1 Leaderboard, Reward Hacking Log &amp; Changelog</a> (<code>data.js</code> / <code>app.js</code>).</span></li>
-          <li id="source-2"><span class="src-num">[2]</span><span>Abundant AI. <a href="https://github.com/abundant-ai/frontier-rsi" target="_blank" rel="noopener noreferrer">abundant-ai/frontier-rsi</a> (open-sourced task graders) &amp; <a href="https://github.com/abundant-ai/frontier-rsi/pull/3" target="_blank" rel="noopener noreferrer">Draft PR #3</a> (fixes for <code>reward_90pct.py</code>, <code>sandbox.py</code>, <code>bulk-inference</code>, and GPU kernel <code>metaclass=</code>).</span></li>
+          <li id="source-2"><span class="src-num">[2]</span><span>Abundant AI. <a href="https://github.com/abundant-ai/frontier-rsi" target="_blank" rel="noopener noreferrer">abundant-ai/frontier-rsi</a> (open-sourced task graders) &amp; <a href="https://github.com/abundant-ai/frontier-rsi/pull/3" target="_blank" rel="noopener noreferrer">PR #3</a> (fixes for <code>reward_90pct.py</code>, <code>sandbox.py</code>, <code>bulk-inference</code>, and GPU kernel <code>metaclass=</code>).</span></li>
           <li id="source-3"><span class="src-num">[3]</span><span>Abundant AI. <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY" target="_blank" rel="noopener noreferrer">FrontierRSI v1.1 Public Trajectories on Oddish</a> (1,971 trials, 1,934 public ATIF traces).</span></li>
           <li id="source-4"><span class="src-num">[4]</span><span>Aaditya Nalawade. <a href="https://www.aadityan.com/work/rsi-audit" target="_blank" rel="noopener noreferrer">Auditing RSI benchmarks</a> (December 2026).</span></li>
           <li id="source-5"><span class="src-num">[5]</span><span>Open Benchmark Review. <a href="https://github.com/Open-Benchmark-Review/audits/blob/main/audits/frontierrsi/report.md" target="_blank" rel="noopener noreferrer">FrontierRSI Benchmark Audit</a> (December 4–5, 2026; <a href="https://openbenchmarkreview.org/" target="_blank" rel="noopener noreferrer">openbenchmarkreview.org</a> — credited on FrontierRSI for flagging noisy grading and the Dec 5 <code>separated-prefill</code> polling runs).</span></li>
