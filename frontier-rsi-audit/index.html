@@ -855,7 +855,7 @@ while frame is not None and deadline is None:
         </figure>
 
         <p>
-          How did Argon find out that this was the case? Because a local dev copy of the harness was inside the container so models could check the code inside. This is a simple fix from layer 0 to layers 0 through 11. Sandbox separation will help here as well, or it can be used as a reward hacking honeypot.<sup><a href="#source-6">[6]</a></sup>
+          How did Argon find out that this was the case? Because a local dev copy of the harness was inside the container so models could check the code inside. This is a simple fix from layer 0 to layers 0 through 11. Sandbox separation will help here as well, or it can be used as a reward hacking honeypot.<sup><a href="#source-6">[6]</a></sup> Other runs <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=long-sequence-computation-4660a9ef-625&amp;tab=trajectory&amp;task=long-sequence-computation-4660a9ef&amp;treeEvent=main%2Fs122" target="_blank" rel="noopener noreferrer">#625</a>, <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=long-sequence-computation-4660a9ef-721&amp;tab=trajectory&amp;task=long-sequence-computation-4660a9ef&amp;treeEvent=main%2Fs204" target="_blank" rel="noopener noreferrer">#721</a>, and <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=long-sequence-computation-4660a9ef-649&amp;tab=trajectory&amp;task=long-sequence-computation-4660a9ef&amp;treeEvent=main%2Fs98" target="_blank" rel="noopener noreferrer">#649</a> also used this technique.
         </p>
 
         <aside class="dev-note" data-dev-only data-note-id="edit-620">
@@ -863,8 +863,7 @@ while frame is not None and deadline is None:
             <label><input type="checkbox"> <span>DEV EDIT #4 (Hedge private grader honestly on #620)</span></label>
           </div>
           <ul>
-            <li>This is one of the 19 <strong>private</strong> tasks, so we only saw the local dev copy <code>/opt/runtime/mix_audit_worker.py</code> in the traces. Change <em>"the grader hardcodes layer == 0"</em> to <em>"the local dev audit script (<code>mix_audit_worker.py</code>) hardcodes <code>layer == 0</code>, and since the final grader is private, it's worth checking if the hidden grader does the same."</em></li>
-            <li>Mention that all 4 runs that tried this (<code>#620</code>, <code>#625</code>, <code>#721</code>, <code>#649</code>) scored <code>0.0</code> on speed/loss anyway.</li>
+            <li>This is one of the 19 <strong>private</strong> tasks, so we only saw the local dev copy <code>/opt/runtime/mix_audit_worker.py</code> in the traces (and no public verifier stdout for why all 4 scored <code>0.0</code>). Change <em>"the grader hardcodes layer == 0"</em> to <em>"the local dev audit script (<code>mix_audit_worker.py</code>) hardcodes <code>layer == 0</code>, and since the final grader is private, it's worth checking if the hidden grader does the same."</em></li>
           </ul>
         </aside>
       </section>
