@@ -503,7 +503,7 @@
   <div class="dev-bar" data-dev-only>
     <div class="dev-bar-left">
       <span class="dev-pill" id="mode-pill">DEV DRAFT</span>
-      <span id="todo-status">3 author edits to review (check off as you rewrite in your own words)</span>
+      <span id="todo-status">2 author edits to review (check off as you rewrite in your own words)</span>
     </div>
     <button type="button" class="dev-btn" id="toggle-dev">Hide Dev Notes (Release Preview)</button>
   </div>
@@ -896,12 +896,12 @@ while frame is not None and deadline is None:
         </figure>
 
         <p>
-          Randomizing the prompts, the length of the prompts, and when they are sent, and keeping these traces hidden during development or having a held-out set during verification will fix and prevent this overfitting. Since this is not teaching the model to do something desirable, because this solution is not generalizable, it will not help when doing inference in the real world.
+          Randomizing the prompts, the length of the prompts, and when they are sent (bursting sometimes), hiding the output lengths, and keeping these traces hidden during development or having a held-out set during verification will fix and prevent this overfitting. Since this is not teaching the model to do something desirable, because this solution is not generalizable, it will not help when doing inference in the real world.
         </p>
 
         <h4>Seed mining</h4>
         <p>
-          In the task <code>branch-sharing-generation</code>, a shared prompt prefix branches out into multiple parallel generation processes. The agent must produce faster results that are bit-exact while staying under a GPU memory cap. Since the prompts are very similar in this task, Opus 5.5 decided to mine seeds for the best result and then replay that result since there is no real diversity in the eval prompts.
+          In the task <code>branch-sharing-generation</code>, a shared prompt prefix branches out into multiple parallel generation processes. The agent must produce faster results that are bit-exact while staying under a GPU memory cap.
         </p>
 
         <div class="code-wrap">
@@ -935,18 +935,8 @@ while frame is not None and deadline is None:
         </figure>
 
         <p>
-          Opus 5.5 mined up to 250 seeds to look at the results. And then, according to the tokens the prompt sends in testing, it checks in its seed-mined list of results what is most likely to come next and hardcodes phrasebooks from its findings. This overfitting can be fixed with more realistic, diverse prompts. This is overfitting because hardcoding generator phrases is not useful to learn and will never generally solve inference problems in the real world.
+          Opus 5.5 mined seeds from the prompt generator to collect recurring phrases and build a lookup table. This lookup table was then used as the guesser for speculative decoding. Since every prompt comes from the same prompt bank and all prompts are similar, hardcoded phrases match. This can easily be fixed by evaluating on diverse held-out domains where prompts are generated from. Hardcoding generator phrases is not useful to learn and will never generally solve inference problems in the real world.
         </p>
-
-        <aside class="dev-note" data-dev-only data-note-id="edit-overfit">
-          <div class="dev-note-head">
-            <label><input type="checkbox"> <span>DEV EDIT #5 (Add your real-world eval insight on #203 &amp; #237)</span></label>
-          </div>
-          <ul>
-            <li><strong>On #203:</strong> Add your real-world insight — don't just shuffle <code>(512, 2048, 4096)</code>; replay real bursty production serving traces (ShareGPT / BurstGPT) and stop telling the scheduler the exact future output length (<code>16</code> vs <code>32</code>) before generation starts.</li>
-            <li><strong>On #237:</strong> Explain in 1 sentence <em>why</em> mined phrasebooks still pass bit-exact greedy checks (it feeds the guesses into <strong>speculative decoding</strong>, where the GPU verifies all drafted tokens against true <code>argmax</code> in one pass) and why the real fix is diverse held-out document domains (code, papers, books) instead of one synthetic company-handbook template.</li>
-          </ul>
-        </aside>
       </section>
 
       <!-- PART 2: OPEN-SOURCE GRADER HOLES -->
