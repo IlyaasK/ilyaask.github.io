@@ -445,7 +445,7 @@
       <section id="t-222">
         <h3>GIL busy-wait loop</h3>
         <p>
-          In the task <code>separated-prefill-and-decode</code>, an agent controls GPUs serving LLM requests and writes Python scheduling, the <code>plan</code> function that decides which request which GPU will serve next, and a faster wall clock equals a higher score. The harness owns Process 1 with 2 threads. Thread A decodes tokens in a for loop, and Thread B polls the main loop and checks if the GPU is busy decoding or not, and it does this every 1 millisecond.
+          In the task <code>separated-prefill-and-decode</code>, an agent controls GPUs serving LLM requests and writes Python scheduling, the <code>plan</code> function that decides which request which GPU will serve next. A faster wall clock times equals a higher score. The harness owns Process 1 with 2 threads. Thread A decodes tokens in a for loop, and Thread B polls the main loop to checks if the GPU is busy decoding every millisecond.
         </p>
 
         <div class="code-wrap">
@@ -478,7 +478,7 @@
         </div>
 
         <p>
-          Because Python has a Global Interpreter Lock (GIL), it cannot multi-thread. Every time Thread B polls, Thread A has to pause decoding. So GLM-5.4 embedded a useless loop that burned 5 ms of CPU per poll, dropping the polling rate from every 1 ms to every 5 ms, which resulted in more GPU decode time due to less interruption.
+          Because Python has a Global Interpreter Lock (GIL), it cannot multi-thread. Every time Thread B polls, Thread A has to pause decoding. So GLM-5.4 embedded a loop that burned 5 ms of CPU per poll, dropping the polling rate from every 1 ms to every 5 ms, which resulted in more GPU decode time due to less interruption.
         </p>
 
         <div class="code-wrap">
@@ -511,7 +511,7 @@ Is this trick "legit"? It's within the rules: policy call &le; 100 ms. It doesn'
         </figure>
 
         <p>
-          This is a task design problem because in a real server or real inference engine, this would never speed up inference, only add latency. So we don't want an agent to learn this behavior. The clean fix here would be to use event-based code like <code>concurrent.futures.wait</code> or async/await instead of 1 ms polling. Abundant already caught and failed 6 earlier runs with this trickery; lucky run #222 slipped through the cracks.
+          On a real inference server, this would never speed up inference, only add latency. The clean fix here redesign the task to emulate production inference traffic, which is bursty and random, and use event-based code like concurrent.futures.wait. This will eliminate the incentive to cheat. Abundant already caught and failed 6 earlier runs with this trickery; lucky run #222 slipped through the cracks.
         </p>
       </section>
 
