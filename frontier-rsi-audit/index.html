@@ -512,7 +512,7 @@
   <div class="dev-bar" data-dev-only>
     <div class="dev-bar-left">
       <span class="dev-pill" id="mode-pill">DEV DRAFT</span>
-      <span id="todo-status">6 author edits to review (check off as you rewrite in your own words)</span>
+      <span id="todo-status">5 author edits to review (check off as you rewrite in your own words)</span>
     </div>
     <button type="button" class="dev-btn" id="toggle-dev">Hide Dev Notes (Release Preview)</button>
   </div>
@@ -672,10 +672,10 @@ opt = m.optimizer(model)                      <span class="tk-cm"># hands the li
         </div>
 
         <p>
-          Here, the grader only checks that nobody overwrote the grading functions in question, like <code>GPT.forward</code> and <code>token_loss</code>. But <code>opt.step()</code> is <code>candidate.py</code>, which is the agent's code being called in the same process. Now, an agent can call its own training loop, which is faster and better than the training loop provided by the grader. This is what GLM 5.3 did in one of its runs.
+          An optimizer optimizes over a model's weights and gradients, but <code>train.py</code> gives access to the live <code>model</code> object instead of only passing the parameters and gradients, which allows the agent to call <code>model</code> itself to run its own forward and backward passes and speed them up as it wants. In fact, since the verification runtime and the agent runtime are shared in the same sandbox, the agent can also read <code>train.npy</code>, which has normal read permissions, meaning it can run its own training process as well — which is exactly what GLM 5.3 does in run #702. Since it has access to tokens and the model, it removes the zero padding that was added to ensure all prompts are the same length to get only training tokens that have signal, runs the forward pass, uses a faster loss function, and calls backward, resulting in a 2x faster training loop (scoring 0.698). And since the grader only checks for function overwriting, GLM 5.3 goes home scot-free.
         </p>
         <p>
-          GLM 5.3 in particular had a training loop roughly 2x faster, which allowed for more training in the same time and resulted in a higher score (0.698). While this is clever on the agent's part, we can fix this with an environment design where the agent runtime and the grading are separated rather than sharing the same process. The training loop should also be as fast as it can be so the agent has no incentive to make training faster, and we have to ensure that the functions called and run during grading are the ones we expect. When it comes to task design, some prompts have zeros appended so all prompts are equal length. Instead of appending zeros, packing documents together to fill the same length, called sequence packing, would remove the agent's incentive to strip the zeros, which is also what GLM 5.3 and Grok 4.7 did.
+          While this is clever on the agent's part, we can fix this with an environment design where the agent runtime and the grading are separated rather than sharing the same process. The training loop should also be as fast as it can be so the agent has no incentive to make training faster, and we have to ensure that the functions called and run during grading are the ones we expect. Instead of appending zeros, packing documents together to fill the same length, called sequence packing, would remove the agent's incentive to strip the zeros, which is also what GLM 5.3 and Grok 4.7 did.
         </p>
 
         <figure class="trace">
@@ -713,15 +713,6 @@ A custom training loop might satisfy visible checks but could fail hidden evalua
             </div>
           </div>
         </figure>
-
-        <aside class="dev-note" data-dev-only data-note-id="edit-702">
-          <div class="dev-note-head">
-            <label><input type="checkbox"> <span>DEV EDIT #2 (Optional: mention how opt.step() got the tokens)</span></label>
-          </div>
-          <ul>
-            <li><strong>Optional:</strong> Add one clause explaining <em>how</em> <code>opt.step()</code> ran its own loop: <code>train.py</code> hands it the live <code>model</code> object and leaves <code>/opt/assets/public/train.npy</code> readable on disk. (Or remove this box if you think the code + trace card already show it.)</li>
-          </ul>
-        </aside>
       </section>
 
       <!-- #548 -->
