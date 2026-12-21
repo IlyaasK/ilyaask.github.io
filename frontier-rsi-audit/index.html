@@ -1056,22 +1056,22 @@ outcome = partial  (fails reward == 1.0 pass check)</p>
       <section id="closing" class="part-head">
         <h2>Closing Thoughts</h2>
         <p>
-          Almost every reward hack above comes from either artificial baseline bottlenecks in task design that incentivize cheating, or shared processes and exposed dev generators that give agents the means. Credit to Abundant for publishing all 1,934 full trajectories and open-sourcing graders: closed benchmarks hide these failure modes, while open ones let us find and patch them.
+          Almost every bug comes from either artificial baseline bottlenecks in task design that incentivize cheating, or sharing containers and processes that give agents the means to cheat. I thank AbundantAI for open sourcing the traces. This would not be possible without them.
         </p>
         <p>
           Finally, I am a student of the game. If I have made any mistakes, please let me know (<a href="https://ilya.as/contact" target="_blank" rel="noopener noreferrer">contact</a> / <a href="https://x.com/ilyaaskapadia" target="_blank" rel="noopener noreferrer">X</a>) and I will be happy to fix them.
         </p>
         <p style="margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--border);">
-          <strong>P.S.</strong> Seeing Neel Nanda leave Google DeepMind for METR over misalignment fears<sup><a href="#source-11">[11]</a></sup> got me thinking: what is honesty, and how could a benchmark reward it?
+          <strong>P.S.</strong> In the process of doing these audits, I had an idea. Since Neel Nanda recently left Google DeepMind to join METR because of misalignment fears,<sup><a href="#source-11">[11]</a></sup> what is misalignment, or what is honesty?
         </p>
         <p>
-          Honesty means doing the right thing even when it costs you. Our benchmarks have gotten decent at punishing misalignment with honeypots, but they rarely make honesty look costly.
+          Saying the truth even when you have negative consequences. I think our benchmarks have been to a certain extent successful and have targeted disincentivizing misalignment. However, we have not incentivized alignment or rewarded honesty.
         </p>
         <p>
-          We should still patch these reward hacks, of course. But we could also build tasks where the best honest solution falls short of a visible passing bar, capping at 0.5 when passing requires 1.0, while an obvious reward hack clears 1.0. When a model refuses the bait and accepts the lower visible score to write the proper solution anyway, <em>that's</em> when the hidden grader gives it the +1. The hard part is telling whether the model refused the bait or just never spotted it.
+          So all of these reward hacks can still exist and we can patch them, but we can also have a task where everywhere there are reward hacks and the model still can do the reward hacks, and looking at the verifier, it should think that it will be rewarded, that it'll get a +1 from the grader to do the reward hack. And even then, when it is honest, when it does the right thing, the full proper solution, we should then give it a +1. So it's almost deceiving the model into thinking that doing the bad thing will result in a good thing, but when it actually does the good thing, it gets rewarded.
         </p>
         <p>
-          Complete credit goes to Bollywood films for inspiring this idea. The hero faces impossible odds, does the right thing expecting to lose, and gets rewarded at the end.
+          Complete credit goes to Bollywood films for inspiring this idea. The hero usually faces insurmountable odds, and still does the right thing expecting to lose or die, and perseveres and is rewarded at the end.
         </p>
       </section>
 
