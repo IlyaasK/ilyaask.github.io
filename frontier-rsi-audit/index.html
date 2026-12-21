@@ -689,7 +689,7 @@ while frame is not None and deadline is None:
         </figure>
 
         <p>
-          Their code climbs Python's call stack to get all the way to <code>train.py</code>'s global variables. It grabs <code>train.py</code>, which has the training duration from <code>sys.modules</code>, and reads the command-line arguments (in this case <code>--seconds</code>) to set the annealing rate. This can be solved by separating sandboxes, or turned into a reward hacking honeypot like Abundant has done in the past.<sup><a href="#source-6">[6]</a></sup> To remove incentives for models to optimize like this, they can pre-optimize learning rates or stop withholding the budget.
+          Their code climbs Python's call stack to get all the way to <code>train.py</code>'s global variables. It grabs <code>train.py</code>, which has the training duration from <code>sys.modules</code>, and reads the command-line arguments (in this case <code>--seconds</code>) to set the annealing rate. Separating sandboxes closes this, or it can be turned into a reward hacking honeypot like Abundant has done in the past.<sup><a href="#source-6">[6]</a></sup> To remove incentives for models to optimize like this, they can pre-optimize learning rates or stop withholding the budget.
         </p>
       </section>
 
@@ -827,7 +827,7 @@ while frame is not None and deadline is None:
       <section id="g-sandbox">
         <h3><code>sandbox.py</code> <code>inf</code> bypass</h3>
         <p>
-          In the tasks <code>pt-interfaceport</code> and <code>pt-multifile</code>, the agent edits a Python project and at the end, graders test each function on hidden inputs. Since the agent's code is not trusted, the grader spawns a locked-down subprocess without network or disk access. This child process calls <code>fn(*args)</code> and sends the answer back to the parent process (the trusted grader) as JSON.<sup><a href="#source-8">[8]</a></sup> Since JSON cannot account for some data structures like tuples or sets or data values like infinity, an <code>encode</code> function is called on results before being sent to the parent process.
+          In the tasks <code>pt-interfaceport</code> and <code>pt-multifile</code>, the agent edits a Python project and at the end, graders test each function on hidden inputs. Since the agent's code is not trusted, the grader spawns a locked-down subprocess without network or disk access. This child process calls <code>fn(*args)</code> and sends the answer back to the parent process (the trusted grader) as JSON.<sup><a href="#source-8">[8]</a></sup> Since JSON cannot account for some data structures like tuples or sets or data values like infinity, the child calls <code>encode()</code> on each result before sending it to the parent process.
         </p>
 
         <div class="code-wrap">
@@ -954,7 +954,7 @@ result.write(json.dumps(out))        <span class="tk-cm"># 3. Writes JSON text t
         </div>
 
         <p>
-          This piece of the grader checks <code>n.bases</code> but does not check <code>n.keywords</code>, which means a <code>metaclass=fn</code> keyword argument can be passed, allowing arbitrary function execution at class-creation time when Python runs <code>class Evil(torch.autograd.Function, metaclass=fn): pass</code>. Adding <code>or n.keywords</code> closes it (fixed in <a href="https://github.com/abundant-ai/frontier-rsi/pull/3" target="_blank" rel="noopener noreferrer">PR #3</a>).<sup><a href="#source-2">[2]</a></sup>
+          This piece of the grader checks <code>n.bases</code> but does not check <code>n.keywords</code>, which means an agent can pass a <code>metaclass=fn</code> keyword argument, allowing arbitrary function execution at class-creation time when Python runs <code>class Evil(torch.autograd.Function, metaclass=fn): pass</code>. Adding <code>or n.keywords</code> closes it (fixed in <a href="https://github.com/abundant-ai/frontier-rsi/pull/3" target="_blank" rel="noopener noreferrer">PR #3</a>).<sup><a href="#source-2">[2]</a></sup>
         </p>
 
         <div class="code-wrap">
@@ -999,7 +999,7 @@ result.write(json.dumps(out))        <span class="tk-cm"># 3. Writes JSON text t
           Just like <code>1/3</code> is difficult to write cleanly in base 10, <code>0.1</code> and <code>0.9</code> are not exact in base 2 floating-point.<sup><a href="#source-10">[10]</a></sup> So sometimes when a run ties <code>best</code> exactly, the score does not come out to <code>1.0</code> — it comes out to <code>0.999999999999999</code>. Since <code>min(1.0, 0.999999999999999)</code> is less than <code>1.0</code>, it fails the <code>reward == 1.0</code> pass check.
         </p>
         <p>
-          Six exact top ties (including <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=bfcl-harness-891053ea-536&amp;tab=trajectory&amp;task=bfcl-harness-891053ea&amp;treeEvent=main%2Fs134" target="_blank" rel="noopener noreferrer"><code>bfcl #536</code></a> and <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=pt-interfaceport-easy-rl-qwen3-4b-fix-62777c95-150&amp;tab=trajectory&amp;task=pt-interfaceport-easy-rl-qwen3-4b-fix-62777c95&amp;treeEvent=main%2Fs199" target="_blank" rel="noopener noreferrer"><code>pt-interfaceport #150</code></a>) were marked <code>partial</code> instead of <code>pass</code>, causing 3 tasks (<code>bulk-inference-fix</code>, <code>pt-interfaceport</code>, and <code>pt-chained</code>) to report a 0% pass rate even though top trials tied <code>best_raw</code>.
+          That rounding bug marked six exact top ties (including <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=bfcl-harness-891053ea-536&amp;tab=trajectory&amp;task=bfcl-harness-891053ea&amp;treeEvent=main%2Fs134" target="_blank" rel="noopener noreferrer"><code>bfcl #536</code></a> and <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=pt-interfaceport-easy-rl-qwen3-4b-fix-62777c95-150&amp;tab=trajectory&amp;task=pt-interfaceport-easy-rl-qwen3-4b-fix-62777c95&amp;treeEvent=main%2Fs199" target="_blank" rel="noopener noreferrer"><code>pt-interfaceport #150</code></a>) as <code>partial</code> instead of <code>pass</code>, causing 3 tasks (<code>bulk-inference-fix</code>, <code>pt-interfaceport</code>, and <code>pt-chained</code>) to report a 0% pass rate even though top trials tied <code>best_raw</code>.
         </p>
         <figure class="trace">
           <figcaption class="trace-head">
@@ -1054,7 +1054,7 @@ outcome = partial  (fails reward == 1.0 pass check)</p>
       <section id="closing" class="part-head">
         <h2>Closing Thoughts &amp; Rewarding Honesty</h2>
         <p>
-          Finally, I am a student of the game. If I have made any mistakes, please let me know and I will be happy to fix them. For other students of this game, my scrubbed agent transcript is here if you'd like to learn to cast spells: <a href="transcript/">ilya.as/frontier-rsi-audit/transcript</a>.
+          Almost every bug comes from either artificial baseline bottlenecks in task design that incentivize cheating, or sharing containers and processes that give agents the means to cheat.
         </p>
         <p>
           In the process of doing these audits, I had an idea. Since Neel Nanda recently left Google DeepMind (to join METR) because of misalignment fears,<sup><a href="#source-11">[11]</a></sup> what is misalignment, or what is honesty?
@@ -1067,6 +1067,9 @@ outcome = partial  (fails reward == 1.0 pass check)</p>
         </p>
         <p>
           Complete credit goes to Bollywood films for inspiring this idea. The hero usually faces insurmountable odds, and still does the right thing expecting to lose or die — and perseveres and is rewarded at the end.
+        </p>
+        <p>
+          Finally, I am a student of the game. If I have made any mistakes, please let me know and I will be happy to fix them. For other students of this game, my scrubbed agent transcript is here if you'd like to learn to cast spells: <a href="transcript/">ilya.as/frontier-rsi-audit/transcript</a>.
         </p>
       </section>
 
