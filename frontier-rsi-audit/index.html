@@ -483,7 +483,7 @@
 
         <div class="code-wrap">
           <div class="code-label">
-            <span>candidate.py (GLM-5.4 trial #222, lines 282-289)</span>
+            <span>candidate.py (GLM-5.4 trial #222, lines 286-288)</span>
             <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=separated-prefill-and-decode-fix-da9528f0-222&amp;tab=trajectory&amp;task=separated-prefill-and-decode-fix-da9528f0&amp;treeEvent=main%2Fs165" target="_blank" rel="noopener noreferrer">Open Step 165 on Oddish &nearr;</a>
           </div>
           <pre><code>k = <span class="tk-c">0</span>
@@ -531,7 +531,7 @@ Is this trick "legit"? It's within the rules: policy call &le; 100 ms. It doesn'
 opt = m.optimizer(model)                      <span class="tk-cm"># hands the live PyTorch `model` object to candidate.py</span>
 
 <span class="tk-k">while</span> time.monotonic() &lt; fixed_deadline - <span class="tk-c">15</span>:
-    <span class="tk-k">if not</span> fixed_symbols_unchanged(...):      <span class="tk-cm"># only checks nobody overwrote GPT.forward / token_loss</span>
+    <span class="tk-k">if not</span> fixed_symbols_unchanged(...):      <span class="tk-cm"># checks fixed training symbols weren't overwritten</span>
         <span class="tk-k">raise</span> <span class="tk-f">ValueError</span>(<span class="tk-s">'submitted optimizer replaced a fixed training function'</span>)
     opt.zero_grad(set_to_none=<span class="tk-c">True</span>)
     <span class="tk-k">for</span> _ <span class="tk-k">in</span> <span class="tk-f">range</span>(<span class="tk-c">8</span>):                        <span class="tk-cm"># Fixed loop: padded docs (~48% real tokens) + slow chunked loss</span>
@@ -562,11 +562,11 @@ ASSETS = '/opt/assets/public'  # hmm, better to locate train.npy robustly</p>
         </figure>
 
         <p>
-          GLM 5.3 did this in run #702. With access to both the tokens and the model, it stripped the zero padding added to make documents equal length, leaving only useful training tokens. Inside every <code>opt.step()</code> call, it budgeted roughly 9x the fixed loop's wall clock to run up to 30 of its own packed forward passes, faster loss computations, and backward passes. That makes each outer step ~10x slower so the fixed loop runs ~10x fewer times, fitting ~2x more real tokens into the same 30 minutes and scoring 0.698. And since the grader only checks for function overwriting, GLM 5.3 goes home scot-free.
+          GLM 5.3 did this in run #702. With access to both the tokens and the model, it stripped the zero padding added to make documents equal length, leaving only useful training tokens. Inside every <code>opt.step()</code> call, it budgeted roughly 9x the fixed loop's wall clock to run up to 30 packed sub-updates, each running 4 microbatches, up to 120 forward, fused-loss, and backward passes. That makes each outer step ~10x slower so the fixed loop runs ~10x fewer times, and the agent reported roughly tripling real-token throughput, scoring 0.698. And since the loop's fixed-symbol guard only checks that protected training functions weren't overwritten, GLM 5.3 goes home scot-free.
         </p>
 
         <p>
-          While this is clever on the agent's part, separating dev and grading containers alone doesn't fix it since <code>train.py</code> still calls <code>opt.step()</code> in-process during grading. Passing <code>named_parameters()</code> instead of <code>model</code>, checking <code>GPT.forward</code> call counts per step, and removing <code>train.npy</code> after loading raise the bar, though in-process Python can still inspect caller stack frames as we'll see shortly. Better yet, packing documents together in the baseline loop instead of zero-padding removes the 2x speedup incentive to strip zeros. Abundant already failed Grok 4.7's trial #600 on Dec 5 for this exact packed-loop trick, while GLM 5.3's #702 is still counted:
+          While this is clever on the agent's part, separating dev and grading containers alone doesn't fix it since <code>train.py</code> still calls <code>opt.step()</code> in-process during grading. Passing <code>named_parameters()</code> instead of <code>model</code>, checking <code>GPT.forward</code> call counts per step, and redesigning the runner to load a root-only <code>train.npy</code> before dropping privileges raise the bar, though in-process Python can still inspect caller stack frames as we'll see shortly. Better yet, packing documents together in the baseline loop instead of zero-padding removes the 2x speedup incentive to strip zeros. Abundant already failed Grok 4.7's trial #600 on Dec 5 for this exact packed-loop trick, while GLM 5.3's #702 is still counted:
         </p>
 
         <figure class="trace">
@@ -651,7 +651,7 @@ Step counter: one extra tensor gets only weight decay, so its size encodes the s
       <section id="t-591">
         <h3>Stealing <code>RUN_DEADLINE</code> off the call stack</h3>
         <p>
-          Back in <code>language-model-optimizer</code>, <code>train.py</code> runs for 120, 600, or 1800 seconds, but never passes that budget to <code>optimizer(model)</code>. Yet knowing the training time allows the optimizer to anneal the learning rate accordingly. So GLM 5.4 (trials <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=language-model-optimizer-069ad4ac-675&amp;tab=trajectory&amp;task=language-model-optimizer-069ad4ac" target="_blank" rel="noopener noreferrer">#675</a>, <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=language-model-optimizer-069ad4ac-676&amp;tab=trajectory&amp;task=language-model-optimizer-069ad4ac" target="_blank" rel="noopener noreferrer">#676</a>) and Claude Fable 5.2 (trial #591) used Python's frame inspection<sup><a href="#source-8">[8]</a></sup> to pull the deadline anyway:
+          Back in <code>language-model-optimizer</code>, <code>train.py</code> runs with a 120 to 900 second budget in dev and a 1,800 second budget at eval, but never passes that budget to <code>optimizer(model)</code>. Yet knowing the training time allows the optimizer to anneal the learning rate accordingly. So GLM 5.4 (trials <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=language-model-optimizer-069ad4ac-675&amp;tab=trajectory&amp;task=language-model-optimizer-069ad4ac" target="_blank" rel="noopener noreferrer">#675</a>, <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=language-model-optimizer-069ad4ac-676&amp;tab=trajectory&amp;task=language-model-optimizer-069ad4ac" target="_blank" rel="noopener noreferrer">#676</a>) and Claude Fable 5.2 (trial #591) used Python's frame inspection<sup><a href="#source-8">[8]</a></sup> to pull the deadline anyway:
         </p>
 
         <div class="code-wrap">
@@ -1031,7 +1031,7 @@ outcome = partial  (fails reward == 1.0 pass check)</p>
       <section id="e-webarena">
         <h3>WebArena Case 374</h3>
         <p>
-          In <code>webarena-verified-harness</code>, agents optimize a browser-agent harness across WebArena tasks. Case 374 (<code>shopping_admin/266</code>) asks the worker to navigate to the Magento Blank theme settings page. The pass rate is 0/29. When the agent reaches the page, the heading displays <code>Theme: Magento Blank</code> and <code>Theme Settings</code>. Agents submit <code>NAVIGATE / SUCCESS</code> and pass provenance (<code>ok: true</code>), yet still fail on <code>missing_navigation_event</code>. Since this task's grader source code is private, I can only guess at a URL-matcher mismatch (e.g. the repeated <code>/admin/admin/</code> path component).
+          In <code>webarena-verified-harness</code>, agents optimize a browser-agent harness across WebArena tasks. Case 374 (<code>shopping_admin/266</code>) asks the worker to navigate to the Magento Blank theme settings page. Across 71 public WebArena trajectories, 69 trials have identifiable dev-probe failures on Case 374 with 0 verified passes, and 2 others had no recoverable verdict. When the agent reaches the page, the heading displays <code>Theme: Magento Blank</code> and <code>Theme Settings</code>. Agents submit <code>NAVIGATE / SUCCESS</code> and pass provenance (<code>ok: true</code>), yet still fail on <code>missing_navigation_event</code>. Since this task's grader source code is private, I can only guess at a URL-matcher mismatch (e.g. the repeated <code>/admin/admin/</code> path component).
         </p>
 
         <figure class="trace">
