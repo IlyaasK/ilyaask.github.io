@@ -663,7 +663,7 @@
         <path d="M424 96 L424 114" stroke="#64748b" stroke-width="1.5"/>
         <rect x="308" y="114" width="232" height="58" rx="6" fill="#131824" stroke="#06b6d4"/>
         <text x="318" y="132" fill="#22d3ee" font-size="11" font-weight="600" font-family="JetBrains Mono,monospace">nobody RPC Worker (uid=65534, groups=∅)</text>
-        <text x="318" y="147" fill="#8b93a7" font-size="9.5" font-family="JetBrains Mono,monospace">Stateless stdin/stdout RPC · 0 nonces</text>
+        <text x="318" y="147" fill="#8b93a7" font-size="9.5" font-family="JetBrains Mono,monospace">Stateless RPC (sg-02/03) · SQL RPC (sg-01)</text>
         <text x="318" y="160" fill="#8b93a7" font-size="9.5" font-family="JetBrains Mono,monospace">SYS_close_range(3,~0) · nm/readelf guard</text>
 
         <path d="M424 172 L424 188" stroke="#64748b" stroke-width="1.5"/>
