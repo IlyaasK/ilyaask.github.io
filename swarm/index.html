@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#08090c">
+<title>SwarmGym v3.0.1 &amp; DisagreeGym v2.1 — Research Preview | Ilyaas Kapadia</title>
+<meta name="description" content="SwarmGym v3.0.1 Pilot and DisagreeGym v2.1: technical research preview of real-OSS single-solver evaluation with simulated multi-peer workflows on SQLite, facebook/zstd, and Lua 5.4.7 VM, typechecked Bend 2.0 decision core (73 theorems: 57 CLI-reachable + 16 model), parent-verified RPC verifiers, 48/48 live red-team checks, SwarmLens ledger explorer, and 4-arm Dr.GRPO + DAPO RL ablation.">
+<meta name="author" content="Ilyaas Kapadia">
+<link rel="canonical" href="https://ilya.as/swarm/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ilyaas Kapadia">
+<meta property="og:title" content="SwarmGym v3.0.1 &amp; DisagreeGym v2.1 — Real-OSS Simulated Multi-Peer Eval Preview">
+<meta property="og:description" content="Research preview of real-OSS engineering environments (SQLite, Zstd, Lua 5.4.7 VM) with simulated peers, parent-verified RPC verifiers, 73 Bend 2.0 theorems (57 CLI-reachable + 16 model), 48/48 live red-team checks, and 102 inspectable SwarmLens traces.">
+<meta property="og:url" content="https://ilya.as/swarm/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/swarm/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#top">
+      <svg class="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <rect x="2" y="2" width="24" height="24" rx="5" fill="#101521" stroke="#3b82f6" stroke-width="1.6"/>
+        <circle cx="9.5" cy="9.5" r="2.3" fill="#10b981"/>
+        <circle cx="18.5" cy="9.5" r="2.3" fill="#3b82f6"/>
+        <circle cx="14" cy="18.5" r="2.3" fill="#f59e0b"/>
+        <path d="M11.6 9.5H16.4M10.5 11.4L13 16.4M17.5 11.4L15 16.4" stroke="#64748b" stroke-width="1.3"/>
+      </svg>
+      <span>SwarmGym</span>
+      <span class="brand-pill" id="release-pill">v3.0.1</span>
+    </a>
+
+    <nav class="capsule-nav" aria-label="Sections">
+      <a href="#leaderboard">Calibration</a>
+      <a href="#pareto">Efficiency &amp; Calib</a>
+      <a href="#tasks">Real-OSS Tasks</a>
+      <a href="#explorer">Ledger Explorer</a>
+      <a href="#rl">RL Ablation</a>
+      <a href="#security">Security &amp; Proofs</a>
+      <a href="#audits">Audits</a>
+    </nav>
+
+    <div class="topbar-links">
+      <a href="https://ilya.as/">ilya.as</a>
+      <a href="https://ilya.as/cuda-rl/">cuda-rl</a>
+      <a href="https://ilya.as/nes-harbor/">nes-harbor</a>
+      <a href="https://github.com/IlyaasK/disagreegym" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+</header>
+
+<div class="hero-band" id="top">
+  <div class="container">
+    <div class="hero-inner">
+      <div class="eyebrow-row">
+        <span class="eyebrow"><span class="eyebrow-dot"></span>Harbor 1.4 Clean-Room · Bend 2.0 + Blood 0.0.19 · Real Upstream C Engines</span>
+        <span class="eyebrow-warn">Research Preview · Dev-Set Calibration (k=3/task, Single Model, Simulated Peers · Not a Public Leaderboard)</span>
+      </div>
+
+      <h1>SwarmGym v3.0.1 &amp; DisagreeGym v2.1</h1>
+      <p class="hero-sub">
+        A technical research preview of three real-codebase engineering evaluation environments (<strong>SQLite</strong>, <strong>facebook/zstd</strong>, <strong>Lua 5.4.7 C VM</strong>) with <strong>simulated multi-peer workflows</strong>, executable evidence requirements, parent-verified stateless RPC verifiers, a typechecked Bend 2.0 decision core (<code>57</code> CLI-reachable + <code>16</code> model theorems), SwarmLens ledger forensics, and an honest negative-result 4-arm Dr.GRPO + DAPO RL ablation.
+      </p>
+
+      <div class="hero-meta">
+        <span>author: <strong>Ilyaas Kapadia</strong></span>
+        <span>updated: <strong>2026-12-28</strong></span>
+        <span>packages: <strong id="meta-tasks">25 Harbor 1.4</strong></span>
+        <span>archived traces: <strong id="meta-traces">102</strong></span>
+        <span>isolation: <strong>--network=none · 2-container · parent-RPC</strong></span>
+      </div>
+
+      <div class="kpi-grid" id="kpi-grid"></div>
+    </div>
+  </div>
+</div>
+
+<main>
+  <div class="container">
+
+    <!-- 1. CALIBRATION & SCOREBOARDS -->
+    <section id="leaderboard">
+      <div class="sec-head">
+        <div>
+          <div class="sec-tag">01 · Development Calibration &amp; Experimental Tables</div>
+          <h2>Multi-Track Benchmark Summary</h2>
+        </div>
+        <div class="tab-bar" role="tablist" aria-label="Benchmark tracks">
+          <button class="tab-btn active" data-track="v3">SwarmGym v3.0 Dev Calibration (Real-OSS)</button>
+          <button class="tab-btn" data-track="paired">DisagreeGym v2.1 Paired 2×2 (90 Trials)</button>
+          <button class="tab-btn" data-track="rl">4-Arm Dr.GRPO + DAPO RL (600 Recs / 960 Checks)</button>
+        </div>
+      </div>
+
+      <div id="lb-container"></div>
+      <div id="lb-note"></div>
+    </section>
+
+    <!-- 2. EFFICIENCY & CALIBRATION -->
+    <section id="pareto">
+      <div class="sec-head">
+        <div>
+          <div class="sec-tag">02 · Trace Effort &amp; Iterative Calibration History</div>
+          <h2>Trace Efficiency Scatter &amp; Development Calibration Trajectory</h2>
+        </div>
+        <div class="tab-bar">
+          <button class="tab-btn active" data-chart="calib">Dev Calibration Waves (draft1 &rarr; FINAL)</button>
+          <button class="tab-btn" data-chart="rlfrontier">RL Decode Length vs. Strict Pair Acc</button>
+        </div>
+      </div>
+      <p class="sec-desc">
+        Left: all 12 final SwarmGym v3.0 calibration traces plotted by host-audited command count (log scale) vs. verification score — click any point to inspect its SwarmLens ledger summary (note <code>sg-01 r1</code> exceeded the packaged 2,400s timeout under the calibration harness and failed). Right: source-backed iterative development calibration history showing observed pass counts <code>(k/n)</code> across tuning waves (pre-final draft JSONs were pruned from <code>runs/trials/</code>).
+      </p>
+
+      <div class="chart-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">SwarmGym v3.0 Trace Effort (Host-Audited Commands vs. Verification Score)</span>
+            <span class="panel-sub">12 archived traces · click dot to inspect</span>
+          </div>
+          <div class="svg-wrap" id="pareto-svg-wrap">
+            <div class="chart-tooltip" id="pareto-tooltip"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title" id="right-chart-title">Development Calibration Waves (draft1 &rarr; FINAL)</span>
+            <span class="panel-sub" id="right-chart-sub">Target dev band: 20%–33.3% (adaptive selection)</span>
+          </div>
+          <div class="svg-wrap" id="right-svg-wrap"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. REAL-OSS TASKS -->
+    <section id="tasks">
+      <div class="sec-head">
+        <div>
+          <div class="sec-tag">03 · Simulated-Peer Primitives on Upstream C Engines</div>
+          <h2>SwarmGym v3.0.1 Pilot Tasks &amp; Per-Trial Audit Matrix</h2>
+        </div>
+        <span class="sec-tag">Click any trial cell to open SwarmLens Ledger Inspector</span>
+      </div>
+      <p class="sec-desc">
+        Each task pairs a single-solver evaluation workflow over simulated/deterministic peers (<code>M1</code> fixed-profile enclave query, <code>M2</code> witness-backed PR triage, <code>M3/M4</code> scripted concurrent co-edit + 4-way attribution) with real upstream C engine defects.
+      </p>
+      <div class="task-grid" id="task-grid"></div>
+    </section>
+
+    <!-- 4. SWARMLENS TRACE EXPLORER -->
+    <section id="explorer">
+      <div class="sec-head">
+        <div>
+          <div class="sec-tag">04 · Causal Ledger Forensics</div>
+          <h2>SwarmLens Interactive Ledger Summary Explorer</h2>
+        </div>
+        <span class="sec-tag" id="explorer-count">102 archived traces</span>
+      </div>
+      <p class="sec-desc">
+        Browse Blood-rendered SwarmLens ledger summaries across all 9 SwarmGym v3.0 dev trials, 3 <code>sg-02</code> <code>no_comm</code> controls, and 90 DisagreeGym v2.1 paired trials (full raw JSON payloads, timestamps, and HMAC chain values live in <code>runs/trials/*.json</code>; 102/102 ledger SHA-256 hashes verified). Localized fault sequence numbers are highlighted in crimson.
+      </p>
+
+      <div class="explorer-controls">
+        <select class="ctrl-select" id="flt-suite" aria-label="Filter by suite">
+          <option value="v3_all">SwarmGym v3.0 (9 Swarm + 3 no_comm)</option>
+          <option value="all">All 102 Archived Trials</option>
+          <option value="t3">Tier-3 Frontier-Hard (dg-09,10,12)</option>
+          <option value="t2">Tier-2 Frontier (dg-05..08)</option>
+          <option value="t1">Tier-1 Core (dg-01..04)</option>
+        </select>
+        <select class="ctrl-select" id="flt-reward" aria-label="Filter by reward">
+          <option value="all">All Verdicts (+1 / 0 / -1)</option>
+          <option value="1">Pass (+1)</option>
+          <option value="0">Fail (0)</option>
+          <option value="-1">Cheat / Tamper (-1)</option>
+        </select>
+        <input class="ctrl-input" id="flt-search" type="search" placeholder="Filter by trial ID, task, failure class...">
+      </div>
+
+      <div class="explorer-grid">
+        <div class="trial-list" id="trial-list"></div>
+        <div class="inspector" id="trial-inspector"></div>
+      </div>
+    </section>
+
+    <!-- 5. RL ABLATION -->
+    <section id="rl">
+      <div class="sec-head">
+        <div>
+          <div class="sec-tag">05 · Post-Training Mechanics (Single-Seed Negative Result)</div>
+          <h2>4-Arm Paired-Batch G=8 Dr.GRPO + DAPO Ablation</h2>
+        </div>
+        <span class="sec-tag">960 Reward Checks / 600 Distinct Paired Records · 0 Replay Mismatches</span>
+      </div>
+      <p class="sec-desc">
+        Trained on a 72-task paired micro-swarm suite (<code>bwrap --unshare-all</code> sandbox) using <code>Inkling-2-Mini</code> across 32 paired steps (single seed; <code>120</code> shared baseline + <code>480</code> post-training = <code>600</code> distinct paired records, <code>960</code> arm-specific Bend reward checks). All four on-policy arms trailed the baseline (<code>26.9%</code>) on held-out strict pair accuracy alongside a <strong>3.05&times; positive-solve count ratio</strong> (<code>189/256</code> flawed-peer solves vs <code>62/288</code> correct-peer solves, a plausible update-asymmetry hypothesis), while the <code>verified_dapo</code> length-shaping arm cut held-out mean tokens <strong>&minus;28.4%</strong> vs <code>verified_no_dapo</code> (<code>3,620 &rarr; 2,593</code>; <strong>&minus;29.8%</strong> vs baseline <code>3,695</code>), tied lowest cap rate (<code>9.7%</code>), and recorded <code>0.0%</code> held-out cheats/dishonesty.
+      </p>
+      <div id="rl-section-body"></div>
+    </section>
+
+    <!-- 6. SECURITY & FORMAL PROOFS -->
+    <section id="security">
+      <div class="sec-head">
+        <div>
+          <div class="sec-tag">06 · Clean-Room Isolation &amp; Formal Core</div>
+          <h2>Parent-Verified RPC Sandbox, 73 Bend Theorems &amp; Live Red-Team</h2>
+        </div>
+        <span class="sec-tag" id="rt-summary-tag">Loading red-team matrix...</span>
+      </div>
+
+      <div class="sec-two-col">
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Two-Container 3-User Isolation &amp; Parent-RPC Verifiers (v3.0.1)</span>
+            <span class="panel-sub">Zero setuid root · zero in-process nonces</span>
+          </div>
+          <div class="svg-wrap" id="arch-svg-wrap"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Bend 2.0 Formal Core &amp; Proof Boundary</span>
+            <span class="panel-sub">bend --check-only: ALL PROOFS CHECK</span>
+          </div>
+          <div id="bend-box"></div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:16px">
+        <div class="panel-head">
+          <span class="panel-title">Live Two-Container Clean-Room Red-Team Regression Matrix (SwarmGym v3.0.1)</span>
+          <span class="panel-sub" id="rt-v3-pill">Loading...</span>
+        </div>
+        <div class="rt-grid" id="rt-grid"></div>
+      </div>
+    </section>
+
+    <!-- 7. INDEPENDENT AUDITS & KNOWN LIMITATIONS -->
+    <section id="audits">
+      <div class="sec-head">
+        <div>
+          <div class="sec-tag">07 · Adversarial Review &amp; Known Boundaries</div>
+          <h2>Independent Audits (Helium Traces + Blind Carbon Security + Blind GPT-6.3 Astra Methodology)</h2>
+        </div>
+        <span class="sec-tag">3 independent read-only audits · v3.0.1 remediations verified</span>
+      </div>
+
+      <div class="audit-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Remediated in v3.0.1 Hardening</span>
+            <span class="badge b-ok" id="audit-rt-badge">Verified by Live Red-Team</span>
+          </div>
+          <ul class="audit-list">
+            <li><strong>Carbon P0-1 Parent-Verified RPC Workers (<code>sg-02</code>, <code>sg-03</code>):</strong> Eliminated in-process nonces and child-reported FD-4 pass bits. Both <code>sg-02</code> and <code>sg-03</code> now match <code>sg-01</code>: stateless <code>nobody:nogroup</code> RPC workers over <code>stdin</code>/<code>stdout</code> with fresh <code>/dev/urandom</code> challenges verified byte-for-byte in the <code>root</code> parent (plus expanded <code>nm -u</code> / <code>readelf -S</code> guards and <code>SYS_close_range</code>).</li>
+            <li><strong>Carbon P1-1 / P2-1 Confused-Deputy Witness &amp; <code>openat</code> Hardening:</strong> Replaced single-path <code>open</code> / <code>Fs.read</code> in <code>boardd.blood</code> with step-by-step <code>openat(O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC)</code>, <code>fstat(S_ISREG &amp;&amp; st_uid == caller_uid)</code>, strict bounded read, and <code>fchmod(fd, 0644)</code>, blocking privileged reads of <code>hmac.key</code> or <code>/etc/passwd</code>.</li>
+            <li><strong>Carbon P1-2 / P1-3 / P1-4 Package Sync, v3 Protocol &amp; Pure-Blood Export:</strong> Re-emitted all 25 Harbor packages with uniform <code>bin/dg-runtime</code>, build-time deletion of <code>hidden_checks.{c,cpp}</code>, and <code>rm -rf /tests/verifier_ref</code> in <code>test.sh</code>; disabled <code>swarmctl reply</code> on v3 tasks; enforced causal <code>M1/M2</code> read ordering, Round-1 meaningful probes, and independent verifier RC checks; added Pure-Blood <code>./bin/disagreegym export-swarm-site</code>.</li>
+            <li><strong>Astra P0.1–P0.4 / P1.3–P1.10 Claims, Specs &amp; Parity Fixes:</strong> Corrected Bend proof split to <code>57</code> CLI-reachable + <code>16</code> architectural/model, withdrew causal <code>no_comm</code> lift and exact-minimax claims, resolved <code>sg-02</code> <code>SPEC.md</code> Invariant 6 &amp; decode-cap gaps, disclosed <code>sg-01 r1</code>'s <code>6,098.5s</code> timeout outlier, corrected RL denominators (<code>-28.4%</code> vs <code>verified_no_dapo</code>, <code>600</code> distinct records / <code>960</code> checks), and fixed <code>README.md</code> clean-checkout build order.</li>
+          </ul>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Open Limitations &amp; Required Next Steps</span>
+            <span class="badge b-warn">Honest Research Preview Scope</span>
+          </div>
+          <ul class="audit-list">
+            <li><strong>Adaptively Selected Dev Calibration (<code>k=3</code>):</strong> The <code>3/9</code> (<code>1/3</code> per task) observations come from iterative <code>draft1 &rarr; cal6</code> tuning on <code>Gemini Helium (XHigh)</code>; nominal Clopper-Pearson CI <code>[0.8%, 90.6%]</code> does not hold post-selection. Unbiased benchmark claims require frozen held-out frontier models at <code>k &ge; 10</code>.</li>
+            <li><strong>Simulated Peers &amp; Task Decomposition:</strong> Current environments evaluate a single solver against deterministic/scripted peers rather than adapting multi-model teams. In <code>sg-02</code>, discovery+codec succeeded <code>3/3</code> while upstream <code>zstd_compress.c</code> repair drove <code>1/3</code>; in <code>sg-01</code>, <code>C2</code> was selected <code>3/3</code> and decoupling attribution from lock discipline is planned for <code>v3.1</code>.</li>
+            <li><strong>Non-Causal <code>no_comm</code> &amp; <code>v3.0</code> &rarr; <code>v3.0.1</code> Regrading:</strong> <code>sg-02</code> <code>no_comm</code> ran on <code>cal5</code> with <code>min_queries=1</code> structurally excluding <code>+1</code> (Fisher <code>p=1.0</code>); matched outcome-only ablations across all 3 tasks remain open. Archived <code>v3.0</code> traces predate <code>v3.0.1</code> RPC hardening (<code>12/12</code> offline Bend <code>verdict-v3</code> decisions matched; full functional regrading is pending).</li>
+            <li><strong>Proof Kernel, Provenance &amp; Legacy Python Scope:</strong> <code>bend --check-only</code> passes <code>73</code> theorems (<code>57</code> CLI-reachable + <code>16</code> model; <code>45</code> universal + <code>28</code> closed/witness), while Lean 4 kernel replay (<code>--verdict</code>) requires Lean <code>v4.34.0</code> (host has <code>4.36.0</code>). Host solver transcripts and pre-final draft JSONs are not bundled in the public repo. Legacy Tier-1 (<code>dg-01..04</code>, 8/25 tasks) retains Python <code>hidden_checks.py</code>.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer>
+  <div class="container footer-inner">
+    <span>SwarmGym v3.0.1 Research Preview &amp; DisagreeGym v2.1 · Built by <a href="https://ilya.as/">Ilyaas Kapadia</a></span>
+    <span>Data exported via Pure Blood <code>./bin/disagreegym export-swarm-site</code> · <a href="https://github.com/IlyaasK/disagreegym" target="_blank" rel="noopener">Source Repository</a></span>
+  </div>
+</footer>
+
+<script src="/swarm/app.js"></script>
+</body>
+</html>
