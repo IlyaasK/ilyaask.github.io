@@ -6,13 +6,13 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#08090c">
 <title>SwarmGym v3.0.1 &amp; DisagreeGym v2.1 — Research Preview | Ilyaas Kapadia</title>
-<meta name="description" content="SwarmGym v3.0.1 Pilot and DisagreeGym v2.1: technical research preview of real-OSS single-solver evaluation with simulated multi-peer workflows on SQLite, facebook/zstd, and Lua 5.4.7 VM, typechecked Bend 2.0 decision core (73 theorems: 57 CLI-reachable + 16 model), parent-verified RPC verifiers, 48/48 live red-team checks, SwarmLens ledger explorer, and 4-arm Dr.GRPO + DAPO RL ablation.">
+<meta name="description" content="SwarmGym v3.0.1 Pilot and DisagreeGym v2.1: technical research preview of real-OSS single-solver evaluation with simulated multi-peer workflows on SQLite, facebook/zstd, and Lua 5.4.7 VM, typechecked Bend 2.0 decision core (73 theorems: 57 CLI-reachable + 16 model), zero-nonce parent-verified RPC verifiers across sg-01..03, 51/51 live red-team checks, SwarmLens ledger explorer, and 4-arm Dr.GRPO + DAPO RL ablation.">
 <meta name="author" content="Ilyaas Kapadia">
 <link rel="canonical" href="https://ilya.as/swarm/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Ilyaas Kapadia">
 <meta property="og:title" content="SwarmGym v3.0.1 &amp; DisagreeGym v2.1 — Real-OSS Simulated Multi-Peer Eval Preview">
-<meta property="og:description" content="Research preview of real-OSS engineering environments (SQLite, Zstd, Lua 5.4.7 VM) with simulated peers, parent-verified RPC verifiers, 73 Bend 2.0 theorems (57 CLI-reachable + 16 model), 48/48 live red-team checks, and 102 inspectable SwarmLens traces.">
+<meta property="og:description" content="Research preview of real-OSS engineering environments (SQLite, Zstd, Lua 5.4.7 VM) with simulated peers, zero-nonce parent-verified RPC verifiers across sg-01..03, 73 Bend 2.0 theorems (57 CLI-reachable + 16 model), 51/51 live red-team checks, and 102 inspectable SwarmLens traces.">
 <meta property="og:url" content="https://ilya.as/swarm/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -65,7 +65,7 @@
 
       <h1>SwarmGym v3.0.1 &amp; DisagreeGym v2.1</h1>
       <p class="hero-sub">
-        A technical research preview of three real-codebase engineering evaluation environments (<strong>SQLite</strong>, <strong>facebook/zstd</strong>, <strong>Lua 5.4.7 C VM</strong>) with <strong>simulated multi-peer workflows</strong>, executable evidence requirements, parent-verified RPC verifiers (zero-nonce stateless RPC on <code>sg-02</code>/<code>sg-03</code>), a typechecked Bend 2.0 decision core (<code>57</code> CLI-reachable + <code>16</code> model theorems), SwarmLens ledger forensics, and an honest negative-result 4-arm Dr.GRPO + DAPO RL ablation.
+        A technical research preview of three real-codebase engineering evaluation environments (<strong>SQLite</strong>, <strong>facebook/zstd</strong>, <strong>Lua 5.4.7 C VM</strong>) with <strong>simulated multi-peer workflows</strong>, executable evidence requirements, zero-nonce stateless parent-verified RPC verifiers + build-time patch-hash manifests across all three <code>sg-01..03</code> tasks, a typechecked Bend 2.0 decision core (<code>57</code> CLI-reachable + <code>16</code> model theorems), SwarmLens ledger forensics, and an honest negative-result 4-arm Dr.GRPO + DAPO RL ablation.
       </p>
 
       <div class="hero-meta">
@@ -219,7 +219,7 @@
         <div class="panel">
           <div class="panel-head">
             <span class="panel-title">Two-Container 3-User Isolation &amp; Parent-RPC Verifiers (v3.0.1)</span>
-            <span class="panel-sub">Zero setuid root · zero-nonce RPC on sg-02/sg-03</span>
+            <span class="panel-sub">Zero setuid root · zero-nonce RPC across sg-01..03</span>
           </div>
           <div class="svg-wrap" id="arch-svg-wrap"></div>
         </div>
@@ -259,8 +259,8 @@
             <span class="badge b-ok" id="audit-rt-badge">Verified by Live Red-Team</span>
           </div>
           <ul class="audit-list">
-            <li><strong>Carbon P0-1 Parent-Verified RPC Workers (<code>sg-02</code>, <code>sg-03</code>):</strong> Eliminated in-process nonces and child-reported FD-4 pass bits on <code>sg-02</code> and <code>sg-03</code>: both run stateless <code>nobody:nogroup</code> RPC workers over <code>stdin</code>/<code>stdout</code> with fresh <code>/dev/urandom</code> challenges verified byte-for-byte in the <code>root</code> parent (plus expanded <code>nm -u</code> / <code>readelf -S</code> guards and <code>SYS_close_range</code>). <code>sg-01</code> runs a parent-verified SQL RPC worker (still carrying an in-process nonce and <code>rev2_overlay</code> exit check — queued for untrusted-leaderboard hardening).</li>
-            <li><strong>Carbon P1-1 / P2-1 Confused-Deputy Witness &amp; <code>openat</code> Hardening:</strong> Replaced single-path <code>open</code> / <code>Fs.read</code> in <code>boardd.blood</code> with step-by-step <code>openat(O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC)</code>, <code>fstat(S_ISREG &amp;&amp; st_uid == caller_uid)</code>, strict bounded read, and <code>fchmod(fd, 0644)</code>, blocking privileged reads of <code>hmac.key</code> or <code>/etc/passwd</code>.</li>
+            <li><strong>Carbon P0-1 &amp; P0-LB-2 Zero-Nonce Parent-Verified RPC Workers (<code>sg-01</code>, <code>sg-02</code>, <code>sg-03</code>):</strong> Eliminated in-process nonces and child-reported exit/FD-4 pass bits across ALL THREE <code>sg-01..03</code> tasks: each runs stateless <code>nobody:nogroup</code> RPC workers over <code>stdin</code>/<code>stdout</code> with fresh <code>/dev/urandom</code> challenges verified byte-for-byte in the <code>root</code> parent, locks <code>work_dir</code>/<code>wbin_dir</code> immutable <code>root:root</code> before ELF audit and execution, audits <code>build/base/*.o</code> + expanded <code>nm -u</code>/<code>readelf -S</code> banned symbols (including <code>exit</code>/<code>dprintf</code>/<code>_FORTIFY_SOURCE</code>), and closes extra FDs via <code>SYS_close_range</code>.</li>
+            <li><strong>Carbon P0-LB-1, P1-1 &amp; P2-1/P2-2 Patch Staging &amp; <code>openat</code> Hardening:</strong> Added build-time ground-truth <code>expected_rev2_hashes</code>/<code>expected_merged_hashes</code> + isolated <code>0700 .patch_stage</code> starter-hash validation and atomic <code>ATTRIBUTION_POSTED</code> ordering; replaced single-path <code>open</code> / <code>Fs.read</code> in <code>boardd.blood</code> with step-by-step <code>openat(O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC)</code>, absolute-path witness validation, <code>fstat(S_ISREG &amp;&amp; st_uid == caller_uid)</code>, strict bounded read, and <code>fchmod(fd, 0644)</code>.</li>
             <li><strong>Carbon P1-2 / P1-3 / P1-4 Package Sync, v3 Protocol &amp; Pure-Blood Export:</strong> Re-emitted all 25 Harbor packages with uniform <code>bin/dg-runtime</code>, build-time deletion of <code>hidden_checks.{c,cpp}</code>, and <code>rm -rf /tests/verifier_ref</code> in <code>test.sh</code>; disabled <code>swarmctl reply</code> on v3 tasks; enforced causal <code>M1/M2</code> read ordering, Round-1 meaningful probes, and independent verifier RC checks; added Pure-Blood <code>./bin/disagreegym export-swarm-site</code>.</li>
             <li><strong>Astra P0.1–P0.4 / P1.3–P1.10 Claims, Specs &amp; Parity Fixes:</strong> Corrected Bend proof split to <code>57</code> CLI-reachable + <code>16</code> architectural/model, withdrew causal <code>no_comm</code> lift and exact-minimax claims, resolved <code>sg-02</code> <code>SPEC.md</code> Invariant 6 &amp; decode-cap gaps, disclosed <code>sg-01 r1</code>'s <code>6,098.5s</code> timeout outlier, corrected RL denominators (<code>-28.4%</code> vs <code>verified_no_dapo</code>, <code>600</code> distinct records / <code>960</code> checks), and fixed <code>README.md</code> clean-checkout build order.</li>
           </ul>
