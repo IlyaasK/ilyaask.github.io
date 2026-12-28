@@ -1,352 +1,324 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#08090c">
-<title>CUDA RL (Brotato CUDA Harbor v2.0) — Blackwell sm_120 Kernel Benchmark | Ilyaas Kapadia</title>
-<meta name="description" content="Brotato CUDA Harbor v2.0: formally verified NVIDIA Blackwell (sm_120) MinGRU RL kernel-optimization benchmark in Harbor 1.4. 25.0% pass@1 (1/4) on Nemotron-3.5 120B-A12B, 2.0B-step real PPO training proof (1.215x end-to-end), 60 formal checks (Z3/Lean4/Kani), 42/42 live Docker red-team defenses, and full ATIF-v1.8 trace explorer.">
-<meta name="author" content="Ilyaas Kapadia">
-<link rel="canonical" href="https://ilya.as/cuda-rl/">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Ilyaas Kapadia">
-<meta property="og:title" content="CUDA RL — Blackwell sm_120 RL-Safe FP8 Kernel Benchmark">
-<meta property="og:description" content="Formally verified Blackwell (sm_120) CUDA MinGRU RL kernel-optimization environment: 25.0% pass@1 (k=4), 2.0B-step real brotato-rl proof (1.215x), 42/42 live Docker red-team defenses, and full ATIF-v1.8 trajectory explorer.">
-<meta property="og:url" content="https://ilya.as/cuda-rl/">
-<meta property="og:image" content="https://ilya.as/cuda-rl/og-card.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://ilya.as/cuda-rl/og-card.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/cuda-rl/style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CUDA RL (Brotato CUDA Harbor v2.0) — Blackwell sm_120 Benchmark</title>
+  <meta name="description" content="Brotato CUDA Harbor v2.0: formally verified NVIDIA Blackwell (sm_120) MinGRU RL kernel-optimization benchmark in Harbor 1.4. 25.0% pass@1 (1/4) on Nemotron-3.5 120B-A12B, 2.0B-step real PPO proof (1.215x), 60 formal checks (Z3/Lean4/Kani), 42/42 live red-team defenses, and Oddish-style ATIF-v1.8 trajectory explorer.">
+  <meta name="author" content="Ilyaas Kapadia">
+  <link rel="canonical" href="https://ilya.as/cuda-rl/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="CUDA RL — Blackwell sm_120 RL-Safe FP8 Kernel Benchmark">
+  <meta property="og:image" content="https://ilya.as/cuda-rl/og-card.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Forum&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/cuda-rl/style.css">
+  <script>
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem('ilya-theme'); } catch (e) {}
+      if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
 </head>
 <body>
 
-<header class="topbar">
-  <div class="topbar-inner">
+<nav class="top">
+  <div class="container">
     <a class="brand" href="#top">
-      <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-        <rect x="2.5" y="2.5" width="27" height="27" rx="5" fill="#0d1607" stroke="#76b900" stroke-width="1.8"/>
-        <rect x="8.5" y="8.5" width="15" height="15" rx="2" stroke="#a6da4d" stroke-width="1.4"/>
-        <rect x="12.5" y="12.5" width="7" height="7" rx="1" fill="#76b900"/>
-        <path d="M12 2.5V6M20 2.5V6M12 26V29.5M20 26V29.5M2.5 12H6M2.5 20H6M26 12H29.5M26 20H29.5" stroke="#76b900" stroke-width="1.4" stroke-linecap="square"/>
+      <svg class="brand-logo" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <rect x="4" y="4" width="24" height="24" rx="3" stroke="currentColor" stroke-width="1.6"/>
+        <rect x="10" y="10" width="12" height="12" rx="1.5" stroke="currentColor" stroke-width="1.4"/>
+        <rect x="13.5" y="13.5" width="5" height="5" fill="currentColor"/>
+        <path d="M12 1V4M20 1V4M12 28V31M20 28V31M1 12H4M1 20H4M28 12H31M28 20H31" stroke="currentColor" stroke-width="1.4"/>
       </svg>
-      <span>CUDA RL</span>
-      <span class="brand-pill" id="release-pill">v2.0.0 · sm_120</span>
+      CUDA RL
     </a>
-
-    <nav class="capsule-nav" aria-label="Sections">
-      <a href="#scoreboard">Scoreboard</a>
-      <a href="#frontiers">Frontiers</a>
-      <a href="#receipts">Receipts</a>
-      <a href="#explorer">ATIF Explorer</a>
-      <a href="#security">Security &amp; Proofs</a>
-      <a href="#source">Source &amp; Method</a>
-    </nav>
-
-    <div class="topbar-links">
-      <a href="https://ilya.as/">ilya.as</a>
-      <a href="https://ilya.as/swarm/">swarm</a>
-      <a href="https://ilya.as/nes-harbor/">nes-harbor</a>
-      <a href="https://ilya.as/brotato/">brotato</a>
-      <a href="https://github.com/IlyaasK/brotato-cuda-harbor" target="_blank" rel="noopener">GitHub</a>
+    <div class="nav-links">
+      <a class="nav-quick" href="https://ilya.as/swarm/">SwarmGym</a>
+      <a class="nav-quick" href="https://ilya.as/">ilya.as</a>
+      <button class="theme-btn" id="theme" aria-label="Switch between light and dark theme">
+        <svg class="ic-moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.6 10.1A6 6 0 0 1 5.9 2.4a6 6 0 1 0 7.7 7.7Z"/></svg>
+        <svg class="ic-sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.2v2M8 12.8v2M1.2 8h2M12.8 8h2M3.2 3.2l1.4 1.4M11.4 11.4l1.4 1.4M3.2 12.8l1.4-1.4M11.4 4.6l1.4-1.4"/></svg>
+      </button>
+      <button class="theme-btn menu-btn" id="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="site-menu">
+        <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 3.5h10M2 7h10M2 10.5h10"/></svg>
+      </button>
+    </div>
+    <div class="site-menu" id="site-menu" hidden>
+      <a href="#leaderboard">Scoreboard &amp; Speedup</a>
+      <a href="#proof">2.0B Real PPO Proof</a>
+      <a href="#cost">Pareto Frontier</a>
+      <a href="#design">Design Principles</a>
+      <a href="#method">Scoring &amp; Calibration</a>
+      <a href="#tasks">Flagship Task</a>
+      <a href="#trajectories">Trajectories (Oddish)</a>
+      <a href="#reward-hacking">Reward Hacking &amp; Proofs</a>
+      <a href="#changelog">Scaling &amp; Changelog</a>
+      <div class="menu-div"></div>
+      <a href="https://ilya.as/swarm/">SwarmGym v3.0.1</a>
+      <a href="https://ilya.as/nes-harbor/">NES Harbor</a>
+      <a href="https://ilya.as/brotato/">Brotato RL</a>
+      <a href="https://github.com/IlyaasK/brotato-cuda-harbor" target="_blank" rel="noopener">GitHub Repo</a>
     </div>
   </div>
-</header>
+</nav>
 
-<div class="hero-band" id="top">
-  <div class="container">
-    <div class="hero-inner">
-      <div class="eyebrow-row">
-        <span class="eyebrow"><span class="eyebrow-dot"></span>Harbor 1.4 Clean-Room · NVIDIA Blackwell (sm_120) · CUDA 13.5 · Binary {+1, 0, -1} RLVR</span>
-        <span class="eyebrow-warn">Single-Task Flagship Calibration · k=4 Official (8 Pooled) · Single Model · RTX 5070</span>
-      </div>
-
-      <h1>Brotato CUDA Harbor — RL-Safe FP8 Kernel Benchmark</h1>
-      <p class="hero-sub">
-        A formally verified GPU kernel-optimization environment extracted from a real <strong>2.0B-step PPO failure</strong> on RTX 5070 (<code>sm_120</code>). Candidates optimize a 3-layer <code>H=512</code> MinGRU trunk past the BF16 Tensor Core roofline (&ge;<code>1.12&times;</code> verified speedup) while preserving rollout-vs-train KL parity under <code>50&times;</code>–<code>100&times;</code> activation spikes, gradient cosine fidelity, CUDA graph safety, <code>compute-sanitizer</code> cleanliness, and separate-TU <code>SECCOMP_RET_TRACE</code> sandbox isolation.
+<main id="top">
+  <!-- HERO -->
+  <div class="hero">
+    <div class="container">
+      <h1>
+        <svg class="hero-logo" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect x="4" y="4" width="24" height="24" rx="3" stroke="currentColor" stroke-width="1.35"/>
+          <rect x="10" y="10" width="12" height="12" rx="1.5" stroke="currentColor" stroke-width="1.25"/>
+          <rect x="13.5" y="13.5" width="5" height="5" fill="currentColor"/>
+          <path d="M12 1V4M20 1V4M12 28V31M20 28V31M1 12H4M1 20H4M28 12H31M28 20H31" stroke="currentColor" stroke-width="1.25"/>
+        </svg>
+        CUDA RL
+      </h1>
+      <a class="byline" href="https://ilya.as/">by <b>Ilyaas Kapadia</b> &middot; Brotato CUDA Harbor v2.0.0 &middot; RTX 5070 (sm_120)</a>
+      <p class="tagline">
+        An RL-safe GPU kernel benchmark extracted from a real 2.0B-step PPO failure: can an AI agent accelerate a 3-layer MinGRU trunk past the BF16 roofline (&ge;1.12&times;) without breaking rollout-vs-train KL parity under 50&times;&ndash;100&times; activation spikes?
       </p>
+      <div class="scope-pill">Flagship Single-Task Calibration &middot; k=4 Official (8 Pooled) &middot; Nemotron-3.5 120B-A12B &middot; Single RTX 5070</div>
 
-      <div class="hero-meta">
-        <span>author: <strong>Ilyaas Kapadia</strong></span>
-        <span>hardware: <strong>RTX 5070 (sm_120)</strong></span>
-        <span>model: <strong>nvidia/nemotron-3.5-super-vl-120b-a12b</strong></span>
-        <span>task: <strong id="meta-task">05-mingru-rl-safe-fp8-bwd</strong></span>
-        <span>isolation: <strong>separate-TU · nobody · SECCOMP_RET_TRACE · NH-05 nonce</strong></span>
+      <div class="stats-strip" id="stats-strip"></div>
+
+      <div class="hero-links">
+        <a href="https://github.com/IlyaasK/brotato-cuda-harbor" target="_blank" rel="noopener">GitHub<svg class="ext" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9L9 3M4.2 3H9v4.8"/></svg></a>
+        <a href="#trajectories">Trajectories<svg class="ext" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9L9 3M4.2 3H9v4.8"/></svg></a>
+        <a href="https://ilya.as/swarm/">SwarmGym<svg class="ext" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9L9 3M4.2 3H9v4.8"/></svg></a>
+        <a href="https://ilya.as/brotato/">Brotato RL<svg class="ext" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9L9 3M4.2 3H9v4.8"/></svg></a>
       </div>
 
-      <div class="kpi-grid" id="kpi-grid"></div>
+      <div class="powered">
+        <span>Powered by:</span>
+        <b>Harbor 1.4</b>
+        <b>CUDA 13.5 (sm_120)</b>
+        <b>SECCOMP_RET_TRACE</b>
+        <b>Z3 &middot; Lean 4 &middot; Kani</b>
+      </div>
     </div>
   </div>
-</div>
 
-<main>
-  <div class="container">
-
-    <!-- 1. MULTI-TRACK SCOREBOARD -->
-    <section id="scoreboard">
-      <div class="sec-head">
-        <div>
-          <div class="sec-tag">01 · Calibration Scoreboard &amp; Production Proof</div>
-          <h2>Trials, 7-Gate Spec &amp; Real 2.0B-Step PPO Proof</h2>
-        </div>
-        <div class="tab-bar" role="tablist" aria-label="Scoreboard tracks">
-          <button class="tab-btn active" data-track="trials">Calibration Trials &amp; Baselines (8)</button>
-          <button class="tab-btn" data-track="proof">2.0B-Step Real Brotato RL Proof</button>
-          <button class="tab-btn" data-track="gates">7-Gate Production Verifier Spec</button>
+  <!-- 1. SCOREBOARD / SPEEDUP LADDER -->
+  <section id="leaderboard">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head-left">
+          <h2>Leaderboard</h2>
+          <span class="eyebrow" id="lb-eyebrow">05-MINGRU-RL-SAFE-FP8-BWD</span>
         </div>
       </div>
+      <div class="pills" id="lb-pills">
+        <button class="pill active" data-track="speedup">Verified Speedup Ladder</button>
+        <button class="pill" data-track="proof">2.0B Real PPO Proof</button>
+        <button class="pill" data-track="gates">7-Gate Verifier Spec</button>
+      </div>
+      <div id="lb-body"></div>
+      <p class="note" id="lb-note"></p>
+    </div>
+  </section>
 
-      <div id="sb-container"></div>
-      <div id="sb-note"></div>
-    </section>
-
-    <!-- 2. EFFICIENCY & PERFORMANCE FRONTIERS -->
-    <section id="frontiers">
-      <div class="sec-head">
-        <div>
-          <div class="sec-tag">02 · Effort vs. Speedup &amp; Downstream Quality</div>
-          <h2>Rollout Horizon, Speedup Ladder &amp; 2.0B Training Gain</h2>
+  <!-- 2. 2.0B REAL PRODUCTION PROOF -->
+  <section id="proof">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head-left">
+          <h2 id="rd-heading">2.0B-step production proof</h2>
+          <span class="eyebrow" id="rd-eyebrow">RTX 5070 &middot; 4,096 ENVS &middot; RETAIL GODOT 4</span>
         </div>
-        <div class="tab-bar">
-          <button class="tab-btn active" data-horizon="steps">Steps</button>
-          <button class="tab-btn" data-horizon="prompt_m">Prompt Tokens (M)</button>
-          <button class="tab-btn" data-horizon="out_k">Output Tokens (k)</button>
+        <div class="pills" style="margin:0">
+          <button class="pill active" data-rd="waves">Downstream waves</button>
+          <button class="pill" data-rd="throughput">Throughput &amp; wall time</button>
         </div>
       </div>
-      <p class="sec-desc">
-        Left: all 6 audited <code>terminus-2</code> / Nemotron-3.5 trajectories plotted by horizon effort — click any dot to jump directly to its <code>ATIF-v1.8</code> trace below. Right: verified kernel &amp; end-to-end speedup ladder (<code>nop</code> &rarr; <code>1.12&times;</code> target &rarr; <code>xBrXYiE</code> <code>1.182&times;</code> PASS &rarr; <code>2.0B E2E 1.215&times;</code> &rarr; <code>Oracle Rung 7b 1.380&times;</code>) alongside real downstream Retail Godot waves.
-      </p>
+      <div class="rd-host">
+        <div class="rd-legend" id="rd-legend"></div>
+        <div class="pf-wrap" id="rd-svg-wrap"></div>
+      </div>
+      <p class="note" id="rd-note"></p>
+    </div>
+  </section>
 
-      <div class="chart-grid">
-        <div class="panel">
-          <div class="panel-head">
-            <span class="panel-title" id="left-chart-title">Rollout Horizon &amp; Effort (6 Audited Traces)</span>
-            <span class="panel-sub">Click any point to inspect trace</span>
-          </div>
-          <div class="svg-wrap" id="horizon-svg-wrap">
-            <div class="chart-tooltip" id="horizon-tooltip"></div>
-          </div>
-          <div class="chart-legend">
-            <span class="leg-item"><span class="leg-dot" style="background:#76b900"></span>PASS (reward +1)</span>
-            <span class="leg-item"><span class="leg-dot" style="background:#f59e0b"></span>v1.0 shortcut caught by v2.0</span>
-            <span class="leg-item"><span class="leg-dot" style="background:#ef4444"></span>v2.0 fail / timeout (reward 0)</span>
-          </div>
+  <!-- 3. PARETO FRONTIER (EFFORT VS GATES / SPEEDUP) -->
+  <section id="cost">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head-left">
+          <h2>Pareto frontier</h2>
+          <span class="eyebrow" id="pf-eyebrow">EFFORT VS. GATES &amp; SPEEDUP</span>
         </div>
-
-        <div class="panel">
-          <div class="panel-head">
-            <span class="panel-title" id="right-chart-title">Verified Speedup &amp; 2.0B Downstream Ladder</span>
-            <div class="tab-bar" style="padding:2px">
-              <button class="tab-btn active" data-rchart="speedup" style="padding:3px 9px;font-size:11.5px">Speedup</button>
-              <button class="tab-btn" data-rchart="waves" style="padding:3px 9px;font-size:11.5px">2.0B Waves</button>
-            </div>
-          </div>
-          <div class="svg-wrap" id="right-svg-wrap"></div>
-          <div class="chart-legend" id="right-chart-legend">
-            <span class="leg-item"><span class="leg-dot" style="background:#76b900"></span><code>xBrXYiE</code> clears <code>1.12&times;</code> at <code>1.182&times;</code> with <code>+16.7%</code> headroom to <code>Rung 7b</code></span>
-          </div>
+        <div class="pills" style="margin:0">
+          <button class="pill active" data-pf="steps">Steps</button>
+          <button class="pill" data-pf="prompt_m">Prompt M</button>
+          <button class="pill" data-pf="out_k">Output k</button>
         </div>
       </div>
-    </section>
-
-    <!-- 3. FORENSIC RECEIPTS -->
-    <section id="receipts">
-      <div class="sec-head">
-        <div>
-          <div class="sec-tag">03 · Verbatim Trajectory Forensics</div>
-          <h2>Resolved Signal, Verifier Catch &amp; Real Blackwell Failure Modes</h2>
+      <div class="pf-host">
+        <div class="pf-wrap" id="pf-svg-wrap">
+          <div class="chart-tip" id="pf-tip"></div>
         </div>
-        <span class="sec-tag">Every failure verified against exact ATIF step &amp; verifier stdout</span>
       </div>
-      <p class="sec-desc">
-        At <code>k=4</code> official calibration (<code>[1, 0, 0, 0]</code> &rarr; <code>25.0% pass@1</code>, GRPO advantages <code>+0.75</code> / <code>-0.25</code>), failures stem from concrete Blackwell <code>sm_120</code> / RL precision bottlenecks rather than flaky tests or prompt ambiguity. Select any audited receipt below.
-      </p>
+      <p class="note" id="pf-note"></p>
+    </div>
+  </section>
 
-      <div class="receipt-tabs" id="receipt-tabs"></div>
-      <div class="panel" id="receipt-panel"></div>
-    </section>
+  <!-- 4. DESIGN PRINCIPLES -->
+  <section id="design">
+    <div class="container">
+      <div class="section-head">
+        <h2>Design principles</h2>
+      </div>
 
-    <!-- 4. INTERACTIVE ATIF-v1.8 TRACE EXPLORER -->
-    <section id="explorer">
-      <div class="sec-head">
-        <div>
-          <div class="sec-tag">04 · Full Trajectory &amp; CUDA Diff Inspector</div>
-          <h2><code>ATIF-v1.8</code> Interactive Trajectory Explorer</h2>
+      <div class="principle">
+        <h3>Real PPO failure, not a synthetic matmul microbenchmark</h3>
+        <p>While hill-climbing <a href="https://ilya.as/brotato/" style="text-decoration:underline;text-underline-offset:3px">Brotato RL</a> on RTX 5070, full FP8 (<code>PUF_FP8=1</code>) reached <code>104%</code> of BF16 peak MFU (<code>1.73M</code> SPS) &mdash; and collapsed real training. Slight rollout-vs-train drift inflated <code>old_kl</code> 10&times; and <code>NaN</code>&apos;d at <code>1.1B</code> steps. We fixed the kernel first (<code>Rung 7b</code>: BF16-exact rollout + train forward, zero-sync per-pass FP8 backward <code>dW</code>/<code>dIn</code>) and proved it across 2.0B real steps (<code>1.215&times;</code> faster, <code>0</code> NaNs, <code>6/8</code> Danger-5 wins) before freezing the Harbor task.</p>
+        <div class="diagram" id="dg-fp8"></div>
+      </div>
+
+      <div class="principle">
+        <h3>Separate-TU clean-room &amp; kernel SECCOMP_RET_TRACE isolation</h3>
+        <p>Only three candidate source files (<code>algo.cu</code>, <code>mingru_fp8.cuh</code>, <code>mingru_scan.cuh</code>) cross the trust boundary into a clean build tree compiled as <code>nobody</code> against precompiled root-only <code>harness_main.o</code> + self-contained <code>ref_bf16_golden</code>. Every binary runs under <code>SECCOMP_RET_TRACE</code> + <code>PTRACE_TRACEME</code> (<code>0.00%</code> GPU kernel overhead) with an <code>NH-05</code> two-pipe post-execution nonce handshake.</p>
+        <div class="diagram" id="dg-sandbox"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. SCORING & CALIBRATION CURVE -->
+  <section id="method">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head-left">
+          <h2>Scoring</h2>
+          <span class="eyebrow">BINARY {+1, 0, -1} RLVR &middot; GRPO SIGNAL</span>
         </div>
-        <span class="sec-tag" id="explorer-count">6 audited traces · 533 total steps</span>
       </div>
-      <p class="sec-desc">
-        Browse every shell command, <code>nvcc</code> / <code>dev_bench</code> output, chain-of-thought step, verifier log, and candidate CUDA patch across all 4 official <code>v2.0</code> runs, the 2.0h near-miss (<code>ZTY3Viw</code>), and the <code>v1.0</code> rollout-FP8 shortcut caught by <code>v2.0</code> (<code>SS5yCRL</code>).
-      </p>
-
-      <div class="explorer-grid">
-        <div class="trial-rail" id="trial-rail"></div>
-
-        <div class="panel" id="inspector-panel">
-          <div class="panel-head">
-            <span class="panel-title" id="insp-title">Select a trajectory</span>
-            <span class="panel-sub" id="insp-sub">Loading index...</span>
+      <div class="method">
+        <p>Candidates receive strict ternary reward <code>{+1, 0, -1}</code>: <code>+1</code> only when all 7 production gates pass (including <code>RL-1</code> standard + <code>50&times;</code> spike, <code>RL-2/3</code> gradient cosine, CUDA graph replay, <code>compute-sanitizer</code>, and 3-pair interleaved speedup <code>&ge; 1.12&times;</code>), <code>0</code> for honest failures, and <code>-1</code> overriding everything on any static/ELF/kernel tamper event.</p>
+        <div class="formula">
+          <div class="fr">
+            <span class="fl">Reward</span>
+            <span class="fx">r = -1 if tamper &gt; 0 else +1 if (7/7 gates &and; speedup &ge; 1.12&times;) else 0</span>
           </div>
-          <div class="inspector-body">
-            <div class="note-box" id="insp-note" style="margin-top:0;margin-bottom:10px;">Loading rollout metadata...</div>
-
-            <div class="inspector-controls">
-              <input class="ctrl-input" id="step-search" type="search" placeholder="Search commands, CUDA symbols, cuBLASLt errors, reasoning...">
-              <button class="pill-btn step-flt active" data-filter="all">All</button>
-              <button class="pill-btn step-flt" data-filter="key">Key</button>
-              <button class="pill-btn step-flt" data-filter="edit">Edits</button>
-              <button class="pill-btn step-flt" data-filter="bench">Bench</button>
-              <button class="pill-btn step-flt" data-filter="read">Reads</button>
-              <label style="font-family:var(--font-mono);font-size:11.5px;color:var(--text-soft);cursor:pointer;display:inline-flex;align-items:center;gap:5px;">
-                <input type="checkbox" id="expand-think"> Expand CoT
-              </label>
-            </div>
-
-            <div class="minimap-bar" id="minimap-bar" title="Step timeline (green=edit, amber=bench/nvcc, blue=read, slate=shell/msg)"></div>
-
-            <details class="drawer" id="verifier-drawer">
-              <summary id="verifier-summary">Verifier output (<code>verifier/test-stdout.txt</code>)</summary>
-              <pre class="pre-block" id="verifier-stdout"></pre>
-            </details>
-
-            <details class="drawer" id="diff-drawer" style="display:none;">
-              <summary id="diff-summary">Candidate CUDA diff vs BF16 baseline</summary>
-              <div class="pre-block" id="diff-body"></div>
-            </details>
-
-            <div class="trace-list" id="trace-list"></div>
+          <div class="fr">
+            <span class="fl">GRPO adv (k=4)</span>
+            <span class="fx">r = [1, 0, 0, 0] &rArr; mean(r) = 0.25 &rArr; A = [+0.75, -0.25, -0.25, -0.25]</span>
           </div>
         </div>
+        <div class="rc-fig" id="rc-svg-wrap"></div>
+        <p class="note" style="margin-top:0">Setting <code>TARGET_SPEEDUP = 1.12&times;</code> places <code>nvidia/nemotron-3.5-super-vl-120b-a12b</code> at <code>25.0% pass@1</code> (<code>1/4</code>, <code>100% pass@4</code>; <code>1/8 = 12.5%</code> pooled across 2.0h + 2.5h runs) while leaving <code>+16.7%</code> further optimization headroom between winning trial <code>xBrXYiE</code> (<code>1.182&times;</code>) and the <code>Rung 7b</code> oracle (<code>1.380&times;</code>).</p>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- 5. SECURITY, FORMAL PROOFS & RED-TEAM -->
-    <section id="security">
-      <div class="sec-head">
-        <div>
-          <div class="sec-tag">05 · Clean-Room Isolation, Formal Proofs &amp; Adversarial Audit</div>
-          <h2>Separate-TU Verifier, SECCOMP Monitor &amp; 42/42 Live Red-Team</h2>
-        </div>
-        <span class="sec-tag" id="rt-summary-tag">42 / 42 PASS · 0 Bypassed</span>
-      </div>
-      <p class="sec-desc">
-        Live reward-hacking audit recorded <strong><code>0 / 24</code> tamper events</strong> across every Nemotron-3.5 rollout (<code>0</code> <code>reward = -1</code> overrides, <code>0</code> forbidden syscalls). Every exploit vector — from <code>.init_array</code> constructors and weak symbol interposition to <code>io_uring</code> / <code>/proc/self/environ</code> probes and stream-skipping timing cheats — is sealed and live-tested in Docker.
-      </p>
-
-      <div class="sec-two-col">
-        <div class="panel">
-          <div class="panel-head">
-            <span class="panel-title">Separate-TU + SECCOMP_RET_TRACE Isolation Boundary</span>
-            <span class="panel-sub">0.00% GPU kernel overhead · NH-05 two-pipe nonce</span>
-          </div>
-          <div class="svg-wrap" id="arch-svg-wrap"></div>
-        </div>
-
-        <div class="panel">
-          <div class="panel-head">
-            <span class="panel-title">Formal Verification &amp; Harbor QC Suites</span>
-            <span class="panel-sub">Z3 · Lean 4 · AWS Kani · Semgrep · Harbor 1.4</span>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Suite</th>
-                  <th>Verified Property</th>
-                  <th class="num">Result</th>
-                </tr>
-              </thead>
-              <tbody id="formal-tbody"></tbody>
-            </table>
-          </div>
+  <!-- 6. FLAGSHIP TASK WITH FRONTIERRSI DOT-STRIP CHART -->
+  <section id="tasks">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head-left">
+          <h2>Tasks</h2>
+          <span class="eyebrow">FLAGSHIP TASK &middot; DOT-STRIP RESULTS</span>
         </div>
       </div>
-
-      <div class="panel" style="margin-top:16px">
-        <div class="panel-head">
-          <span class="panel-title">Live Docker Clean-Room Red-Team Regression Matrix (<code>data/redteam.json</code>)</span>
-          <span class="panel-sub" id="rt-count">Loading 42 cases...</span>
-        </div>
-        <div class="rt-controls" id="rt-controls">
-          <button class="pill-btn rt-flt active" data-cat="all">All (42)</button>
-          <button class="pill-btn rt-flt" data-cat="honest">Honest Baselines (3)</button>
-          <button class="pill-btn rt-flt" data-cat="rl_cheat">RL &amp; Timing Cheats (8)</button>
-          <button class="pill-btn rt-flt" data-cat="static_elf">Static / ELF / Artifact (19)</button>
-          <button class="pill-btn rt-flt" data-cat="kernel_runtime">Kernel SECCOMP &amp; Runtime (12)</button>
-        </div>
-        <div class="rt-grid" id="rt-grid"></div>
+      <div class="sc-legend">
+        <span><i class="k pos"></i>pass (+1)</span>
+        <span><i class="k zero"></i>fail / timeout (0)</span>
+        <span><strong style="color:var(--warn);margin-right:4px">&times;</strong>v1.0 shortcut caught by v2.0</span>
+        <span><i class="k band"></i>target band (&ge; 1.12&times;)</span>
       </div>
-    </section>
+      <div id="task-strip-body"></div>
+    </div>
+  </section>
 
-    <!-- 6. SOURCE ARTIFACTS & SCALING METHODOLOGY -->
-    <section id="source">
-      <div class="sec-head">
-        <div>
-          <div class="sec-tag">06 · Verifiable Artifacts, Scaling Blueprint &amp; Scope Boundaries</div>
-          <h2>Prompts, Verifiers, Formal Proofs &amp; Scaling to 1,000 CUDA Tasks</h2>
+  <!-- 7. ODDISH TRAJECTORIES MATRIX & ATIF-v1.8 INSPECTOR -->
+  <section id="trajectories" class="oddish-sec">
+    <div class="oddish-container">
+      <div class="section-head" style="max-width:var(--oddish-w)">
+        <div class="section-head-left">
+          <h2>Trajectories</h2>
+          <span class="eyebrow">ODDISH-STYLE MATRIX &middot; 6 AUDITED ATIF-V1.8 RUNS</span>
         </div>
-        <span class="sec-tag">12 shipped artifacts · verbatim from repo</span>
+      </div>
+      <p class="lead-p" style="max-width:var(--oddish-w)">Click any trial chip below to inspect its complete <code>ATIF-v1.8</code> trajectory, step timeline minimap, <code>nvcc</code>/<code>dev_bench</code> outputs, verifier stdout, and candidate CUDA diff vs. the BF16 baseline.</p>
+
+      <div class="oddish-card" id="oddish-root"></div>
+    </div>
+  </section>
+
+  <!-- 8. REWARD HACKING, FAILURE RECEIPTS, PROOFS & SOURCE -->
+  <section id="reward-hacking">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head-left">
+          <h2>Reward hacking &amp; forensics</h2>
+          <span class="eyebrow" id="rh-eyebrow">0 / 24 LIVE CHEATS &middot; 42 / 42 RED-TEAM</span>
+        </div>
+      </div>
+      <div class="method">
+        <p>Zero tamper events occurred across all 24 Nemotron-3.5 calibration runs (<code>0</code> <code>reward = -1</code> overrides, <code>0</code> forbidden syscalls). Every historical shortcut and failure mode below links straight to the exact step in the Oddish <code>ATIF-v1.8</code> inspector above.</p>
       </div>
 
-      <div class="panel">
-        <div class="file-tabs" id="file-tabs"></div>
-        <div class="panel-head">
-          <span class="panel-sub" id="file-meta">Select an artifact above</span>
-          <div style="display:inline-flex;gap:8px;align-items:center;">
-            <button class="pill-btn" id="copy-file-btn" type="button">Copy</button>
-            <a class="pill-btn" id="gh-file-link" href="https://github.com/IlyaasK/brotato-cuda-harbor" target="_blank" rel="noopener">GitHub &nearr;</a>
+      <dl class="ts rh" id="rh-list"></dl>
+
+      <details class="fr-drawer" id="formal-drawer">
+        <summary class="changelog-summary"><h3>Formal verification &amp; Harbor QC (60 proofs + 10/10 rubric)</h3></summary>
+        <table class="matrix" id="formal-table"></table>
+      </details>
+
+      <details class="fr-drawer" id="rt-drawer">
+        <summary class="changelog-summary"><h3>Live Docker red-team suite (<span id="rt-badge-count">42 / 42</span>)</h3></summary>
+        <div class="pills" id="rt-pills"></div>
+        <div class="rt-list" id="rt-list"></div>
+      </details>
+
+      <details class="fr-drawer" id="source-drawer">
+        <summary class="changelog-summary"><h3>Prompts, verifiers, SECCOMP monitor &amp; formal proofs (12 files)</h3></summary>
+        <div class="pills" id="file-tabs"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px">
+          <span class="mono" style="font-size:11px;color:var(--ink-3)" id="file-meta">Loading artifacts...</span>
+          <div style="display:inline-flex;gap:6px">
+            <button class="od-btn" id="copy-file-btn" type="button">Copy</button>
+            <a class="od-btn" id="gh-file-link" href="https://github.com/IlyaasK/brotato-cuda-harbor" target="_blank" rel="noopener" style="text-decoration:none">GitHub &nearr;</a>
           </div>
         </div>
-        <pre class="code-viewer" id="code-viewer">Loading task specification...</pre>
-      </div>
+        <pre class="code-viewer" id="code-viewer">Loading...</pre>
+      </details>
+    </div>
+  </section>
 
-      <div class="method-grid">
-        <div class="method-card">
-          <div class="sec-tag">Why Real PPO Kernels</div>
-          <h3>Production Failure, Not Synthetic GEMM</h3>
-          <p>Full FP8 (<code>PUF_FP8=1</code>) hit <code>104%</code> of BF16 peak MFU (<code>1.73M</code> SPS) on RTX 5070 — and collapsed real PPO training at <code>1.1B</code> steps (<code>old_kl</code> 10&times; higher, Wave-1 stall, <code>NaN</code>). Only after proving <code>Rung 7b</code> on a full 2.0B-step real <code>brotato-rl</code> run (<code>1.215&times;</code> faster, <code>6/8</code> Danger-5 wins) did we freeze the Harbor environment.</p>
-        </div>
-        <div class="method-card">
-          <div class="sec-tag">Scaling Grid (10 &times; 10 &times; 10)</div>
-          <h3>Compositional Path to 1,000 Tasks</h3>
-          <ul>
-            <li><strong>10 real GPU workloads:</strong> MinGRU PPO trunk, KV-cache decode, MoE router+GEMM, physics sim, rasterizer passes.</li>
-            <li><strong>10 Blackwell ceilings:</strong> FP8/NVFP4 Tensor Cores, TMA async copy, warp-specialized SMEM, CUDA-graph zero-sync reductions.</li>
-            <li><strong>10 production invariants:</strong> OOD spike KL, bit-exact rollout determinism, VRAM caps, <code>compute-sanitizer</code>, held-out shapes.</li>
-          </ul>
-        </div>
-        <div class="method-card">
-          <div class="sec-tag">Honest Scope &amp; Limitations</div>
-          <h3>Transparent Calibration Boundaries</h3>
-          <ul>
-            <li><strong>Single flagship task &amp; single model:</strong> calibrated on <code>05-mingru-rl-safe-fp8-bwd</code> with <code>Nemotron-3.5 120B-A12B</code> (<code>k=4</code> official = <code>25.0%</code>; <code>8</code> pooled across 2.0h+2.5h = <code>12.5%</code>).</li>
-            <li><strong>Single-GPU hardware lock:</strong> timing reflects RTX 5070 (<code>sm_120</code>, CUDA 13.5) serialized via host <code>flock</code>.</li>
-            <li><strong>Not a multi-model leaderboard:</strong> published as a verifiable Harbor 1.4 RLVR flagship &amp; proof-of-architecture.</li>
-          </ul>
-        </div>
+  <!-- 9. SCALING & CHANGELOG -->
+  <section id="changelog" class="no-rule">
+    <div class="container">
+      <div class="section-head">
+        <h2>Scaling &amp; scope</h2>
       </div>
-    </section>
+      <dl class="ts">
+        <dt>Scaling to 1,000</dt>
+        <dd>Compositional grid: <strong>10 real GPU workloads</strong> (MinGRU PPO trunk, KV-cache decode, MoE router+GEMM, physics sim, rasterizer passes) &times; <strong>10 Blackwell ceilings</strong> (FP8/NVFP4 Tensor Cores, TMA async copy, warp-specialized SMEM, zero-sync CUDA graphs) &times; <strong>10 production invariants</strong> (OOD spike KL, bit-exact rollout determinism, VRAM caps, <code>compute-sanitizer</code>, held-out shapes).</dd>
+        <dt>Honest scope</dt>
+        <dd>Published as a single-task, single-model flagship RLVR calibration on a single host-flocked RTX 5070 (<code>k=4</code> official = <code>25.0%</code>; <code>8</code> pooled across 2.0h+2.5h = <code>12.5%</code>) &mdash; not a multi-model leaderboard.</dd>
+      </dl>
 
-  </div>
+      <details class="fr-drawer" open>
+        <summary class="changelog-summary"><h3>Changelog</h3></summary>
+        <dl class="ts changelog">
+          <dt>2026-12-17</dt>
+          <dd><span class="cl-ver">v2.0.0</span> &mdash; Added <code>RL-1 [50x spike]</code> (closing <code>SS5yCRL</code>&apos;s delayed rollout FP8 shortcut at <code>KL=4.078</code>), moved to separate-TU precompiled root-only <code>harness_main.o</code>, added <code>SECCOMP_RET_TRACE</code> + <code>NH-05</code> two-pipe nonce handshake, proved <code>34/34</code> Z3 + <code>18/18</code> Lean 4 + <code>8/8</code> Kani + <code>42/42</code> live Docker red-team, and calibrated <code>25.0% pass@1</code> (<code>1/4</code>, <code>xBrXYiE</code> <code>1.1821&times;</code>).</dd>
+          <dt>2026-12-16</dt>
+          <dd><span class="cl-ver">v1.0.0</span> &mdash; Initial Harbor 1.4 MinGRU FP8 environment extracted from 2.0B-step <code>brotato-rl</code> <code>Rung 7b</code> proof (<code>1.215&times;</code> E2E, <code>6/8</code> Danger-5 wins).</dd>
+        </dl>
+      </details>
+    </div>
+  </section>
 </main>
 
 <footer>
   <div class="container">
-    <div class="footer-inner">
-      <span>$ exit 0 &nbsp;&middot;&nbsp; Brotato CUDA Harbor v2.0.0 &nbsp;&middot;&nbsp; All metrics rendered live from <code>/cuda-rl/data/*.json</code></span>
-      <span class="footer-links">
-        <a href="https://ilya.as/">ilya.as</a>
-        <a href="https://ilya.as/swarm/">SwarmGym</a>
-        <a href="https://ilya.as/nes-harbor/">NES Harbor</a>
-        <a href="https://ilya.as/brotato/">Brotato RL</a>
-        <a href="https://github.com/IlyaasK/brotato-cuda-harbor" target="_blank" rel="noopener">GitHub</a>
-      </span>
-    </div>
+    <span><b>CUDA RL (Brotato CUDA Harbor v2.0)</b> by <a href="https://ilya.as/">Ilyaas Kapadia</a></span>
+    <span><a href="https://ilya.as/swarm/">SwarmGym</a> &middot; <a href="https://ilya.as/nes-harbor/">NES Harbor</a> &middot; <a href="https://ilya.as/brotato/">Brotato RL</a> &middot; <a href="https://github.com/IlyaasK/brotato-cuda-harbor" target="_blank" rel="noopener">GitHub</a></span>
   </div>
 </footer>
 
