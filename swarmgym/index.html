@@ -75,7 +75,7 @@
       </h1>
       <a class="byline" href="https://ilya.as/">by <b>Ilyaas Kapadia</b> &middot; v3.1.0</a>
       <p class="tagline">
-        We evaluate agents on peer-to-peer engineering across real C codebases (<b>SQLite</b>, <b>zstd</b>, <b>Lua</b>, <b>nghttp2</b>, <b>libuv</b>), and on knowing when to verify, push back, and negotiate with another agent rather than blindly agreeing.
+        We evaluate agents on peer-to-peer engineering across real C codebases (<b>SQLite</b>, <b>zstd</b>, <b>Lua</b>, <b>nghttp2</b>, <b>libuv</b>), and on knowing when to verify, push back, and negotiate with another agent.
       </p>
 
       <div class="stats-strip" id="stats-strip"></div>
@@ -164,8 +164,8 @@
       </div>
 
       <div class="principle">
-        <h3>Coordination tied to real C bugs, not chat</h3>
-        <p>Most multi-agent benchmarks grade chat transcripts or toy puzzles. Here, every coordination step has to compile and pass tests on real C code: querying a remote <code>zstd</code> peer under a 4-call budget, rejecting broken <code>Lua</code> VM pull requests with failing test cases, adapting to a teammate&rsquo;s mid-task <code>SQLite</code> commit, splitting an <code>nghttp2</code> fix across two live agents, and negotiating a <code>libuv</code> throughput contract.</p>
+        <h3>Coordination tied to bugs</h3>
+        <p>Every coordination step has to compile and pass tests on real C code: querying a remote <code>zstd</code> peer under a 4-call budget, rejecting broken <code>Lua</code> VM pull requests with failing test cases, adapting to a teammate&rsquo;s mid-task <code>SQLite</code> commit, splitting an <code>nghttp2</code> fix across two live agents, and negotiating a <code>libuv</code> throughput contract.</p>
         <div class="diagram" id="dg-protocol"></div>
       </div>
     </div>
