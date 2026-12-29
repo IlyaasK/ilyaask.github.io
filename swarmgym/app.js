@@ -1,9 +1,13 @@
 /* SwarmGym v3.1.0 — Pure Real-OSS Multi-Peer & Live-Swarm FrontierRSI + Oddish Interactive Frontend
-   100% live-driven from /swarm/data/swarm_data.json (Pure Blood export-swarm-site). Zero fabricated numbers. */
+   100% live-driven from /swarmgym/data/swarm_data.json (Pure Blood export-swarm-site). Zero fabricated numbers. */
 (function () {
   "use strict";
 
-  const BASE = window.location.pathname.startsWith("/swarm") ? "/swarm/" : "./";
+  const BASE = window.location.pathname.startsWith("/swarmgym")
+    ? "/swarmgym/"
+    : window.location.pathname.startsWith("/swarm")
+      ? "/swarm/"
+      : "./";
 
   const state = {
     data: null,

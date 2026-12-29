@@ -174,19 +174,31 @@
   [headers.values]
     Content-Type = "application/json; charset=utf-8"
 
-# SwarmGym v3.0 & DisagreeGym v2.1: explicit nested CSS, JS & JSON MIME types overriding the /* catch-all.
+# SwarmGym v3.1.0: canonical /swarmgym/ + permanent 301 redirect from legacy /swarm/.
+[[redirects]]
+  from = "/swarm"
+  to = "/swarmgym/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/swarm/*"
+  to = "/swarmgym/:splat"
+  status = 301
+  force = true
+
 [[headers]]
-  for = "/swarm/style.css"
+  for = "/swarmgym/style.css"
   [headers.values]
     Content-Type = "text/css; charset=utf-8"
 
 [[headers]]
-  for = "/swarm/app.js"
+  for = "/swarmgym/app.js"
   [headers.values]
     Content-Type = "text/javascript; charset=utf-8"
 
 [[headers]]
-  for = "/swarm/data/*.json"
+  for = "/swarmgym/data/*.json"
   [headers.values]
     Content-Type = "application/json; charset=utf-8"
 
@@ -196,5 +208,5 @@
 # pay for an edge invocation.
 [[edge_functions]]
   path = "/*"
-  excludedPath = ["/*.css", "/*.js", "/*.json", "/swarm/*.css", "/swarm/*.js", "/swarm/data/*.json", "/cuda-rl/*.css", "/cuda-rl/*.js", "/cuda-rl/*.png", "/cuda-rl/data/*.json", "/cuda-rl/data/traces/*.json", "/*.png", "/*.jpg", "/*.jpeg", "/*.webp", "/*.avif", "/*.svg", "/*.ico", "/*.wasm", "/*.data", "/*.pdf", "/*.mp4", "/*.txt", "/*.xml", "/*.md", "/images/*", "/api/*", "/date", "/CNAME", "/_redirects"]
+  excludedPath = ["/*.css", "/*.js", "/*.json", "/swarmgym/*.css", "/swarmgym/*.js", "/swarmgym/data/*.json", "/swarm/*.css", "/swarm/*.js", "/swarm/data/*.json", "/cuda-rl/*.css", "/cuda-rl/*.js", "/cuda-rl/*.png", "/cuda-rl/data/*.json", "/cuda-rl/data/traces/*.json", "/*.png", "/*.jpg", "/*.jpeg", "/*.webp", "/*.avif", "/*.svg", "/*.ico", "/*.wasm", "/*.data", "/*.pdf", "/*.mp4", "/*.txt", "/*.xml", "/*.md", "/images/*", "/api/*", "/date", "/CNAME", "/_redirects"]
   function = "agent-friendly"
