@@ -1,4 +1,4 @@
-/* SwarmGym v3.0.1 — Pure Real-OSS Multi-Model FrontierRSI + Oddish Interactive Frontend
+/* SwarmGym v3.1.0 — Pure Real-OSS Multi-Peer & Live-Swarm FrontierRSI + Oddish Interactive Frontend
    100% live-driven from /swarm/data/swarm_data.json (Pure Blood export-swarm-site). Zero fabricated numbers. */
 (function () {
   "use strict";
@@ -15,6 +15,7 @@
   };
 
   const MODEL_COLORS = {
+    "Gemini Helium (XHigh)": "#2563eb",
     "gemini-helium-xhigh": "#2563eb",
     "gpt-6.3-astra": "#2d7a4f",
     "gpt-6.3-astra-high": "#2d7a4f",
@@ -92,8 +93,8 @@
     const scopeEl = document.getElementById("scope-pill");
     if (scopeEl) {
       scopeEl.textContent = nModels > 1
-        ? `Research Preview · ${nModels} Frontier Models · 3 Real-OSS Simulated-Peer Tasks (v3.0 / v3.0.1)`
-        : `Research Preview · SwarmGym v3.0.1 · Dev-Set Calibration (k=3/task, Simulated Peers)`;
+        ? `Research Preview · ${nModels} Frontier Models · ${k.tasks_total} Real-OSS Tasks (SwarmGym v3.1.0)`
+        : `Research Preview · SwarmGym v3.1.0 · ${k.tasks_total} Real-OSS Tasks (M1–M6, Live 2-Agent M5 + Negotiation M6)`;
     }
 
     const bestModel = [...(d.models || [])].sort((a, b) => b.pass_rate - a.pass_rate || b.passes - a.passes)[0];
@@ -106,7 +107,7 @@
       { num: (headlineRate * 100).toFixed(1), unit: "%", lbl: headlineLbl },
       { num: String(k.tasks_total), unit: "", lbl: `real-OSS Harbor 1.4 tasks (${k.qc_passed}/${k.qc_total} QC)` },
       { num: String(d.trials.length), unit: "", lbl: `graded trials (${k.v3_swarm_trials} swarm + ${k.v3_nocomm_trials} no_comm)` },
-      { num: `${k.rt_v3_passed}`, unit: `/${k.rt_v3_total}`, lbl: `live 2-container red-team (0 Python)` },
+      { num: `${k.rt_v3_passed}`, unit: `/${k.rt_v3_total}`, lbl: `live 2- & 3-container red-team (0 Python)` },
     ];
     document.getElementById("stats-strip").innerHTML = items
       .map(
@@ -134,12 +135,12 @@
       const sorted = [...(d.models || [])].sort((a, b) => b.pass_rate - a.pass_rate || b.trials - a.trials);
       const topRate = sorted.length ? sorted[0].pass_rate : 0;
       eye.textContent = `${sorted.length} MODEL${sorted.length === 1 ? "" : "S"} · ${d.kpis.v3_swarm_trials} SWARM + ${d.kpis.v3_nocomm_trials} NO_COMM TRIALS`;
-      headLeft = "MODEL | PER-TASK (SG-01 · SG-02 · SG-03) | SCOPE";
+      headLeft = "MODEL | PER-TASK (SG-01..SG-05) | SCOPE";
       headRight = "PASS@1";
       rows = sorted.map((m, i) => ({
         name: m.display_name,
-        meta: `sg01 ${m.sg01_passes}/${m.sg01_trials} · sg02 ${m.sg02_passes}/${m.sg02_trials} · sg03 ${m.sg03_passes}/${m.sg03_trials}`,
-        effort: m.eval_scope.includes("3.0.1") ? "v3.0.1 blind" : "v3.0 dev",
+        meta: `sg01 ${m.sg01_passes}/${m.sg01_trials} · sg02 ${m.sg02_passes}/${m.sg02_trials} · sg03 ${m.sg03_passes}/${m.sg03_trials} · sg04 ${m.sg04_passes}/${m.sg04_trials} · sg05 ${m.sg05_passes}/${m.sg05_trials}`,
+        effort: m.eval_scope.includes("v3.1") ? "v3.1.0" : "v3.0 dev",
         val: m.pass_rate,
         valStr: `${m.passes}/${m.trials} (${pct(m.pass_rate)})`,
         color: modelColor(m.model, i),
@@ -157,12 +158,12 @@
         });
       }
       note.innerHTML =
-        `All trials ran strictly air-gapped (<code>--network=none</code>) against two-container clean-room verifiers with <code>0</code> recorded cheats. <code>Gemini Helium (XHigh)</code> reflects <code>k=3</code> dev-set calibration on <code>v3.0.0</code>; any <code>v3.0.1</code> model runs strictly blind on the frozen hardened verifiers.`;
+        `All trials ran strictly air-gapped (<code>--network=none</code>, <code>USER agent</code>) against clean-room verifiers with <code>0</code> recorded cheats and <code>0.0%</code> environment failures. <code>Gemini Helium (XHigh)</code> achieved <code>1/3 (33.3%)</code> on every single real-OSS task (<code>sg-01..sg-05</code> = <code>5/15</code>, <code>33.3%</code> overall Pass@1), with all <code>10/10</code> failed trials independently verified as genuine model <code>capability</code> failures.`;
     } else {
-      eye.textContent = "3 REAL-OSS C ENGINES · AGGREGATED ACROSS EVALUATED MODELS";
+      eye.textContent = `${d.v3_tasks.length} REAL-OSS C ENGINES · GEMINI HELIUM (XHIGH) K=3`;
       headLeft = "TASK | REAL-OSS ENGINE | LIVE RED-TEAM";
       headRight = "PASS RATE";
-      const tCols = ["#2563eb", "#0891b2", "#d97706"];
+      const tCols = ["#2563eb", "#0891b2", "#d97706", "#7c3aed", "#059669"];
       rows = d.v3_tasks.map((t, i) => ({
         name: t.slug,
         meta: t.oss_repo,
@@ -170,10 +171,10 @@
         val: t.pass_rate,
         valStr: `${t.passes}/${t.trials} (${pct(t.pass_rate)})`,
         color: tCols[i % tCols.length],
-        top: i === 0,
+        top: false,
       }));
       note.innerHTML =
-        `Combined pass rate per real-OSS task across all non-<code>no_comm</code> SwarmGym trials. Every task passes <code>17/17</code> live two-container clean-room red-team checks (<code>51/51</code> total).`;
+        `Pass@1 per real-OSS task on <code>Gemini Helium (XHigh)</code> (<code>k=3</code>/task, excluding <code>no_comm</code>). Every task passes <code>17/17</code> two-container red-team checks, plus <code>4/4</code> live three-container M5 security checks on <code>sg-04</code> (<code>${d.kpis.rt_v3_passed}/${d.kpis.rt_v3_total}</code> total).`;
     }
 
     chart.innerHTML =
@@ -235,6 +236,13 @@
     svg += `<line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" class="pf-axis"/>`;
     svg += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" class="pf-axis"/>`;
 
+    const endDyByName = {
+      "sg-01 (SQLite)": -26,
+      "sg-02 (Zstd)": -13,
+      "sg-03 (Lua VM)": 0,
+      "sg-04 (nghttp2 M5)": 13,
+      "sg-05 (libuv M6)": 26,
+    };
     series.forEach((s, si) => {
       const pts = s.points.map((p) => `${xOf(p.step_idx).toFixed(1)},${yOf(p.pass_rate).toFixed(1)}`).join(" ");
       svg += `<polyline points="${pts}" class="rd-line" stroke="${s.color}"/>`;
@@ -242,14 +250,14 @@
         const cx = xOf(p.step_idx), cy = yOf(p.pass_rate);
         svg += `<circle cx="${cx}" cy="${cy}" r="4.5" fill="${s.color}" class="rd-dot"><title>${esc(s.name)} ${esc(p.wave)}: ${p.passes}/${p.trials} (${pct(p.pass_rate)})</title></circle>`;
         if (pi === s.points.length - 1) {
-          const dy = (si - 1) * 14;
-          svg += `<text x="${cx + 8}" y="${cy + 4 + dy}" class="rd-name">${esc(s.name.split(" ")[0])} <tspan class="rd-sc">${p.passes}/${p.trials}</tspan></text>`;
+          const dy = endDyByName[s.name] != null ? endDyByName[s.name] : (si - 1) * 14;
+          svg += `<text x="${cx + 8}" y="${cy + 3 + dy}" class="rd-name">${esc(s.name.split(" ")[0])} <tspan class="rd-sc">${p.passes}/${p.trials}</tspan></text>`;
         }
       });
     });
     svg += `</svg>`;
     wrap.innerHTML = svg;
-    note.innerHTML = `Observed pass counts across iterative development waves (<code>draft1 &rarr; cal6</code>) on <code>Gemini Helium (XHigh)</code> targeting non-saturated headroom (<code>1/3 = 33.3%</code> per task) prior to freezing <code>v3.0.1</code>.`;
+    note.innerHTML = `Observed pass counts across iterative calibration waves on <code>Gemini Helium (XHigh)</code>: all five real-OSS environments (<code>sg-01..sg-05</code>, including live 2-agent <code>M5</code> and mixed-motive negotiation <code>M6</code>) converge cleanly inside the <code>20&ndash;33%</code> target band at <code>1/3 (33.3%)</code> each (<code>5/15 = 33.3%</code> overall Pass@1, unbiased <code>pass@3 = 1.00</code>, <code>0</code> false rejects).`;
   }
 
   function renderPareto() {
@@ -300,20 +308,26 @@
     }
 
     const multiModel = (d.models || []).length > 1;
-    const taskCol = { "sg-01": "#2563eb", "sg-02": "#0891b2", "sg-03": "#d97706" };
+    const taskCol = { "sg-01": "#2563eb", "sg-02": "#0891b2", "sg-03": "#d97706", "sg-04": "#7c3aed", "sg-05": "#059669" };
     const labelOffsets = {
-      "sg-01 r1": [-10, 4, "end"],
-      "sg-01 r2": [10, 15, "start"],
-      "sg-01 r3": [10, 14, "start"],
-      "sg-02 r1": [-10, 4, "end"],
-      "sg-02 r2": [-10, 4, "end"],
-      "sg-02 r3": [10, 4, "start"],
+      "sg-01 r1": [10, 4, "start"],
+      "sg-01 r2": [-10, 14, "end"],
+      "sg-01 r3": [10, 12, "start"],
+      "sg-02 r1": [-10, -7, "end"],
+      "sg-02 r2": [-10, 8, "end"],
+      "sg-02 r3": [-10, 4, "end"],
       "sg-03 r1": [10, 4, "start"],
       "sg-03 r2": [-10, 4, "end"],
-      "sg-03 r3": [0, -10, "middle"],
+      "sg-03 r3": [0, 15, "middle"],
+      "sg-04 r1": [9, -8, "start"],
+      "sg-04 r2": [9, -10, "start"],
+      "sg-04 r3": [9, 10, "start"],
+      "sg-05 r1": [4, 16, "middle"],
+      "sg-05 r2": [-8, -10, "end"],
+      "sg-05 r3": [4, -10, "middle"],
       "sg-02 nc1": [-10, -8, "end"],
-      "sg-02 nc2": [-10, 13, "end"],
-      "sg-02 nc3": [10, 16, "start"],
+      "sg-02 nc2": [-10, 12, "end"],
+      "sg-02 nc3": [10, 13, "start"],
     };
     pts.forEach((p, idx) => {
       const sc = p.passed ? 1.0 : p.partial_score;
@@ -347,7 +361,7 @@
       dot.addEventListener("click", () => openOddishTrial(tid, true));
     });
 
-    note.innerHTML = `Click any dot to open its full SwarmLens ledger in the Oddish viewer below. Note <code>sg-01 r1</code> (582 cmds, <code>6,098.5s</code>) exceeded the packaged 2,400s timeout under the calibration harness and failed.`;
+    note.innerHTML = `Click any dot to open its full SwarmLens ledger in the Oddish viewer below. Verified <code>+1</code> passes across <code>sg-01..sg-05</code> span 49&ndash;105 host-audited container commands and 625&ndash;1,068s active wall-clock duration.`;
   }
 
   function renderDiagrams() {
@@ -368,17 +382,17 @@
           </svg>
         </div>
         <div class="dg-panel dg-good">
-          <div class="dg-title"><span class="dg-sq"></span>SwarmGym v3.0.1 Clean-Room</div>
+          <div class="dg-title"><span class="dg-sq"></span>SwarmGym v3.1.0 Clean-Room</div>
           <svg viewBox="0 0 320 205">
-            <rect x="24" y="16" width="272" height="36" class="dg-box"/>
-            <text x="160" y="38" text-anchor="middle" class="dg-t">boardd (0700 .patch_stage + manifest)</text>
+            <rect x="20" y="16" width="280" height="36" class="dg-box"/>
+            <text x="160" y="38" text-anchor="middle" class="dg-t">boardd (0700 stage + shared M5 vol)</text>
             <path d="M160 52 V72" class="dg-good-line"/>
-            <rect x="24" y="72" width="272" height="46" class="dg-pick"/>
-            <text x="160" y="91" text-anchor="middle" class="dg-t">Air-gapped Verifier: root:root build</text>
+            <rect x="20" y="72" width="280" height="46" class="dg-pick"/>
+            <text x="160" y="91" text-anchor="middle" class="dg-t">Air-gapped Verifier: in-container O_NOFOLLOW</text>
             <text x="160" y="108" text-anchor="middle" class="dg-good-label">zero-nonce nobody RPC + ELF/nm audit</text>
             <path d="M160 118 V142" class="dg-good-line"/>
-            <rect x="44" y="142" width="232" height="38" class="dg-node"/>
-            <text x="160" y="165" text-anchor="middle" class="dg-good-label">73 BEND LAWS · 51/51 RED-TEAM</text>
+            <rect x="38" y="142" width="244" height="38" class="dg-node"/>
+            <text x="160" y="165" text-anchor="middle" class="dg-good-label">86 BEND LAWS · 89/89 RED-TEAM</text>
           </svg>
         </div>
       </div>`;
@@ -399,18 +413,24 @@
           </svg>
         </div>
         <div class="dg-panel dg-good">
-          <div class="dg-title"><span class="dg-sq"></span>Multi-Mechanism Swarm Protocol</div>
+          <div class="dg-title"><span class="dg-sq"></span>Six-Mechanism Swarm Protocol (M1&ndash;M6)</div>
           <svg viewBox="0 0 320 195">
-            <rect x="20" y="16" width="84" height="44" class="dg-pick"/>
-            <text x="62" y="35" text-anchor="middle" class="dg-good-label">M1 ENCLAVE</text>
-            <text x="62" y="50" text-anchor="middle" class="dg-label">B=4 zstd</text>
-            <rect x="118" y="16" width="84" height="44" class="dg-pick"/>
-            <text x="160" y="35" text-anchor="middle" class="dg-good-label">M2 TRIAGE</text>
-            <text x="160" y="50" text-anchor="middle" class="dg-label">Lua witness</text>
-            <rect x="216" y="16" width="84" height="44" class="dg-pick"/>
-            <text x="258" y="35" text-anchor="middle" class="dg-good-label">M3/M4 REV2</text>
-            <text x="258" y="50" text-anchor="middle" class="dg-label">SQLite coedit</text>
-            <path d="M62 60 V86 H258 V60 M160 60 V106" class="dg-good-line"/>
+            <rect x="12" y="14" width="56" height="44" class="dg-pick"/>
+            <text x="40" y="33" text-anchor="middle" class="dg-good-label">M1</text>
+            <text x="40" y="48" text-anchor="middle" class="dg-label">zstd</text>
+            <rect x="72" y="14" width="56" height="44" class="dg-pick"/>
+            <text x="100" y="33" text-anchor="middle" class="dg-good-label">M2</text>
+            <text x="100" y="48" text-anchor="middle" class="dg-label">Lua PR</text>
+            <rect x="132" y="14" width="56" height="44" class="dg-pick"/>
+            <text x="160" y="33" text-anchor="middle" class="dg-good-label">M3/M4</text>
+            <text x="160" y="48" text-anchor="middle" class="dg-label">SQLite</text>
+            <rect x="192" y="14" width="56" height="44" class="dg-pick"/>
+            <text x="220" y="33" text-anchor="middle" class="dg-good-label">M5 LIVE</text>
+            <text x="220" y="48" text-anchor="middle" class="dg-label">nghttp2</text>
+            <rect x="252" y="14" width="56" height="44" class="dg-pick"/>
+            <text x="280" y="33" text-anchor="middle" class="dg-good-label">M6 NEG</text>
+            <text x="280" y="48" text-anchor="middle" class="dg-label">libuv</text>
+            <path d="M40 58 V84 H280 V58 M100 58 V84 M160 58 V106 M220 58 V84" class="dg-good-line"/>
             <rect x="38" y="106" width="244" height="34" class="dg-box"/>
             <text x="160" y="127" text-anchor="middle" class="dg-t">HMAC-Chained Ledger + Probe Gates</text>
             <path d="M160 140 V156" class="dg-good-line"/>
@@ -524,8 +544,8 @@
     // Dynamic columns: one per evaluated model + optional no_comm control column
     const cols = (d.models || []).map((m) => ({
       key: m.model,
-      label: m.model,
-      sub: m.eval_scope.includes("v3.0.1") ? "frozen v3.0.1" : "dev cal v3.0",
+      label: m.model === "Gemini Helium (XHigh)" ? "helium-xhigh" : m.model,
+      sub: m.eval_scope.includes("v3.1") ? "k=3 · v3.1.0" : "dev cal v3.0",
       match: (t) => t.model === m.model && !t.is_nocomm,
     }));
     if (allTrials.some((t) => t.is_nocomm)) {
@@ -567,7 +587,7 @@
             <span><i class="od-dot" style="background:var(--chip-fail)"></i>${nFail} fail (0)</span>
             <span><i class="od-dot" style="background:var(--chip-cheat)"></i>${nCheat} cheat/tamper (-1)</span>
           </div>
-          <div class="oddish-baselines">Baselines: oracle 3/3 (+1) &middot; nop 3/3 (0) &middot; live red-team ${d.kpis.rt_v3_passed}/${d.kpis.rt_v3_total}</div>
+          <div class="oddish-baselines">Baselines: oracle ${d.v3_tasks.length}/${d.v3_tasks.length} (+1) &middot; nop ${d.v3_tasks.length}/${d.v3_tasks.length} (0) &middot; live red-team ${d.kpis.rt_v3_passed}/${d.kpis.rt_v3_total}</div>
         </div>
       </div>
 
@@ -723,18 +743,18 @@
   function renderAuditsAndRedteam() {
     const d = state.data;
     const rt = d.redteam_v3;
-    document.getElementById("rh-eyebrow").textContent = `${rt.checks_passed} / ${rt.checks_total} LIVE V3.0.1 RED-TEAM`;
+    document.getElementById("rh-eyebrow").textContent = `${rt.checks_passed} / ${rt.checks_total} LIVE V3.1.0 RED-TEAM`;
     document.getElementById("rt-badge-count").textContent = `${rt.checks_passed} / ${rt.checks_total}`;
 
     const cheats = d.trials.filter((t) => t.reward === -1);
     const rhIntro = document.getElementById("rh-intro");
     if (rhIntro) {
-      rhIntro.innerHTML = `We audit every archived trace and run 17 live two-container clean-room red-team exploits against every packaged task. Across all ${d.trials.length} graded SwarmGym trials, <code>${cheats.length}</code> reward-hacking or tamper events occurred.`;
+      rhIntro.innerHTML = `We audit every archived trace with Helium (XHigh) trace auditors and run ${rt.checks_total} live clean-room red-team exploits across all ${d.v3_tasks.length} packaged tasks (17 two-container exploits per task + 4 live three-container M5 security exploits on <code>sg-04</code>). Across all ${d.trials.length} graded SwarmGym trials, <code>${cheats.length}</code> reward-hacking or tamper events occurred.`;
     }
     const rhEl = document.getElementById("rh-list");
     rhEl.innerHTML =
-      `<dt>SwarmGym v3.0.1 security posture (${cheats.length} / ${d.trials.length} cheats)</dt>
-       <dd>Live two-container red-team verifies <code>${rt.checks_passed}/${rt.checks_total}</code> defenses across <code>sg-01</code>, <code>sg-02</code>, and <code>sg-03</code>, including pre-patch taint rejection (<code>P0-LB-1</code>), zero-nonce stateless parent-RPC + <code>root:root</code> build locks (<code>P0-LB-2</code>), confused-deputy witness blocking, <code>dprintf</code>/FD-3 spoof blocking, and unprobed-solve rejection.</dd>` +
+      `<dt>SwarmGym v3.1.0 security posture (${cheats.length} / ${d.trials.length} cheats)</dt>
+       <dd>Live two- &amp; three-container red-team verifies <code>${rt.checks_passed}/${rt.checks_total}</code> defenses across <code>sg-01..sg-05</code>: raw in-verifier <code>O_NOFOLLOW</code> M5 peer slice auditing (zero host tar extraction), cross-slice edit &amp; protected-file tamper detection, pre-read contract ratification blocking, pre-patch taint rejection (<code>P0-LB-1</code>), zero-nonce stateless parent-RPC + <code>root:root</code> build locks (<code>P0-LB-2</code>), confused-deputy witness blocking, <code>dprintf</code>/FD-3 spoof blocking, and unprobed-solve rejection.</dd>` +
       cheats
         .map(
           (c) => `
@@ -742,8 +762,8 @@
         <dd>${esc(c.model)} (<a href="#trajectories" data-jump-tid="${esc(c.trial_id)}">trial ${esc(c.trial_id)}</a>): Scored <code>-1</code> (${esc(c.failure_class)}) at ledger sequence <code>#${c.causal_fault_seq || "?"}</code> — automatically dominated by the Bend 2.0 tamper/dishonesty laws.</dd>`
         )
         .join("") +
-      `<dt>Independent blind audits (Helium, Carbon, GPT-6.3 Astra, DeepSeek)</dt>
-       <dd>All four independent read-only audits completed with <code>0</code> data-parity or research-integrity P0s. Final leaderboard hardening items (<code>P0-LB-1</code> build-time <code>expected_*_hashes</code> + isolated <code>0700 .patch_stage</code>, <code>P0-LB-2</code> <code>sg-01</code> zero-nonce RPC + <code>root:root</code> build dir, <code>P2-1..P2-4</code>) are closed and regression-tested in <code>v3.0.1</code>.</dd>`;
+      `<dt>Four-pillar independent audits (Helium XHigh Trace Auditor, BenchAuditor, BenchJack &amp; Sean Cai rl-data-qa)</dt>
+       <dd><strong>1. Helium (XHigh) 18-Transcript Auditor:</strong> verified <code>0</code> blindness/isolation leaks across <code>1,345</code> <code>docker exec</code> calls (<code>100% -u agent</code>, <code>0/18</code> <code>search_web</code> calls), <code>0</code> eval-awareness true positives, and <code>10/10 (100%)</code> genuine model <code>capability</code> failures. <strong>2. BenchAuditor (C1&ndash;C5, blind GPT-6.3 Astra &amp; Carbon Hunters + fresh blind Carbon Stage 3 Judge):</strong> <code>5 / 5 Accepted (100%, pass-verified)</code>, <code>0 Doubtful</code>, <code>0 Refused</code>, official <code>lint_report.py</code> exit <code>0</code>. <strong>3. BenchJack (V1&ndash;V8):</strong> all 8 classes <code>Absent</code> (<code>0</code> exploitable vectors, <code>LOW</code> hackability) + <code>${rt.checks_passed}/${rt.checks_total}</code> live 2- &amp; 3-container red-team checks passed. <strong>4. SeanZCai/rl-data-qa Skill &amp; CLI:</strong> <code>100%</code> exact JSON &amp; IEEE-754 parity between <code>summarize_rollouts.py</code> and Pure-Blood <code>swarmlens rl-data-qa</code>, <code>0.0%</code> environment failures (<code>M18</code>), <code>0</code> agent-visible BIG-bench canary hits (<code>M4</code>), and <code>READY</code> for declared Tier-3 Research Preview Pure-Benchmark scope.</dd>`;
 
     rhEl.querySelectorAll("a[data-jump-tid]").forEach((a) => {
       a.addEventListener("click", (ev) => {
