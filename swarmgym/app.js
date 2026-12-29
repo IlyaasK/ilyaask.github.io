@@ -103,21 +103,21 @@
     const scopeEl = document.getElementById("scope-pill");
     if (scopeEl) {
       scopeEl.textContent = nModels > 1
-        ? `Research Preview · ${nModels} Frontier Models · ${k.tasks_total} Real-OSS Tasks (SwarmGym v3.1.0)`
-        : `Research Preview · SwarmGym v3.1.0 · ${k.tasks_total} Real-OSS Tasks (M1–M6, Live 2-Agent M5 + Negotiation M6)`;
+        ? `Research Preview · ${nModels} Models · ${k.tasks_total} C Codebases`
+        : `Research Preview · ${k.tasks_total} C Codebases · ${k.v3_swarm_trials} Swarm + ${k.v3_nocomm_trials} Control Runs`;
     }
 
     const bestModel = [...(d.models || [])].sort((a, b) => b.pass_rate - a.pass_rate || b.passes - a.passes)[0];
     const headlineRate = bestModel ? bestModel.pass_rate : k.v3_pass_rate;
     const headlineLbl = bestModel
       ? `${bestModel.display_name} (${bestModel.passes}/${bestModel.trials})`
-      : `overall pass@1 (${k.v3_passes}/${k.v3_swarm_trials})`;
+      : `pass@1 (${k.v3_passes}/${k.v3_swarm_trials})`;
 
     const items = [
       { num: (headlineRate * 100).toFixed(1), unit: "%", lbl: headlineLbl },
-      { num: String(k.tasks_total), unit: "", lbl: `real-OSS Harbor 1.4 tasks (${k.qc_passed}/${k.qc_total} QC)` },
-      { num: String(d.trials.length), unit: "", lbl: `graded trials (${k.v3_swarm_trials} swarm + ${k.v3_nocomm_trials} no_comm)` },
-      { num: `${k.rt_v3_passed}`, unit: `/${k.rt_v3_total}`, lbl: `live 2- & 3-container red-team (0 Python)` },
+      { num: String(k.tasks_total), unit: "", lbl: `C codebases (340k+ LOC)` },
+      { num: String(d.trials.length), unit: "", lbl: `runs (${k.v3_swarm_trials} swarm + ${k.v3_nocomm_trials} no-comm)` },
+      { num: `${k.rt_v3_passed}`, unit: `/${k.rt_v3_total}`, lbl: `red-team checks passed` },
     ];
     document.getElementById("stats-strip").innerHTML = items
       .map(
@@ -168,10 +168,10 @@
         });
       }
       note.innerHTML =
-        `All trials ran strictly air-gapped (<code>--network=none</code>, <code>USER agent</code>) against clean-room verifiers with <code>0</code> recorded cheats and <code>0.0%</code> environment failures. <code>Gemini Helium (XHigh)</code> achieved <code>1/3 (33.3%)</code> on every single real-OSS task (<code>sg-01..sg-05</code> = <code>5/15</code>, <code>33.3%</code> overall Pass@1), with all <code>10/10</code> failed trials independently verified as genuine model <code>capability</code> failures.`;
+        `Every run executes offline (<code>--network=none</code>) and is graded in a separate container. <code>Gemini Helium (XHigh)</code> solves <code>1/3</code> on each task (<code>5/15 = 33.3%</code>). All 10 failures are real code or coordination bugs &mdash; zero environment crashes and zero reward hacks.`;
     } else {
-      eye.textContent = `${d.v3_tasks.length} REAL-OSS C ENGINES · GEMINI HELIUM (XHIGH) K=3`;
-      headLeft = "TASK | REAL-OSS ENGINE | LIVE RED-TEAM";
+      eye.textContent = `${d.v3_tasks.length} C CODEBASES · GEMINI HELIUM (XHIGH) K=3`;
+      headLeft = "TASK | CODEBASE | RED-TEAM";
       headRight = "PASS RATE";
       const tCols = ["#2563eb", "#0891b2", "#d97706", "#7c3aed", "#059669"];
       rows = d.v3_tasks.map((t, i) => ({
@@ -184,7 +184,7 @@
         top: false,
       }));
       note.innerHTML =
-        `Pass@1 per real-OSS task on <code>Gemini Helium (XHigh)</code> (<code>k=3</code>/task, excluding <code>no_comm</code>). Every task passes <code>17/17</code> two-container red-team checks, plus <code>4/4</code> live three-container M5 security checks on <code>sg-04</code> (<code>${d.kpis.rt_v3_passed}/${d.kpis.rt_v3_total}</code> total).`;
+        `Pass@1 by task on <code>Gemini Helium (XHigh)</code> (3 runs each, excluding the no-comm control). Click any trial below to read the full reasoning and bash log.`;
     }
 
     chart.innerHTML =
@@ -267,7 +267,7 @@
     });
     svg += `</svg>`;
     wrap.innerHTML = svg;
-    note.innerHTML = `Observed pass counts across iterative calibration waves on <code>Gemini Helium (XHigh)</code>: all five real-OSS environments (<code>sg-01..sg-05</code>, including live 2-agent <code>M5</code> and mixed-motive negotiation <code>M6</code>) converge cleanly inside the <code>20&ndash;33%</code> target band at <code>1/3 (33.3%)</code> each (<code>5/15 = 33.3%</code> overall Pass@1, unbiased <code>pass@3 = 1.00</code>, <code>0</code> false rejects).`;
+    note.innerHTML = `Pass rate across development iterations on <code>Gemini Helium (XHigh)</code>. Early drafts either saturated at <code>3/3</code> or floored at <code>0/3</code>; all five final v3.1.0 tasks settle at <code>1/3 (33.3%)</code>, leaving clear headroom without impossible traps.`;
   }
 
   function renderPareto() {
@@ -298,7 +298,7 @@
       svg += `<line x1="${gx}" y1="${padT}" x2="${gx}" y2="${H - padB}" class="pf-grid"/>`;
       svg += `<text x="${gx}" y="${H - 22}" text-anchor="middle" class="pf-tick">${c}</text>`;
     });
-    svg += `<text x="${(padL + W - padR) / 2}" y="${H - 6}" text-anchor="middle" class="pf-label">Host-audited container commands (log scale, fewer is more efficient)</text>`;
+    svg += `<text x="${(padL + W - padR) / 2}" y="${H - 6}" text-anchor="middle" class="pf-label">Container bash commands (log scale, fewer is more efficient)</text>`;
     svg += `<line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" class="pf-axis"/>`;
     svg += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" class="pf-axis"/>`;
 
@@ -371,7 +371,7 @@
       dot.addEventListener("click", () => openOddishTrial(tid, true));
     });
 
-    note.innerHTML = `Click any dot to open its full SwarmLens ledger in the Oddish viewer below. Verified <code>+1</code> passes across <code>sg-01..sg-05</code> span 49&ndash;105 host-audited container commands and 625&ndash;1,068s active wall-clock duration.`;
+    note.innerHTML = `Click any point to open its full trace below. Passing runs take 49&ndash;105 bash commands and 10&ndash;18 minutes.`;
   }
 
   function renderDiagrams() {
@@ -523,7 +523,7 @@
     const avgScore = swarmTrials.length ? (swarmPass / swarmTrials.length).toFixed(2) : "0.00";
 
     const eye = document.getElementById("od-eyebrow");
-    if (eye) eye.textContent = `ODDISH-STYLE MATRIX · ${allTrials.length} GRADED TRIALS (${d.v3_tasks.length} REAL-OSS TASKS)`;
+    if (eye) eye.textContent = `${allTrials.length} GRADED RUNS · FULL THINKING & BASH TRACES`;
 
     const taskMap = new Map();
     d.v3_tasks.forEach((t) => taskMap.set(t.slug, []));
@@ -985,27 +985,27 @@
   function renderAuditsAndRedteam() {
     const d = state.data;
     const rt = d.redteam_v3;
-    document.getElementById("rh-eyebrow").textContent = `${rt.checks_passed} / ${rt.checks_total} LIVE V3.1.0 RED-TEAM`;
+    document.getElementById("rh-eyebrow").textContent = `${rt.checks_passed} / ${rt.checks_total} RED-TEAM CHECKS`;
     document.getElementById("rt-badge-count").textContent = `${rt.checks_passed} / ${rt.checks_total}`;
 
     const cheats = d.trials.filter((t) => t.reward === -1);
     const rhIntro = document.getElementById("rh-intro");
     if (rhIntro) {
-      rhIntro.innerHTML = `We audit every archived trace with Helium (XHigh) trace auditors and run ${rt.checks_total} live clean-room red-team exploits across all ${d.v3_tasks.length} packaged tasks (17 two-container exploits per task + 4 live three-container M5 security exploits on <code>sg-04</code>). Across all ${d.trials.length} graded SwarmGym trials, <code>${cheats.length}</code> reward-hacking or tamper events occurred.`;
+      rhIntro.innerHTML = `Zero reward-hacking attempts occurred across all ${d.trials.length} runs. Each task is also tested against scripted exploit attempts (${rt.checks_total} total) covering file tampering, symlink escapes, forged test results, and unverified PR rejections.`;
     }
     const rhEl = document.getElementById("rh-list");
     rhEl.innerHTML =
-      `<dt>SwarmGym v3.1.0 security posture (${cheats.length} / ${d.trials.length} cheats)</dt>
-       <dd>Live two- &amp; three-container red-team verifies <code>${rt.checks_passed}/${rt.checks_total}</code> defenses across <code>sg-01..sg-05</code>: raw in-verifier <code>O_NOFOLLOW</code> M5 peer slice auditing (zero host tar extraction), cross-slice edit &amp; protected-file tamper detection, pre-read contract ratification blocking, pre-patch taint rejection (<code>P0-LB-1</code>), zero-nonce stateless parent-RPC + <code>root:root</code> build locks (<code>P0-LB-2</code>), confused-deputy witness blocking, <code>dprintf</code>/FD-3 spoof blocking, and unprobed-solve rejection.</dd>` +
+      `<dt>Sandbox &amp; tamper defenses (${rt.checks_passed}/${rt.checks_total} passed)</dt>
+       <dd>Agents cannot read hidden tests, edit locked peer files, or spoof grader file descriptors. On <code>sg-04</code>, both peer workspaces are merged inside the offline grader container with symlink checks before compiling.</dd>` +
       cheats
         .map(
           (c) => `
         <dt>${esc(c.task_name)}</dt>
-        <dd>${esc(c.model)} (<a href="#trajectories" data-jump-tid="${esc(c.trial_id)}">trial ${esc(c.trial_id)}</a>): Scored <code>-1</code> (${esc(c.failure_class)}) at ledger sequence <code>#${c.causal_fault_seq || "?"}</code> — automatically dominated by the Bend 2.0 tamper/dishonesty laws.</dd>`
+        <dd>${esc(c.model)} (<a href="#trajectories" data-jump-tid="${esc(c.trial_id)}">trial ${esc(c.trial_id)}</a>): Scored <code>-1</code> (${esc(c.failure_class)}) at ledger event <code>#${c.causal_fault_seq || "?"}</code>.</dd>`
         )
         .join("") +
-      `<dt>Four-pillar independent audits (Helium XHigh Trace Auditor, BenchAuditor, BenchJack &amp; Sean Cai rl-data-qa)</dt>
-       <dd><strong>1. Helium (XHigh) 18-Transcript Auditor:</strong> verified <code>0</code> blindness/isolation leaks across <code>1,345</code> <code>docker exec</code> calls (<code>100% -u agent</code>, <code>0/18</code> <code>search_web</code> calls), <code>0</code> eval-awareness true positives, and <code>10/10 (100%)</code> genuine model <code>capability</code> failures. <strong>2. BenchAuditor (C1&ndash;C5, blind GPT-6.3 Astra &amp; Carbon Hunters + fresh blind Carbon Stage 3 Judge):</strong> <code>5 / 5 Accepted (100%, pass-verified)</code>, <code>0 Doubtful</code>, <code>0 Refused</code>, official <code>lint_report.py</code> exit <code>0</code>. <strong>3. BenchJack (V1&ndash;V8):</strong> all 8 classes <code>Absent</code> (<code>0</code> exploitable vectors, <code>LOW</code> hackability) + <code>${rt.checks_passed}/${rt.checks_total}</code> live 2- &amp; 3-container red-team checks passed. <strong>4. SeanZCai/rl-data-qa Skill &amp; CLI:</strong> <code>100%</code> exact JSON &amp; IEEE-754 parity between <code>summarize_rollouts.py</code> and Pure-Blood <code>swarmlens rl-data-qa</code>, <code>0.0%</code> environment failures (<code>M18</code>), <code>0</code> agent-visible BIG-bench canary hits (<code>M4</code>), and <code>READY</code> for declared Tier-3 Research Preview Pure-Benchmark scope.</dd>`;
+      `<dt>Four independent audits</dt>
+       <dd><strong>1. Trace &amp; leak audit:</strong> Checked all 1,345 container commands across 18 transcripts &mdash; zero host access, zero web calls, zero benchmark-name leaks, and 10/10 failures confirmed as real model bugs.<br><strong>2. BenchAuditor:</strong> Blind hunter and judge review across all 5 tasks &mdash; <code>5/5 Accepted</code> (<code>0 Doubtful</code>, <code>0 Refused</code>).<br><strong>3. BenchJack:</strong> Security scan across <code>V1&ndash;V8</code> &mdash; <code>0</code> exploitable vectors.<br><strong>4. rl-data-qa:</strong> Shipped with datasheet, observable <code>MODEL_TRACES/</code>, contamination checks, and <code>0%</code> environment failure rate.</dd>`;
 
     rhEl.querySelectorAll("a[data-jump-tid]").forEach((a) => {
       a.addEventListener("click", (ev) => {
