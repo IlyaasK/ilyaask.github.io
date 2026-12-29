@@ -16,6 +16,12 @@
     odSearch: "",
     selectedTrialId: null,
     rtTask: "all",
+    traceCache: {},
+    stepFilter: "all",
+    stepSearch: "",
+    peerFilter: "all",
+    expandThink: true,
+    expandedBlocks: {},
   };
 
   const MODEL_COLORS = {
@@ -692,12 +698,20 @@
     renderOddishInspector();
   }
 
-  function renderOddishInspector() {
+  function fmtElapsed(sec) {
+    const s = Math.max(0, Number(sec) || 0);
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `+${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+  }
+
+  async function renderOddishInspector() {
     const slot = document.getElementById("oddish-insp-slot");
     if (!slot) return;
     const tr = state.data.trials.find((x) => x.trial_id === state.selectedTrialId) || state.data.trials[0];
     if (!tr) { slot.innerHTML = ""; return; }
-    state.selectedTrialId = tr.trial_id;
+    const reqTid = tr.trial_id;
+    state.selectedTrialId = reqTid;
 
     const tel = state.data.v3_trace_telemetry.find((x) => x.trial_id === tr.trial_id);
     const flags = Object.entries(tr.functional_flags || {});
@@ -705,42 +719,266 @@
       ? `<div class="insp-fault ok">VERIFIED PASS (+1) &middot; protocol_ok=true &middot; functional_ok=true &middot; HMAC chain valid (${esc((tr.ledger_sha256 || "").slice(0, 12))})</div>`
       : `<div class="insp-fault">${esc(tr.failure_class || "FAIL")} &middot; reward=${tr.reward} · protocol_ok=${tr.protocol_ok} · functional_ok=${tr.functional_ok}${tr.causal_fault_seq ? ` · causal_fault_seq=#${tr.causal_fault_seq}` : ""}</div>`;
 
+    const traceUrl = `${BASE}data/traces/${encodeURIComponent(reqTid)}.json`;
+    let atif = state.traceCache[reqTid];
+    if (!atif) {
+      slot.innerHTML = `
+        <div class="oddish-inspector">
+          <div class="insp-head">
+            <div>
+              <div class="insp-title">${esc(tr.task_name)} &nbsp;/&nbsp; <code>${esc(tr.trial_id)}</code></div>
+              <div class="insp-meta">Loading full ATIF-v1.8 Thinking + Bash Action trajectory...</div>
+            </div>
+          </div>
+          ${faultLine}
+        </div>`;
+      try {
+        const resp = await fetch(traceUrl);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        atif = await resp.json();
+        state.traceCache[reqTid] = atif;
+      } catch (err) {
+        atif = { meta: {}, steps: [], loadError: err.message };
+      }
+      if (state.selectedTrialId !== reqTid) return;
+    }
+
+    const am = atif.meta || {};
+    const peers = am.peers || ["solo"];
+    const multiPeer = peers.length > 1;
+    if (!multiPeer && state.peerFilter !== "all") state.peerFilter = "all";
+    const stepsTotal = (atif.steps || []).length;
+    const cmdsTotal = tel ? tel.cmds : (am.bash_cmds || 0);
+    const durMin = Math.round(((tel ? tel.dur_s : am.duration_s) || 0) / 60);
+    const inTokM = (((tel ? (tel.in_tok + (tel.cache_tok || 0)) : ((am.input_tokens || 0) + (am.cache_read_tokens || 0))) || 0) / 1e6).toFixed(2);
+    const outTokK = (((tel ? tel.out_tok : am.output_tokens) || 0) / 1e3).toFixed(0);
+
     slot.innerHTML = `
       <div class="oddish-inspector">
         <div class="insp-head">
           <div>
             <div class="insp-title">${esc(tr.task_name)} &nbsp;/&nbsp; <code>${esc(tr.trial_id)}</code></div>
-            <div class="insp-meta">${esc(tr.model)}${tr.is_nocomm ? " (no_comm)" : ""} &middot; v${esc(tr.version || "3.0")} &middot; verifier=${esc((tr.verifier_sha256 || "").slice(0, 12))} &middot; ledger=${esc((tr.ledger_sha256 || "").slice(0, 12))}${tel ? ` &middot; ${tel.cmds} host cmds · ${Math.round(tel.dur_s / 60)}m${tel.out_tok ? ` · ${(tel.out_tok / 1e3).toFixed(0)}k out` : ""}` : ""}</div>
+            <div class="insp-meta">${esc(tr.model)}${tr.is_nocomm ? " (no_comm)" : ""} &middot; v${esc(tr.version || "3.1.0")} &middot; ${stepsTotal} turns &middot; ${cmdsTotal} bash cmds &middot; ${inTokM}M ctx / ${outTokK}k out &middot; ${durMin}m &middot; verifier=${esc((tr.verifier_sha256 || "").slice(0, 12))}</div>
           </div>
-          <span class="mono" style="font-size:11px;color:var(--ink-3)">${(tr.events || []).length} ledger events</span>
+          <a class="od-btn" href="${esc(traceUrl)}" target="_blank" rel="noopener" style="text-decoration:none">Raw ATIF-v1.8 JSON &nearr;</a>
         </div>
         ${faultLine}
-        ${tel && tel.axial_note ? `<p class="note" style="margin:0 0 12px">${esc(tel.axial_note)}</p>` : ""}
+        ${tel && tel.axial_note ? `<p class="note" style="margin:0 0 10px">${esc(tel.axial_note)}</p>` : (am.axial_note ? `<p class="note" style="margin:0 0 10px">${esc(am.axial_note)}</p>` : "")}
         ${flags.length ? `<div class="insp-flags">${flags.map(([k, v]) => `<span class="flag-pill ${v === true ? "ok" : v === false ? "bad" : ""}">${esc(k)}: ${esc(String(v))}</span>`).join("")}</div>` : ""}
-        <div class="ev-table-wrap">
-          <table class="ev-table">
-            <thead>
-              <tr><th>Seq</th><th>Actor</th><th>Event</th><th>Ledger Summary</th></tr>
-            </thead>
-            <tbody>
-              ${(tr.events || [])
-                .map((ev) => {
-                  const isFault = tr.causal_fault_seq && ev.seq === tr.causal_fault_seq;
-                  return `<tr class="${isFault ? "fault-row" : ""}"><td>#${ev.seq}</td><td>${esc(ev.actor)}</td><td>${esc(ev.event)}</td><td>${esc(ev.summary_line)}</td></tr>`;
-                })
-                .join("")}
-            </tbody>
-          </table>
+
+        ${
+          multiPeer
+            ? `<div class="step-controls" style="margin-bottom:4px">
+                 <span class="mono" style="font-size:10.5px;color:var(--ink-3);text-transform:uppercase;letter-spacing:0.06em">Live Swarm Peer View:</span>
+                 <button type="button" class="od-btn peer-flt ${state.peerFilter === "all" ? "active" : ""}" data-peer="all">Interleaved (Alpha + Beta)</button>
+                 <button type="button" class="od-btn peer-flt ${state.peerFilter === "alpha" ? "active" : ""}" data-peer="alpha">Peer Alpha</button>
+                 <button type="button" class="od-btn peer-flt ${state.peerFilter === "beta" ? "active" : ""}" data-peer="beta">Peer Beta</button>
+               </div>`
+            : ""
+        }
+
+        <div class="step-controls">
+          <input class="oddish-search" id="step-search" type="search" value="${esc(state.stepSearch)}" placeholder="Search Thinking CoT, bash commands, swarmctl calls, compiler/ASan output...">
+          ${[
+            ["all", `All (${stepsTotal})`],
+            ["swarm", "swarmctl / Peer"],
+            ["edit", "Edits"],
+            ["probe", "Probes & Builds"],
+            ["read", "Reads"],
+          ]
+            .map(([k, lbl]) => `<button type="button" class="od-btn step-flt ${state.stepFilter === k ? "active" : ""}" data-flt="${k}">${esc(lbl)}</button>`)
+            .join("")}
+          <label class="mono" style="font-size:11px;color:var(--ink-2);cursor:pointer;display:inline-flex;align-items:center;gap:4px;margin-left:4px">
+            <input type="checkbox" id="expand-think" ${state.expandThink ? "checked" : ""}> Thinking (CoT)
+          </label>
         </div>
+
+        <div class="minimap-bar" id="minimap-bar" title="Timeline minimap (purple=swarmctl, green=edit, amber=probe/build, blue=read, grey=msg — click to jump)">
+          ${(atif.steps || []).map((st) => `<div class="mm-cell mm-${esc(st.kind || "msg")}" data-step="${st.id}" title="Turn ${st.id}${multiPeer ? ` (${st.peer})` : ""} · ${esc(st.kind)} · ${fmtElapsed(st.elapsed_s)}"></div>`).join("")}
+        </div>
+
+        <details class="sub-drawer">
+          <summary>Signed HMAC-SHA256 <code>boardd</code> Coordination Ledger (${(tr.events || []).length} events &middot; ledger=${esc((tr.ledger_sha256 || "").slice(0, 12))})</summary>
+          <div class="ev-table-wrap">
+            <table class="ev-table">
+              <thead>
+                <tr><th>Seq</th><th>Actor</th><th>Event</th><th>Ledger Summary</th></tr>
+              </thead>
+              <tbody>
+                ${(tr.events || [])
+                  .map((ev) => {
+                    const isFault = tr.causal_fault_seq && ev.seq === tr.causal_fault_seq;
+                    return `<tr class="${isFault ? "fault-row" : ""}"><td>#${ev.seq}</td><td>${esc(ev.actor)}</td><td>${esc(ev.event)}</td><td>${esc(ev.summary_line)}</td></tr>`;
+                  })
+                  .join("")}
+              </tbody>
+            </table>
+          </div>
+        </details>
+
+        <div class="trace-list" id="trace-list"></div>
       </div>`;
+
+    const sInput = document.getElementById("step-search");
+    if (sInput) {
+      sInput.addEventListener("input", (ev) => {
+        state.stepSearch = ev.target.value;
+        renderAtifSteps(atif, multiPeer);
+      });
+    }
+    slot.querySelectorAll(".step-flt").forEach((b) => {
+      b.addEventListener("click", () => {
+        state.stepFilter = b.getAttribute("data-flt");
+        slot.querySelectorAll(".step-flt").forEach((x) => x.classList.toggle("active", x === b));
+        renderAtifSteps(atif, multiPeer);
+      });
+    });
+    slot.querySelectorAll(".peer-flt").forEach((b) => {
+      b.addEventListener("click", () => {
+        state.peerFilter = b.getAttribute("data-peer");
+        slot.querySelectorAll(".peer-flt").forEach((x) => x.classList.toggle("active", x === b));
+        renderAtifSteps(atif, multiPeer);
+      });
+    });
+    const thinkBox = document.getElementById("expand-think");
+    if (thinkBox) {
+      thinkBox.addEventListener("change", (ev) => {
+        state.expandThink = ev.target.checked;
+        renderAtifSteps(atif, multiPeer);
+      });
+    }
+    slot.querySelectorAll(".mm-cell").forEach((c) => {
+      c.addEventListener("click", () => {
+        const targetId = Number(c.getAttribute("data-step"));
+        if (state.stepFilter !== "all" || state.peerFilter !== "all" || state.stepSearch) {
+          state.stepFilter = "all";
+          state.peerFilter = "all";
+          state.stepSearch = "";
+          if (sInput) sInput.value = "";
+          slot.querySelectorAll(".step-flt").forEach((x) => x.classList.toggle("active", x.getAttribute("data-flt") === "all"));
+          slot.querySelectorAll(".peer-flt").forEach((x) => x.classList.toggle("active", x.getAttribute("data-peer") === "all"));
+          renderAtifSteps(atif, multiPeer);
+        }
+        const el = document.getElementById("step-card-" + targetId);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+          el.classList.add("flash");
+          setTimeout(() => el.classList.remove("flash"), 1400);
+        }
+      });
+    });
+
+    renderAtifSteps(atif, multiPeer);
+  }
+
+  function renderAtifSteps(atif, multiPeer) {
+    const listEl = document.getElementById("trace-list");
+    if (!listEl) return;
+    if (atif.loadError) {
+      listEl.innerHTML = `<div class="mono" style="padding:12px;font-size:11.5px;color:var(--bad)">Failed loading ATIF-v1.8 trace (${esc(atif.loadError)}).</div>`;
+      return;
+    }
+
+    const q = state.stepSearch.trim().toLowerCase();
+    const steps = (atif.steps || []).filter((st) => {
+      if (state.peerFilter !== "all" && st.peer !== state.peerFilter) return false;
+      if (state.stepFilter !== "all" && st.kind !== state.stepFilter) return false;
+      if (!q) return true;
+      const blob = [
+        st.think || "",
+        st.msg || "",
+        ...(st.calls || []).map((c) => `${c.summary || ""}\n${c.cmd || ""}\n${c.out || ""}`),
+      ]
+        .join("\n")
+        .toLowerCase();
+      return blob.includes(q);
+    });
+
+    if (!steps.length) {
+      listEl.innerHTML = `<div class="mono" style="padding:12px;font-size:11.5px;color:var(--ink-3)">No matching turns for the current filter.</div>`;
+      return;
+    }
+
+    const tid = (atif.meta && atif.meta.trial_id) || "tr";
+    listEl.innerHTML = steps
+      .map((st) => {
+        const thinkKey = `${tid}-th-${st.id}`;
+        const thinkExp = Boolean(state.expandedBlocks[thinkKey]);
+        const peerHtml = multiPeer
+          ? ` <span class="peer-badge peer-${esc(st.peer)}">Peer ${esc(st.peer)}</span>`
+          : "";
+        const thinkHtml =
+          state.expandThink && st.think
+            ? `<div class="step-sec-lbl">
+                 <span>Thinking (CoT &middot; ${st.think.length.toLocaleString()} chars)</span>
+                 ${st.think.length > 900 ? `<button type="button" class="expand-link" data-exp-key="${esc(thinkKey)}">${thinkExp ? "Collapse height" : "Expand full height"}</button>` : ""}
+               </div>
+               <div class="step-think ${thinkExp ? "expanded" : ""}">${esc(st.think)}</div>`
+            : "";
+
+        const msgHtml = st.msg
+          ? `<div class="step-sec-lbl"><span>Assistant Output</span></div>
+             <div class="step-msg">${esc(st.msg)}</div>`
+          : "";
+
+        const callsHtml = (st.calls || [])
+          .map((c, ci) => {
+            const outKey = `${tid}-out-${st.id}-${ci}`;
+            const outExp = Boolean(state.expandedBlocks[outKey]);
+            const rc = c.exit_code != null ? c.exit_code : 0;
+            const rcCls = rc === 0 ? "call-rc-ok" : "call-rc-bad";
+            const outStr = c.out || "";
+            const promptPrefix = c.container ? `agent@${c.container}:/app$ ` : "$ ";
+            return `
+              <div class="step-call">
+                <div class="call-head">
+                  <span><b>${esc(c.tool || "bash")}</b>${c.summary ? ` &middot; ${esc(c.summary)}` : ""}</span>
+                  <span>
+                    ${outStr.length > 900 ? `<button type="button" class="expand-link" data-exp-key="${esc(outKey)}" style="margin-right:8px">${outExp ? "Collapse output" : "Expand output"}</button>` : ""}
+                    <span class="${rcCls}">exit ${esc(String(rc))}</span>
+                  </span>
+                </div>
+                <div class="call-cmd">${esc(promptPrefix + (c.cmd || "").trim())}</div>
+                ${outStr ? `<div class="call-out ${outExp ? "expanded" : ""}">${esc(outStr)}</div>` : ""}
+              </div>`;
+          })
+          .join("");
+
+        return `
+          <div class="step-card" id="step-card-${st.id}">
+            <div class="step-head">
+              <span>
+                <strong>Turn ${st.id}</strong> &nbsp;<span class="mono" style="color:var(--ink-3)">${fmtElapsed(st.elapsed_s)}</span>
+                ${peerHtml}
+                &nbsp;<span class="step-kind k-${esc(st.kind || "msg")}">${esc(st.kind || "msg")}</span>
+              </span>
+              <span>${st.pt ? `${(st.pt / 1e3).toFixed(1)}k ctx` : ""}${st.ct ? ` / ${st.ct.toLocaleString()} out tok` : ""}</span>
+            </div>
+            ${thinkHtml}
+            ${msgHtml}
+            ${callsHtml}
+          </div>`;
+      })
+      .join("");
+
+    listEl.querySelectorAll("[data-exp-key]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const k = btn.getAttribute("data-exp-key");
+        state.expandedBlocks[k] = !state.expandedBlocks[k];
+        renderAtifSteps(atif, multiPeer);
+      });
+    });
   }
 
   function openOddishTrial(trialId, scrollTo) {
     state.selectedTrialId = trialId;
+    state.stepFilter = "all";
+    state.peerFilter = "all";
+    state.stepSearch = "";
     renderOddish();
     if (scrollTo) {
       const el = document.getElementById("oddish-insp-slot");
-      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   }
 
@@ -819,8 +1057,15 @@
       const resp = await fetch(BASE + "data/swarm_data.json");
       if (!resp.ok) throw new Error("HTTP " + resp.status);
       state.data = await resp.json();
-      const firstPass = state.data.trials.find((t) => t.reward === 1);
-      state.selectedTrialId = firstPass ? firstPass.trial_id : (state.data.trials[0] ? state.data.trials[0].trial_id : null);
+      const hashMatch = (window.location.hash || "").match(/^#trace=([A-Za-z0-9_-]+)$/);
+      const hashTrial = hashMatch ? state.data.trials.find((t) => t.trial_id === hashMatch[1]) : null;
+      const liveSwarmPass = state.data.trials.find((t) => t.trial_id === "wrk-h2-2" && t.reward === 1);
+      const firstPass = liveSwarmPass || state.data.trials.find((t) => t.reward === 1);
+      state.selectedTrialId = hashTrial
+        ? hashTrial.trial_id
+        : firstPass
+          ? firstPass.trial_id
+          : (state.data.trials[0] ? state.data.trials[0].trial_id : null);
 
       renderStatsStrip();
       renderLeaderboard();
@@ -830,6 +1075,10 @@
       renderTasksStripCharts();
       renderOddish();
       renderAuditsAndRedteam();
+      if (hashTrial) {
+        const el = document.getElementById("trajectories");
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
     } catch (err) {
       document.getElementById("lb-chart").innerHTML = `<p class="note">Failed to load SwarmGym data (${esc(err.message)}).</p>`;
     }

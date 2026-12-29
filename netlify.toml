@@ -202,11 +202,16 @@
   [headers.values]
     Content-Type = "application/json; charset=utf-8"
 
+[[headers]]
+  for = "/swarmgym/data/traces/*.json"
+  [headers.values]
+    Content-Type = "application/json; charset=utf-8"
+
 # Agent-friendly negotiation: Markdown on / for Accept: text/markdown, and
 # Markdown bodies for 404s. The site itself stays static. Asset requests and
 # the progress API are excluded so they keep their normal MIME types and do not
 # pay for an edge invocation.
 [[edge_functions]]
   path = "/*"
-  excludedPath = ["/*.css", "/*.js", "/*.json", "/swarmgym/*.css", "/swarmgym/*.js", "/swarmgym/data/*.json", "/swarm/*.css", "/swarm/*.js", "/swarm/data/*.json", "/cuda-rl/*.css", "/cuda-rl/*.js", "/cuda-rl/*.png", "/cuda-rl/data/*.json", "/cuda-rl/data/traces/*.json", "/*.png", "/*.jpg", "/*.jpeg", "/*.webp", "/*.avif", "/*.svg", "/*.ico", "/*.wasm", "/*.data", "/*.pdf", "/*.mp4", "/*.txt", "/*.xml", "/*.md", "/images/*", "/api/*", "/date", "/CNAME", "/_redirects"]
+  excludedPath = ["/*.css", "/*.js", "/*.json", "/swarmgym/*.css", "/swarmgym/*.js", "/swarmgym/data/*.json", "/swarmgym/data/traces/*.json", "/swarm/*.css", "/swarm/*.js", "/swarm/data/*.json", "/swarm/data/traces/*.json", "/cuda-rl/*.css", "/cuda-rl/*.js", "/cuda-rl/*.png", "/cuda-rl/data/*.json", "/cuda-rl/data/traces/*.json", "/*.png", "/*.jpg", "/*.jpeg", "/*.webp", "/*.avif", "/*.svg", "/*.ico", "/*.wasm", "/*.data", "/*.pdf", "/*.mp4", "/*.txt", "/*.xml", "/*.md", "/images/*", "/api/*", "/date", "/CNAME", "/_redirects"]
   function = "agent-friendly"

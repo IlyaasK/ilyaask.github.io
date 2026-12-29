@@ -823,6 +823,55 @@ h3, h4 { font-family: var(--serif); font-weight: 400; letter-spacing: 0; }
 .ev-table thead th { background: var(--bg-2); color: var(--ink-3); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; position: sticky; top: 0; }
 .ev-table tr.fault-row { background: var(--bad-bg); color: var(--bad); }
 
+/* Full Oddish ATIF-v1.8 Turn-by-Turn Thinking + Bash Action + Terminal Observation Viewer */
+.step-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 10px 0 8px; }
+.minimap-bar {
+  display: flex;
+  gap: 1.5px;
+  height: 15px;
+  padding: 2px;
+  border: 1px solid var(--rule);
+  background: var(--bg-2);
+  margin-bottom: 10px;
+}
+.mm-cell { flex: 1 1 0; min-width: 2px; cursor: pointer; opacity: 0.85; transition: transform 0.1s ease, opacity 0.1s ease; }
+.mm-cell:hover { opacity: 1; transform: scaleY(1.25); }
+.mm-swarm { background: #7c3aed; }
+.mm-edit { background: var(--chip-pass); }
+.mm-probe { background: var(--chip-partial); }
+.mm-read { background: #3b82f6; }
+.mm-msg { background: var(--ink-3); }
+
+.sub-drawer { border: 1px solid var(--rule); margin-bottom: 10px; background: var(--bg); }
+.sub-drawer summary { padding: 8px 12px; cursor: pointer; font-family: var(--mono); font-size: 11.5px; color: var(--ink); background: var(--bg-2); }
+.sub-drawer summary:hover { color: var(--pos); }
+
+.trace-list { max-height: 640px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 2px; }
+.step-card { border: 1px solid var(--rule); padding: 11px 13px; background: var(--bg); transition: background 0.25s ease, border-color 0.25s ease; }
+.step-card.flash { background: var(--good-bg); border-color: var(--pos); }
+.step-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-family: var(--mono); font-size: 11px; color: var(--ink-3); margin-bottom: 7px; }
+.step-head strong { color: var(--ink); }
+.step-kind { padding: 1px 6px; border: 1px solid var(--rule); background: var(--bg-2); color: var(--ink-2); text-transform: uppercase; font-size: 10px; letter-spacing: 0.04em; }
+.step-kind.k-swarm { border-color: rgba(124, 58, 237, 0.35); color: #7c3aed; }
+.step-kind.k-edit { border-color: var(--good-rule); color: var(--pos); }
+.step-kind.k-probe { border-color: rgba(217, 119, 6, 0.35); color: #d97706; }
+.peer-badge { padding: 1px 6px; border-radius: 3px; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+.peer-alpha { background: rgba(37, 99, 235, 0.14); color: #2563eb; border: 1px solid rgba(37, 99, 235, 0.32); }
+.peer-beta { background: rgba(5, 150, 105, 0.14); color: #059669; border: 1px solid rgba(5, 150, 105, 0.32); }
+
+.step-sec-lbl { font-family: var(--mono); font-size: 9.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 3px; display: flex; justify-content: space-between; align-items: center; }
+.step-think { font-family: var(--mono); font-size: 11.2px; line-height: 1.52; color: var(--ink-2); background: var(--bg-2); border-left: 2.5px solid var(--ink-3); padding: 8px 11px; margin-bottom: 8px; white-space: pre-wrap; word-break: break-word; max-height: 260px; overflow-y: auto; }
+.step-think.expanded, .call-out.expanded { max-height: none; }
+.step-msg { font-size: 13px; line-height: 1.55; color: var(--ink); background: var(--bg-2); border: 1px solid var(--rule-2); padding: 8px 11px; white-space: pre-wrap; word-break: break-word; margin-bottom: 8px; }
+.step-call { border: 1px solid var(--rule); margin-top: 6px; background: var(--bg); }
+.call-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 9px; background: var(--bg-2); border-bottom: 1px solid var(--rule-2); font-family: var(--mono); font-size: 10.2px; color: var(--ink-3); }
+.call-rc-ok { color: var(--pos); font-weight: 600; }
+.call-rc-bad { color: var(--bad); font-weight: 600; }
+.call-cmd { padding: 6px 9px; font-family: var(--mono); font-size: 11.2px; line-height: 1.48; color: var(--pos); background: var(--bg-2); border-bottom: 1px solid var(--rule-2); white-space: pre-wrap; word-break: break-word; }
+.call-out { padding: 7px 9px; font-family: var(--mono); font-size: 10.8px; line-height: 1.45; color: var(--ink-2); white-space: pre-wrap; word-break: break-word; max-height: 240px; overflow: auto; }
+.expand-link { background: none; border: none; padding: 0; font-family: var(--mono); font-size: 10px; color: var(--ink-3); text-decoration: underline; cursor: pointer; }
+.expand-link:hover { color: var(--ink); }
+
 /* Reward hacking / Audits / Changelog (<dl class="ts">) */
 .ts { display: grid; grid-template-columns: 140px minmax(0, 1fr); margin: 0; border-top: 1px solid var(--rule); }
 .ts dt, .ts dd { padding: 12px 0; border-bottom: 1px solid var(--rule); margin: 0; }
