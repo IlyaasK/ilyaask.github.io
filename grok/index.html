@@ -644,9 +644,9 @@
 
       <!-- 1.2 STALLED NARRATION -->
       <section id="b-narration">
-        <h3>Stalled narration: 14,801 phantom tool-call nudges</h3>
+        <h3>Stalled narration: 14,801 phantom turns (and how Grok Build masks them)</h3>
         <p>
-          Inside a minimal harness that does not silently catch and re-prompt stranded turns (<a href="https://openworldengineer.mercor.com/" target="_blank" rel="noopener noreferrer">OpenWorldEngineer</a>'s <code>bash</code>/<code>submit</code> loop), a deep model-level failure surfaces immediately: Grok 4.7 narrates the exact action it is about to take and then emits EOS with <code>tool_calls = []</code>.
+          Inside a minimal harness that does not silently catch and re-prompt stranded turns (<a href="https://openworldengineer.mercor.com/" target="_blank" rel="noopener noreferrer">OpenWorldEngineer</a>'s <code>bash</code>/<code>submit</code> loop), a model-level defect surfaces immediately: Grok 4.7 narrates the exact action it is about to take and then emits EOS with <code>tool_calls = []</code>.
         </p>
         <p>
           Across all 208 OpenWorldEngineer rollouts, Grok 4.7 emitted <strong>14,801 zero-tool-call narration turns</strong> across <strong>144 / 208 (69.2%)</strong> runs (mean 71.2 nudges/trial), forcing the harness to inject <code>"Continue."</code> over and over. A single run, <a href="https://openworldengineer.mercor.com/traj/gpu4pyscf-jk-speed/grok-4-7-a05.json.gz" target="_blank" rel="noopener noreferrer"><code>gpu4pyscf-jk-speed</code> attempt 5</a>, required <strong>2,720 nudges</strong>; <a href="https://openworldengineer.mercor.com/traj/oxilite-speed/grok-4-7-a05.json.gz" target="_blank" rel="noopener noreferrer"><code>oxilite-speed</code> attempt 5</a> required <strong>1,261</strong>.
@@ -721,6 +721,37 @@ step 539 [nudge]: Continue.</p>
 
         <p>
           <strong>Controlling for API stream drops:</strong> 110 / 208 OWE Grok 4.7 runs also hit <strong>5,283 provider retries</strong> (5,094 <code>MidStreamFallbackError</code>, 122 <code>RateLimitError</code>, 67 <code>StreamStalledError</code>), burning 198.7 wall-clock hours and terminating <strong>30 / 208 (14.4%)</strong> runs non-voluntarily (20 <code>error</code> + 10 <code>provider_failure</code>, vs. 0 <code>error</code> on Claude Opus 5.5, Fable 5.2, GPT-6.2/6.3 Astra, and Gemini 4 Neon). Yet GPT-6.2 Astra hit even more <code>MidStreamFallbackError</code> retries (152.4/run on the 10-task control) and still scored 0.6724&mdash;isolating the score collapse to stalled narration and early stopping rather than stream drops alone.
+        </p>
+
+        <p>
+          <strong>Why this disappears inside Grok Build:</strong> Inspecting the shipped <code>@xai-official/grok</code> CLI binary (<code>grok-native</code>) shows that this is not merely third-party schema mismatch&mdash;Grok Build ships dedicated harness scaffolding engineered specifically to paper over these model flaws:
+        </p>
+
+        <div class="code-wrap">
+          <div class="code-label">
+            <span>@xai-official/grok (grok-native &middot; laziness.rs, turn.rs, doom_loop_recovery.rs)</span>
+          </div>
+          <pre><code><span class="tk-cm"># 1. Turn-end laziness classifier (crates/codegen/xai-grok-shell/.../laziness.rs)</span>
+<span class="tk-cm">#    Per-model config: LazinessDetectorPerModelConfig { max_nudges_per_session,</span>
+<span class="tk-cm">#    idle_threshold_ms, min_confidence, include_reasoning }</span>
+<span class="tk-s">"Decide whether the agent in the transcript appears STALLED (stranded narration
+ claiming an action with no matching tool call, asking the user permission to
+ perform an obvious next step, or stopping when work clearly remains, OR claiming
+ completion without backing tool calls...)"</span>
+<span class="tk-cm"># Verdicts: stalled_narration | stalled_false_completion -&gt; laziness_nudge_fired</span>
+
+<span class="tk-cm"># 2. Silent empty-response reminder retry (acp_session_impl/turn.rs)</span>
+<span class="tk-cm">#    Triggered when had_reasoning &amp;&amp; tool_call_count == 0 &amp;&amp; content_len == 0:</span>
+<span class="tk-s">"&lt;system_reminder&gt;Please continue. Respond to the user or make tool calls.&lt;/system_reminder&gt;"</span>
+<span class="tk-cm">#    Plus: action_stationarity_nudge (repeated identical tool calls) &amp; todo_gate</span>
+
+<span class="tk-cm"># 3. Server + client doom-loop resampling (xai-grok-sampler/src/doom_loop_recovery.rs)</span>
+<span class="tk-cm">#    Headers: x-grok-doom-loop-check, x-grok-exact-repetition-check</span>
+<span class="tk-s">"doom-loop recovery: retaining the failed response and retrying with guidance"</span></code></pre>
+        </div>
+
+        <p>
+          OpenWorldEngineer's bare loop simply strips away <code>laziness.rs</code>, empty-response reminders, and <code>doom_loop_recovery</code>&mdash;exposing the exact <code>stalled_narration</code> failure mode that Grok Build hides in normal use.
         </p>
       </section>
 
