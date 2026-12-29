@@ -99,14 +99,6 @@
   function renderStatsStrip() {
     const d = state.data;
     const k = d.kpis;
-    const nModels = (d.models || []).length;
-    const scopeEl = document.getElementById("scope-pill");
-    if (scopeEl) {
-      scopeEl.textContent = nModels > 1
-        ? `Research Preview · ${nModels} Models · ${k.tasks_total} C Codebases`
-        : `Research Preview · ${k.tasks_total} C Codebases · ${k.v3_swarm_trials} Swarm + ${k.v3_nocomm_trials} Control Runs`;
-    }
-
     const bestModel = [...(d.models || [])].sort((a, b) => b.pass_rate - a.pass_rate || b.passes - a.passes)[0];
     const headlineRate = bestModel ? bestModel.pass_rate : k.v3_pass_rate;
     const headlineLbl = bestModel
