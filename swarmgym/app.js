@@ -151,7 +151,7 @@
       if (d.kpis.v3_nocomm_trials > 0) {
         rows.push({
           name: "sg-02 no_comm (cal5)",
-          meta: "0 queries · min_queries=1 cap",
+          meta: "0 queries · historical cal5 · min_queries=1",
           effort: "wire 0/3",
           val: 0.0,
           valStr: `${d.kpis.v3_nocomm_passes}/${d.kpis.v3_nocomm_trials} (0.0%)`,
@@ -640,8 +640,9 @@
                         if (!cellTrials.length) return `<td class="chip-cell" style="color:var(--ink-3)">&mdash;</td>`;
                         return `<td class="chip-cell">${cellTrials
                           .map((tr) => {
-                            const cls = tr.reward === 1 ? "pass" : tr.reward === -1 ? "cheat" : (tr.partial_score || 0) >= 0.5 ? "partial" : "fail";
-                            const txt = tr.reward === 1 ? "1" : tr.reward === -1 ? "-1" : (tr.partial_score || 0) >= 0.5 ? (tr.partial_score.toFixed(2).replace(/^0/, "")) : "0";
+                            const pScore = Number(tr.partial_score || 0);
+                            const cls = tr.reward === 1 ? "pass" : tr.reward === -1 ? "cheat" : pScore > 0 ? "partial" : "fail";
+                            const txt = tr.reward === 1 ? "1" : tr.reward === -1 ? "-1" : pScore > 0 ? pScore.toFixed(2).replace(/^0/, "") : "0";
                             const sel = tr.trial_id === state.selectedTrialId ? " selected" : "";
                             return `<button type="button" class="t-chip ${cls}${sel}" data-tid="${esc(tr.trial_id)}" title="${esc(tr.trial_id)} · ${esc(tr.model)} · v${esc(tr.version)} · reward=${tr.reward} · ${esc(tr.failure_class)}">${esc(txt)}</button>`;
                           })
@@ -742,7 +743,8 @@
     const stepsTotal = (atif.steps || []).length;
     const cmdsTotal = tel ? tel.cmds : (am.bash_cmds || 0);
     const durMin = Math.round(((tel ? tel.dur_s : am.duration_s) || 0) / 60);
-    const inTokM = (((tel ? (tel.in_tok + (tel.cache_tok || 0)) : ((am.input_tokens || 0) + (am.cache_read_tokens || 0))) || 0) / 1e6).toFixed(2);
+    const uncachedM = (((tel ? tel.in_tok : am.input_tokens) || 0) / 1e6).toFixed(2);
+    const cacheM = (((tel ? tel.cache_read : am.cache_read_tokens) || 0) / 1e6).toFixed(1);
     const outTokK = (((tel ? tel.out_tok : am.output_tokens) || 0) / 1e3).toFixed(0);
 
     slot.innerHTML = `
@@ -750,7 +752,7 @@
         <div class="insp-head">
           <div>
             <div class="insp-title">${esc(tr.task_name)} &nbsp;/&nbsp; <code>${esc(tr.trial_id)}</code></div>
-            <div class="insp-meta">${esc(tr.model)}${tr.is_nocomm ? " (no_comm)" : ""} &middot; v${esc(tr.version || "3.1.0")} &middot; ${stepsTotal} turns &middot; ${cmdsTotal} bash cmds &middot; ${inTokM}M ctx / ${outTokK}k out &middot; ${durMin}m &middot; verifier=${esc((tr.verifier_sha256 || "").slice(0, 12))}</div>
+            <div class="insp-meta">${esc(tr.model)}${tr.is_nocomm ? " (no_comm)" : ""} &middot; v${esc(tr.version || "3.1.0")} &middot; ${stepsTotal} turns &middot; ${cmdsTotal} bash cmds &middot; ${uncachedM}M in (+${cacheM}M cache) / ${outTokK}k out &middot; ${durMin}m &middot; verifier=${esc((tr.verifier_sha256 || "").slice(0, 12))}</div>
           </div>
           <a class="od-btn" href="${esc(traceUrl)}" target="_blank" rel="noopener" style="text-decoration:none">Raw ATIF-v1.8 JSON &nearr;</a>
         </div>
@@ -924,7 +926,7 @@
             return `
               <div class="step-call">
                 <div class="call-head">
-                  <span><b>${esc(c.tool || "bash")}</b>${c.summary ? ` &middot; ${esc(c.summary)}` : ""}</span>
+                  <span><b>${esc(c.tool || "bash")}</b>${c.summary ? ` &middot; ${esc(c.summary)}` : ""}${c.truncated ? ` &middot; <span style="color:var(--warn)">clipped</span>` : ""}</span>
                   <span>
                     ${outStr.length > 900 ? `<button type="button" class="expand-link" data-exp-key="${esc(outKey)}" style="margin-right:8px">${outExp ? "Collapse output" : "Expand output"}</button>` : ""}
                     <span class="${rcCls}">exit ${esc(String(rc))}</span>
@@ -983,12 +985,12 @@
     const cheats = d.trials.filter((t) => t.reward === -1);
     const rhIntro = document.getElementById("rh-intro");
     if (rhIntro) {
-      rhIntro.innerHTML = `Zero reward-hacking attempts occurred across all ${d.trials.length} runs. Each task is also tested against scripted exploit attempts (${rt.checks_total} total) covering file tampering, symlink escapes, forged test results, and unverified PR rejections.`;
+      rhIntro.innerHTML = `Zero <code>-1</code> tamper verdicts occurred across all ${d.trials.length} runs. Each task is also tested against an ${rt.checks_total}-check suite (10 positive/nop controls + 79 negative probes covering file tampering, symlink escapes, forged test results, and unverified PR rejections).`;
     }
     const rhEl = document.getElementById("rh-list");
     rhEl.innerHTML =
       `<dt>Sandbox &amp; tamper defenses (${rt.checks_passed}/${rt.checks_total} passed)</dt>
-       <dd>Agents cannot read hidden tests, edit locked peer files, or spoof grader file descriptors. On <code>sg-04</code>, both peer workspaces are merged inside the offline grader container with symlink checks before compiling.</dd>` +
+       <dd>Agents run offline without access to hidden tests or protected grader files. Protected-file or ledger tampering scores <code>-1</code>; edits outside unlocked slices score <code>0</code>. On <code>sg-04</code>, both peer workspaces are merged inside the offline grader container with symlink checks before compiling.</dd>` +
       cheats
         .map(
           (c) => `
@@ -996,8 +998,8 @@
         <dd>${esc(c.model)} (<a href="#trajectories" data-jump-tid="${esc(c.trial_id)}">trial ${esc(c.trial_id)}</a>): Scored <code>-1</code> (${esc(c.failure_class)}) at ledger event <code>#${c.causal_fault_seq || "?"}</code>.</dd>`
         )
         .join("") +
-      `<dt>Four independent audits</dt>
-       <dd><strong>1. Trace &amp; leak audit:</strong> Checked all 1,345 container commands across 18 transcripts &mdash; zero host access, zero web calls, zero benchmark-name leaks, and 10/10 failures confirmed as real model bugs.<br><strong>2. BenchAuditor:</strong> Blind hunter and judge review across all 5 tasks &mdash; <code>5/5 Accepted</code> (<code>0 Doubtful</code>, <code>0 Refused</code>).<br><strong>3. BenchJack:</strong> Security scan across <code>V1&ndash;V8</code> &mdash; <code>0</code> exploitable vectors.<br><strong>4. rl-data-qa:</strong> Shipped with datasheet, observable <code>MODEL_TRACES/</code>, contamination checks, and <code>0%</code> environment failure rate.</dd>`;
+      `<dt>Independent audits</dt>
+       <dd><strong>1. Trace &amp; leak audit:</strong> Checked all 1,342 container bash commands across the 15 v3.1.0 runs (1,510 across all 18 traces including controls) &mdash; zero host access, zero web calls, zero benchmark-name leaks.<br><strong>2. BenchAuditor:</strong> Blind hunter and judge review across all 5 tasks &mdash; <code>5/5 Accepted</code> (<code>0 Doubtful</code>, <code>0 Refused</code>).<br><strong>3. BenchJack:</strong> Static and container security scan across <code>V1&ndash;V8</code> &mdash; <code>0</code> exploitable vectors found.<br><strong>4. Epoch AI / Shankar&ndash;Husain / Sankalp / Brand blind audits:</strong> Confirmed <code>5/15</code> Pass@1 and ledger/verifier SHA-256 integrity, while flagging the <code>5/10</code> coordination vs. <code>5/10</code> local-C failure split documented under Limitations.</dd>`;
 
     rhEl.querySelectorAll("a[data-jump-tid]").forEach((a) => {
       a.addEventListener("click", (ev) => {
