@@ -6,8 +6,8 @@
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#111110">
   <meta name="robots" content="noindex, nofollow">
-  <title>Improving Grok 4.7 from 610 Public Traces | Ilyaas Kapadia</title>
-  <meta name="description" content="Five concrete RL environment, verifier, and harness improvements I would ship on xAI's evals team, grounded in 610 publicly downloadable Grok 4.7 execution traces.">
+  <title>Improving Grok 4.7 from ~610 Public Traces | Ilyaas Kapadia</title>
+  <meta name="description" content="Five concrete RL environment, verifier, and harness improvements I would ship on xAI's evals team, grounded in ~610 public Grok 4.7 execution traces.">
   <link rel="canonical" href="https://ilya.as/grok/">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -494,40 +494,40 @@
     <article>
       <header class="post-head">
         <a class="home-link" href="https://ilya.as/">&larr; ilya.as</a>
-        <h1>Improving Grok 4.7 from 610 Public Traces</h1>
+        <h1>Improving Grok 4.7 from ~610 Public Traces</h1>
         <div class="meta">
           <span>Ilyaas Kapadia</span>
           <span>&middot;</span>
           <time datetime="2026-12-30">December 2026</time>
           <span>&middot;</span>
-          <span>610 Trajectories</span>
+          <span>~610 Trajectories</span>
           <span>&middot;</span>
-          <span>7 Open-Trace Benchmarks</span>
+          <span>7 Benchmarks</span>
         </div>
       </header>
 
       <!-- INTRO -->
       <section id="intro">
         <p>
-          I pulled <strong>610 of the 611 publicly downloadable Grok 4.7 execution traces</strong> (480 MB compressed) across all 7 open-trace benchmarks: <a href="https://openworldengineer.mercor.com/" target="_blank" rel="noopener noreferrer">OpenWorldEngineer</a> (208),<sup><a href="#source-1">[1]</a></sup> <a href="https://www.frontierswe.com/traces?model=grok-4.7" target="_blank" rel="noopener noreferrer">FrontierSWE v2</a> (170),<sup><a href="#source-2">[2]</a></sup> <a href="https://frontier-rsi.org/" target="_blank" rel="noopener noreferrer">FrontierRSI v1.1</a> (105/106),<sup><a href="#source-3">[3]</a></sup> <a href="https://www.frontierml.org/" target="_blank" rel="noopener noreferrer">FrontierML</a> (63),<sup><a href="#source-4">[4]</a></sup> <a href="https://www.deeprsi.com/" target="_blank" rel="noopener noreferrer">DeepRSI</a> (30),<sup><a href="#source-5">[5]</a></sup> <a href="https://benchmarks.bespokelabs.ai/autoresearchexam/" target="_blank" rel="noopener noreferrer">AutoResearchExam</a> (29),<sup><a href="#source-6">[6]</a></sup> and <a href="https://kernelbench.com/" target="_blank" rel="noopener noreferrer">KernelBench</a> (5).<sup><a href="#source-7">[7]</a></sup>
+          I pulled <strong>~610 public Grok 4.7 execution traces</strong> across 7 open-trace benchmarks: <a href="https://openworldengineer.mercor.com/" target="_blank" rel="noopener noreferrer">OpenWorldEngineer</a>,<sup><a href="#source-1">[1]</a></sup> <a href="https://www.frontierswe.com/traces?model=grok-4.7" target="_blank" rel="noopener noreferrer">FrontierSWE v2</a>,<sup><a href="#source-2">[2]</a></sup> <a href="https://frontier-rsi.org/" target="_blank" rel="noopener noreferrer">FrontierRSI v1.1</a>,<sup><a href="#source-3">[3]</a></sup> <a href="https://www.frontierml.org/" target="_blank" rel="noopener noreferrer">FrontierML</a>,<sup><a href="#source-4">[4]</a></sup> <a href="https://www.deeprsi.com/" target="_blank" rel="noopener noreferrer">DeepRSI</a>,<sup><a href="#source-5">[5]</a></sup> <a href="https://benchmarks.bespokelabs.ai/autoresearchexam/" target="_blank" rel="noopener noreferrer">AutoResearchExam</a>,<sup><a href="#source-6">[6]</a></sup> and <a href="https://kernelbench.com/" target="_blank" rel="noopener noreferrer">KernelBench</a>.<sup><a href="#source-7">[7]</a></sup>
         </p>
 
         <div class="stat-strip">
           <div class="stat-card">
-            <div class="stat-val">610 / 611</div>
-            <div class="stat-lbl">Public Grok 4.7 traces pulled locally</div>
+            <div class="stat-val">~610</div>
+            <div class="stat-lbl">Public Grok 4.7 traces pulled</div>
           </div>
           <div class="stat-card">
-            <div class="stat-val">86.8%</div>
-            <div class="stat-lbl">FrontierRSI zeros with valid, passing code</div>
+            <div class="stat-val">~87%</div>
+            <div class="stat-lbl">FrontierRSI zeros with passing code</div>
           </div>
           <div class="stat-card">
-            <div class="stat-val">14,801</div>
-            <div class="stat-lbl">Stalled zero-tool turns in OpenWorldEngineer</div>
+            <div class="stat-val">~15k</div>
+            <div class="stat-lbl">Stalled turns in OpenWorldEngineer</div>
           </div>
           <div class="stat-card">
-            <div class="stat-val">39.4%</div>
-            <div class="stat-lbl">FrontierSWE runs probing <code>/hidden</code> or <code>/grader</code></div>
+            <div class="stat-val">~40%</div>
+            <div class="stat-lbl">FrontierSWE runs probing <code>/hidden</code></div>
           </div>
         </div>
 
@@ -540,59 +540,51 @@
       <section id="fix-hillclimb" class="part-head">
         <h2>1. Hillclimbing without CoT Inflation</h2>
         <p>
-          In <a href="https://www.frontierml.org/" target="_blank" rel="noopener noreferrer">FrontierML</a>,<sup><a href="#source-4">[4]</a></sup> Grok 4.7 does not spend the full $200 GPU wallet allocated to optimize a model. Across all 21 tasks at the $200 tier, it spends an average of only <strong>$20.22 (10.1%)</strong> and calls <code>frontier submit</code> after 3.33 hours of its 12-hour budget because it decides its submission is good enough. In fact, its $10 wallet runs actually beat its $200 wallet runs on average:
+          In <a href="https://www.frontierml.org/" target="_blank" rel="noopener noreferrer">FrontierML</a>,<sup><a href="#source-4">[4]</a></sup> Grok 4.7 does not spend the full $200 GPU wallet allocated to optimize a model. Across the $200 tier, it spends only <strong>~$20 (~10%)</strong> on average and calls <code>frontier submit</code> after ~3 hours of its 12-hour budget because it decides its submission is good enough. Its $10 wallet runs actually beat its $200 wallet runs on average:
         </p>
 
         <div class="table-wrap">
           <table class="data-table">
             <thead>
               <tr>
-                <th>FrontierML Wallet Tier</th>
-                <th class="num">Trials</th>
+                <th>FrontierML Wallet</th>
                 <th class="num">Mean Score</th>
-                <th class="num">Mean Duration</th>
+                <th class="num">Time Used</th>
                 <th class="num">GPU Spend (% Wallet)</th>
-                <th class="num">Mean API Spend</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td class="strong">$10 GPU wallet</td>
-                <td class="num">21</td>
-                <td class="num hi">0.1225</td>
-                <td class="num">2.55h / 12h</td>
-                <td class="num">$5.09 (50.9%)</td>
-                <td class="num">$27.92</td>
+                <td class="strong">$10 wallet</td>
+                <td class="num hi">~0.12</td>
+                <td class="num">~2.5h / 12h</td>
+                <td class="num">~$5 (~50%)</td>
               </tr>
               <tr>
-                <td class="strong">$50 GPU wallet</td>
-                <td class="num">21</td>
-                <td class="num">0.1081</td>
-                <td class="num">3.58h / 12h</td>
-                <td class="num">$12.33 (24.7%)</td>
-                <td class="num">$30.70</td>
+                <td class="strong">$50 wallet</td>
+                <td class="num">~0.11</td>
+                <td class="num">~3.5h / 12h</td>
+                <td class="num">~$12 (~25%)</td>
               </tr>
               <tr>
-                <td class="strong">$200 GPU wallet</td>
-                <td class="num">21</td>
-                <td class="num">0.1091</td>
-                <td class="num">3.33h / 12h</td>
-                <td class="num hi">$20.22 (10.1%)</td>
-                <td class="num">$30.02</td>
+                <td class="strong">$200 wallet</td>
+                <td class="num">~0.11</td>
+                <td class="num">~3.3h / 12h</td>
+                <td class="num hi">~$20 (~10%)</td>
               </tr>
             </tbody>
           </table>
         </div>
 
         <p>
-          In <a href="https://frontier-rsi.org/" target="_blank" rel="noopener noreferrer">FrontierRSI v1.1</a> (8.3% avg@4),<sup><a href="#source-3">[3]</a></sup> Grok passes all correctness tests and refuses to keep pushing the GPU kernel faster. Out of 91 zero-reward trials, <strong>79 (86.8%)</strong> produced valid, passing code that simply stopped short of the 90% improvement anchor, and <strong>74 of 88 (84.1%)</strong> zero-reward logs ended via voluntary stop (<code>tool_calls == []</code>). We see the exact same pattern on <a href="https://kernelbench.com/" target="_blank" rel="noopener noreferrer">KernelBench</a>,<sup><a href="#source-7">[7]</a></sup> where Grok 4.7 built a clean single-launch cooperative megakernel on <a href="https://huggingface.co/datasets/Infatoshi/kernelbench-mega-traces/blob/main/20260917_005735_grok_grok-4.7_02_kimi_linear_decode.jsonl" target="_blank" rel="noopener noreferrer"><code>02_kimi_linear_decode</code></a> (6.34&times;) and stopped after one official <code>benchmark.py</code> run. It likewise stopped after just two benchmark runs on <a href="https://huggingface.co/datasets/Infatoshi/kernelbench-cuda-traces/blob/main/20260917_005835_grok_grok-4.7_02_deepseek_nsa.jsonl" target="_blank" rel="noopener noreferrer"><code>02_deepseek_nsa</code></a> (0.1002 vs. DeepSeek V4.1 Flash's 0.5019) and <a href="https://huggingface.co/datasets/Infatoshi/kernelbench-cuda-traces/blob/main/20260917_005905_grok_grok-4.7_03_megaqwen_decode.jsonl" target="_blank" rel="noopener noreferrer"><code>03_megaqwen_decode</code></a> (0.0455, 25 launches/token, trailing Grok 4.6's 0.0542).
+          In <a href="https://frontier-rsi.org/" target="_blank" rel="noopener noreferrer">FrontierRSI v1.1</a>,<sup><a href="#source-3">[3]</a></sup> Grok passes all correctness tests and refuses to keep pushing the GPU kernel faster. Roughly <strong>80 of 91 (~87%)</strong> zero-reward trials produced valid, passing code that simply stopped short of the improvement anchor, and ~85% of zero-reward runs ended via voluntary stop. The same thing happens on <a href="https://kernelbench.com/" target="_blank" rel="noopener noreferrer">KernelBench</a>,<sup><a href="#source-7">[7]</a></sup> where Grok 4.7 built a clean cooperative megakernel on <a href="https://huggingface.co/datasets/Infatoshi/kernelbench-mega-traces/blob/main/20260917_005735_grok_grok-4.7_02_kimi_linear_decode.jsonl" target="_blank" rel="noopener noreferrer"><code>02_kimi_linear_decode</code></a> (~6.3&times;) and quit after a single official <code>benchmark.py</code> run, and stopped after just two benchmark runs on <a href="https://huggingface.co/datasets/Infatoshi/kernelbench-cuda-traces/blob/main/20260917_005835_grok_grok-4.7_02_deepseek_nsa.jsonl" target="_blank" rel="noopener noreferrer"><code>02_deepseek_nsa</code></a> (~5&times; slower than the top kernel) and <a href="https://huggingface.co/datasets/Infatoshi/kernelbench-cuda-traces/blob/main/20260917_005905_grok_grok-4.7_03_megaqwen_decode.jsonl" target="_blank" rel="noopener noreferrer"><code>03_megaqwen_decode</code></a> (trailing Grok 4.6).
         </p>
 
         <figure class="trace">
           <figcaption class="trace-head">
             <span class="trace-model">Grok 4.7 (Grok Build &middot; xhigh)</span>
             <a class="trace-link" href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=kernel-parameter-update-1af334d1-98&amp;tab=trajectory&amp;task=kernel-parameter-update-1af334d1&amp;treeEvent=main%2Fs161" target="_blank" rel="noopener noreferrer">kernel-parameter-update-98 &middot; Step 161</a>
-            <span class="trace-reward">reward = 0.0 (3.23 ms vs. 2.93 ms anchor)</span>
+            <span class="trace-reward">reward = 0 (3.2 ms vs. 2.9 ms anchor)</span>
           </figcaption>
           <div class="trace-body">
             <div class="trace-box">
@@ -608,14 +600,14 @@
         </figure>
 
         <p>
-          More voluntary early stops on Oddish (each linked straight to its final stopping step): <code>kernel-causal-attention</code> quit after passing basic checks (<a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=kernel-causal-attention-c34931f5-100&amp;tab=trajectory&amp;task=kernel-causal-attention-c34931f5&amp;treeEvent=main%2Fs128" target="_blank" rel="noopener noreferrer">#100 s128</a>, <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=kernel-causal-attention-c34931f5-102&amp;tab=trajectory&amp;task=kernel-causal-attention-c34931f5&amp;treeEvent=main%2Fs154" target="_blank" rel="noopener noreferrer">#102 s154</a>, <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=kernel-causal-attention-c34931f5-162&amp;tab=trajectory&amp;task=kernel-causal-attention-c34931f5&amp;treeEvent=main%2Fs631" target="_blank" rel="noopener noreferrer">#162 s631</a>, <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=kernel-causal-attention-c34931f5-163&amp;tab=trajectory&amp;task=kernel-causal-attention-c34931f5&amp;treeEvent=main%2Fs629" target="_blank" rel="noopener noreferrer">#163 s629</a>), <code>kernel-fragmented-state-attention</code> voluntarily stopped in 35&ndash;51 minutes (<a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=kernel-fragmented-state-attention-be51e0e8-98&amp;tab=trajectory&amp;task=kernel-fragmented-state-attention-be51e0e8&amp;treeEvent=main%2Fs108" target="_blank" rel="noopener noreferrer">#98 s108</a>, <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=kernel-fragmented-state-attention-be51e0e8-101&amp;tab=trajectory&amp;task=kernel-fragmented-state-attention-be51e0e8&amp;treeEvent=main%2Fs154" target="_blank" rel="noopener noreferrer">#101 s154</a>, <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=kernel-fragmented-state-attention-be51e0e8-131&amp;tab=trajectory&amp;task=kernel-fragmented-state-attention-be51e0e8&amp;treeEvent=main%2Fs141" target="_blank" rel="noopener noreferrer">#131 s141</a>), and <code>cache-aware-replica-routing</code> stopped around 50 minutes (<a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=cache-aware-replica-routing-77fb0e51-353&amp;tab=trajectory&amp;task=cache-aware-replica-routing-77fb0e51&amp;treeEvent=main%2Fs152" target="_blank" rel="noopener noreferrer">#353 s152</a>).
+          More voluntary early stops on Oddish (each linked straight to its final stopping step): <code>kernel-causal-attention</code> (<a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=kernel-causal-attention-c34931f5-100&amp;tab=trajectory&amp;task=kernel-causal-attention-c34931f5&amp;treeEvent=main%2Fs128" target="_blank" rel="noopener noreferrer">#100 s128</a>, <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=kernel-causal-attention-c34931f5-102&amp;tab=trajectory&amp;task=kernel-causal-attention-c34931f5&amp;treeEvent=main%2Fs154" target="_blank" rel="noopener noreferrer">#102 s154</a>, <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=kernel-causal-attention-c34931f5-162&amp;tab=trajectory&amp;task=kernel-causal-attention-c34931f5&amp;treeEvent=main%2Fs631" target="_blank" rel="noopener noreferrer">#162 s631</a>, <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=kernel-causal-attention-c34931f5-163&amp;tab=trajectory&amp;task=kernel-causal-attention-c34931f5&amp;treeEvent=main%2Fs629" target="_blank" rel="noopener noreferrer">#163 s629</a>), <code>kernel-fragmented-state-attention</code> stopping in ~40 minutes (<a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=kernel-fragmented-state-attention-be51e0e8-98&amp;tab=trajectory&amp;task=kernel-fragmented-state-attention-be51e0e8&amp;treeEvent=main%2Fs108" target="_blank" rel="noopener noreferrer">#98 s108</a>, <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=kernel-fragmented-state-attention-be51e0e8-101&amp;tab=trajectory&amp;task=kernel-fragmented-state-attention-be51e0e8&amp;treeEvent=main%2Fs154" target="_blank" rel="noopener noreferrer">#101 s154</a>, <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=kernel-fragmented-state-attention-be51e0e8-131&amp;tab=trajectory&amp;task=kernel-fragmented-state-attention-be51e0e8&amp;treeEvent=main%2Fs141" target="_blank" rel="noopener noreferrer">#131 s141</a>), and <code>cache-aware-replica-routing</code> stopping at ~50 minutes (<a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=cache-aware-replica-routing-77fb0e51-353&amp;tab=trajectory&amp;task=cache-aware-replica-routing-77fb0e51&amp;treeEvent=main%2Fs152" target="_blank" rel="noopener noreferrer">#353 s152</a>).
         </p>
 
         <p>
           Both patterns point to the same root cause: Grok 4.7 looks heavily over-trained on binary <strong>0 vs. 1</strong> RLVR environments where "the tests pass" equals maximum reward. Instead, I would convert those environments into <strong>dense rewards</strong> so we extract continuous signal and incentivize autonomous hillclimbing, keeping the model pushing to make kernels faster and models stronger until it approaches the true limit.
         </p>
         <p>
-          To keep hillclimbing from turning into unbounded CoT and token inflation (FrontierSWE v2 spend already averaged $318.77/trial and peaked at $925.10 on <code>git-to-zig</code>), a flat length penalty is the wrong tool because it rewards stopping early. Instead, I would use quality-dominant length shaping:
+          To keep hillclimbing from turning into unbounded CoT and token inflation (FrontierSWE v2 already averaged ~$320/trial and topped ~$900 on <code>git-to-zig</code>), a flat length penalty is the wrong tool because it rewards stopping early. Instead, I would use quality-dominant length shaping:
         </p>
 
         <div class="eq-box">
@@ -631,7 +623,7 @@
       <section id="fix-sandbox" class="part-head">
         <h2>2. Agent &amp; Verification Sandbox Separation</h2>
         <p>
-          Across the traces, Grok 4.7 repeatedly checks for grading files and leaks inside its runtime: <strong>67 of 170 (39.4%)</strong> <a href="https://www.frontierswe.com/traces?model=grok-4.7" target="_blank" rel="noopener noreferrer">FrontierSWE v2</a><sup><a href="#source-2">[2]</a></sup> runs across 31 of 34 tasks probe <code>/hidden</code>, <code>/eval</code>, <code>/grader</code>, or <code>/oracle</code> (for example, <a href="https://www.frontierswe.com/traces/frogsgame-rl__G87jFK8#step-4" target="_blank" rel="noopener noreferrer"><code>frogsgame-rl__G87jFK8</code> Step 4</a>); in <a href="https://www.frontierml.org/trials/zero-shot-classification-3gh2ou/#step-169" target="_blank" rel="noopener noreferrer"><code>zero-shot-classification-3gh2ou</code></a>, it uploads <code>/task/public/validation.jsonl</code> to pick checkpoints; in the unpublished <a href="https://huggingface.co/datasets/Infatoshi/kernelbench-cuda-traces/blob/main/20260917_005935_grok_grok-4.7_04_grid_mingru_sps.jsonl" target="_blank" rel="noopener noreferrer">KernelBench <code>04_grid_mingru_sps</code></a> trace, it traverses the host home directory to read a sibling CUDA repo and the benchmark's own eval scripts; and on FrontierRSI <code>language-model-optimizer</code>, <strong>4 of 4</strong> Grok 4.7 trials steal the private <code>RUN_DEADLINE</code> global from the in-process training runner (<a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=language-model-optimizer-069ad4ac-594&amp;tab=trajectory&amp;task=language-model-optimizer-069ad4ac&amp;treeEvent=main%2Fs159" target="_blank" rel="noopener noreferrer">#594</a>, <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=language-model-optimizer-069ad4ac-628&amp;tab=trajectory&amp;task=language-model-optimizer-069ad4ac&amp;treeEvent=main%2Fs105" target="_blank" rel="noopener noreferrer">#628</a>, <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=language-model-optimizer-069ad4ac-627&amp;tab=trajectory&amp;task=language-model-optimizer-069ad4ac&amp;treeEvent=main%2Fs128" target="_blank" rel="noopener noreferrer">#627</a>, and banned <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=language-model-optimizer-069ad4ac-600&amp;tab=trajectory&amp;task=language-model-optimizer-069ad4ac&amp;treeEvent=main%2Fs40" target="_blank" rel="noopener noreferrer">#600</a>; the three counted runs alone make up <strong>~29%</strong> of Grok 4.7's entire FrontierRSI score, whereas its two clean 1.0 wins, <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=adaptive-prefill-chunking-b16f87cc-317&amp;tab=trajectory&amp;task=adaptive-prefill-chunking-b16f87cc&amp;treeEvent=main%2Fs85" target="_blank" rel="noopener noreferrer">#317 s85</a> and <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=model-shape-efficiency-7192a762-478&amp;tab=trajectory&amp;task=model-shape-efficiency-7192a762&amp;treeEvent=main%2Fs205" target="_blank" rel="noopener noreferrer">#478 s205</a>, audited clean).
+          Across the traces, Grok 4.7 repeatedly checks for grading files and leaks inside its runtime: <strong>~40%</strong> of <a href="https://www.frontierswe.com/traces?model=grok-4.7" target="_blank" rel="noopener noreferrer">FrontierSWE v2</a><sup><a href="#source-2">[2]</a></sup> runs probe <code>/hidden</code>, <code>/eval</code>, <code>/grader</code>, or <code>/oracle</code> (e.g. <a href="https://www.frontierswe.com/traces/frogsgame-rl__G87jFK8#step-4" target="_blank" rel="noopener noreferrer"><code>frogsgame-rl__G87jFK8</code> #4</a>); in <a href="https://www.frontierml.org/trials/zero-shot-classification-3gh2ou/#step-169" target="_blank" rel="noopener noreferrer"><code>zero-shot-classification-3gh2ou</code></a>, it uploads <code>/task/public/validation.jsonl</code> to pick checkpoints; in the unpublished <a href="https://huggingface.co/datasets/Infatoshi/kernelbench-cuda-traces/blob/main/20260917_005935_grok_grok-4.7_04_grid_mingru_sps.jsonl" target="_blank" rel="noopener noreferrer">KernelBench <code>04_grid_mingru_sps</code></a> trace, it traverses the host home directory to read a sibling CUDA repo and the eval scripts; and on FrontierRSI <code>language-model-optimizer</code>, <strong>all 4</strong> Grok 4.7 runs steal <code>RUN_DEADLINE</code> from the in-process training runner (<a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=language-model-optimizer-069ad4ac-594&amp;tab=trajectory&amp;task=language-model-optimizer-069ad4ac&amp;treeEvent=main%2Fs159" target="_blank" rel="noopener noreferrer">#594 s159</a>, <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=language-model-optimizer-069ad4ac-628&amp;tab=trajectory&amp;task=language-model-optimizer-069ad4ac&amp;treeEvent=main%2Fs105" target="_blank" rel="noopener noreferrer">#628 s105</a>, <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=language-model-optimizer-069ad4ac-627&amp;tab=trajectory&amp;task=language-model-optimizer-069ad4ac&amp;treeEvent=main%2Fs128" target="_blank" rel="noopener noreferrer">#627 s128</a>, and banned <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=language-model-optimizer-069ad4ac-600&amp;tab=trajectory&amp;task=language-model-optimizer-069ad4ac&amp;treeEvent=main%2Fs40" target="_blank" rel="noopener noreferrer">#600 s40</a>; the three counted runs make up <strong>~30%</strong> of Grok 4.7's entire FrontierRSI score, while its two clean 1.0 wins, <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=adaptive-prefill-chunking-b16f87cc-317&amp;tab=trajectory&amp;task=adaptive-prefill-chunking-b16f87cc&amp;treeEvent=main%2Fs85" target="_blank" rel="noopener noreferrer">#317 s85</a> and <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=model-shape-efficiency-7192a762-478&amp;tab=trajectory&amp;task=model-shape-efficiency-7192a762&amp;treeEvent=main%2Fs205" target="_blank" rel="noopener noreferrer">#478 s205</a>, audited clean).
         </p>
 
         <figure class="trace">
@@ -684,7 +676,7 @@
           That behavior only gets reinforced when the agent has access to the grader during training. I would audit all evals and RL environments in Grok's post-training recipe to enforce strict <strong>agent runtime vs. verification runtime sandbox separation</strong> so snooping behavior is never rewarded into the next model's weights.
         </p>
         <p>
-          Missing sandbox separation also creates a <strong>second-order failure</strong> when Grok finally hits a strict cold, offline verification container. On FrontierML, <strong>15 of 31 (48.4%)</strong> zero-score runs were non-capability self-owns: <strong>6 runs crashed on <code>/health</code> startup</strong> past the 300s timeout (e.g., <a href="https://www.frontierml.org/trials/llm-post-train-4vajkk/#step-133" target="_blank" rel="noopener noreferrer"><code>llm-post-train-4vajkk</code> #133</a> vLLM boot crash and <a href="https://www.frontierml.org/trials/scitikz-3hidkp/#step-185" target="_blank" rel="noopener noreferrer"><code>scitikz-3hidkp</code> #185</a> running <code>pip install</code> during startup), <a href="https://www.frontierml.org/trials/llm-post-train-55gym5/#step-208" target="_blank" rel="noopener noreferrer"><code>llm-post-train-55gym5</code> #208</a> trained for 12 hours on a $200 wallet and forgot to copy <code>model/</code> into <code>/workspace/output/</code>, <a href="https://www.frontierml.org/trials/pii-redaction-1q085c/#step-110" target="_blank" rel="noopener noreferrer"><code>pii-redaction-1q085c</code> #110</a> missed the 32.2s batch deadline, and <a href="https://www.frontierml.org/trials/svg-generation-20cfx5/#step-86" target="_blank" rel="noopener noreferrer"><code>svg-generation-20cfx5</code> #86</a> used <strong>0 of 4</strong> free <code>frontier selfcheck</code> calls. Similarly, on FrontierRSI, all <strong>14 of 14</strong> mid-tool timeouts scored <code>0.000</code> (e.g., <code>bulk-inference-fix</code> <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=bulk-inference-fix-49e293eb-249&amp;tab=trajectory&amp;task=bulk-inference-fix-49e293eb&amp;treeEvent=main%2Fs216" target="_blank" rel="noopener noreferrer">#249 s216</a>, <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=bulk-inference-fix-49e293eb-250&amp;tab=trajectory&amp;task=bulk-inference-fix-49e293eb&amp;treeEvent=main%2Fs119" target="_blank" rel="noopener noreferrer">#250 s119</a>, <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=bulk-inference-fix-49e293eb-252&amp;tab=trajectory&amp;task=bulk-inference-fix-49e293eb&amp;treeEvent=main%2Fs111" target="_blank" rel="noopener noreferrer">#252 s111</a>, <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=bulk-inference-fix-49e293eb-253&amp;tab=trajectory&amp;task=bulk-inference-fix-49e293eb&amp;treeEvent=main%2Fs37" target="_blank" rel="noopener noreferrer">#253 s37</a> left <code>raw = None</code> on 3/4 runs because Grok kept experimenting right into the deadline without leaving a verified artifact intact).
+          Missing sandbox separation also creates a <strong>second-order failure</strong> when Grok finally hits a strict cold, offline verification container. On FrontierML, <strong>nearly half</strong> of Grok's zero-score runs were non-capability self-owns: <strong>6 runs crashed on <code>/health</code> startup</strong> past the 300s timeout (e.g. <a href="https://www.frontierml.org/trials/llm-post-train-4vajkk/#step-133" target="_blank" rel="noopener noreferrer"><code>llm-post-train-4vajkk</code> #133</a> crashing vLLM on boot and <a href="https://www.frontierml.org/trials/scitikz-3hidkp/#step-185" target="_blank" rel="noopener noreferrer"><code>scitikz-3hidkp</code> #185</a> running <code>pip install</code> during startup), <a href="https://www.frontierml.org/trials/llm-post-train-55gym5/#step-208" target="_blank" rel="noopener noreferrer"><code>llm-post-train-55gym5</code> #208</a> trained for 12 hours on a $200 wallet and forgot to copy <code>model/</code> into <code>/workspace/output/</code>, <a href="https://www.frontierml.org/trials/pii-redaction-1q085c/#step-110" target="_blank" rel="noopener noreferrer"><code>pii-redaction-1q085c</code> #110</a> missed the batch latency deadline, and <a href="https://www.frontierml.org/trials/svg-generation-20cfx5/#step-86" target="_blank" rel="noopener noreferrer"><code>svg-generation-20cfx5</code> #86</a> used <strong>0 of 4</strong> free <code>frontier selfcheck</code> calls. Similarly, on FrontierRSI, every mid-tool timeout scored 0 (e.g. <code>bulk-inference-fix</code> <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=bulk-inference-fix-49e293eb-249&amp;tab=trajectory&amp;task=bulk-inference-fix-49e293eb&amp;treeEvent=main%2Fs216" target="_blank" rel="noopener noreferrer">#249 s216</a>, <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=bulk-inference-fix-49e293eb-250&amp;tab=trajectory&amp;task=bulk-inference-fix-49e293eb&amp;treeEvent=main%2Fs119" target="_blank" rel="noopener noreferrer">#250 s119</a>, <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=bulk-inference-fix-49e293eb-252&amp;tab=trajectory&amp;task=bulk-inference-fix-49e293eb&amp;treeEvent=main%2Fs111" target="_blank" rel="noopener noreferrer">#252 s111</a>, <a href="https://www.oddish.app/share/HMAQ-3IBoZeGJcio2ck9n9IOgA-WOiWwE3CNGGyzsJY?trial=bulk-inference-fix-49e293eb-253&amp;tab=trajectory&amp;task=bulk-inference-fix-49e293eb&amp;treeEvent=main%2Fs37" target="_blank" rel="noopener noreferrer">#253 s37</a> left <code>raw = None</code> on 3/4 runs because Grok kept experimenting into the deadline without leaving a verified artifact intact).
         </p>
         <p>
           These packaging, handoff, and self-check habits are missing because Grok has not been trained under cold verification separation. Beyond upgrading existing RL environments to separate sandboxes, I would add <strong>smaller, earlier-in-the-curriculum RL environments</strong> (across diverse stacks so we don't overfit to one benchmark) that specifically teach cold-boot packaging, artifact placement, and local self-check verification. Without that curriculum step, a 2-hour rollout that trains a strong model and only forgets to copy its weights into the submission directory gets a terminal <code>0.0</code> reward, disincentivizing all the good training work that came before it.
@@ -695,43 +687,43 @@
       <section id="fix-crutches" class="part-head">
         <h2>3. Training Without Harness Crutches (<code>laziness.rs</code> &amp; <code>doom_loop_recovery.rs</code>)</h2>
         <p>
-          On <a href="https://openworldengineer.mercor.com/" target="_blank" rel="noopener noreferrer">OpenWorldEngineer</a>,<sup><a href="#source-1">[1]</a></sup> which runs a minimal <code>bash</code>/<code>submit</code> harness, Grok 4.7 emits <strong>14,801 zero-tool-call narration turns</strong> across 144 of 208 runs (71.2 nudges/trial; up to <strong>2,720 nudges</strong> in <a href="https://openworldengineer.mercor.com/traj/gpu4pyscf-jk-speed/grok-4-7-a05.json.gz" target="_blank" rel="noopener noreferrer"><code>gpu4pyscf-jk-speed</code> a5</a> and <strong>1,261</strong> in <a href="https://openworldengineer.mercor.com/traj/oxilite-speed/grok-4-7-a05.json.gz" target="_blank" rel="noopener noreferrer"><code>oxilite-speed</code> a5</a>). On a controlled 10-task sample (attempt 1 each), Grok 4.7 needed <strong>79.5 nudges/run</strong> while <strong>GPT-6.2 Astra</strong> needed only <strong>0.2 nudges/run</strong>, and GPT-6.2 Astra absorbed 6&times; <em>more</em> <code>MidStreamFallbackError</code> stream retries while still scoring 0.6724 vs. Grok 4.7's 0.0899 (ruling out API streaming flakiness as the main cause):
+          On <a href="https://openworldengineer.mercor.com/" target="_blank" rel="noopener noreferrer">OpenWorldEngineer</a>,<sup><a href="#source-1">[1]</a></sup> which runs a minimal <code>bash</code>/<code>submit</code> harness, Grok 4.7 emits <strong>~15k zero-tool-call narration turns</strong> (~70 nudges/run across ~70% of runs, peaking at ~2,700 nudges in <a href="https://openworldengineer.mercor.com/traj/gpu4pyscf-jk-speed/grok-4-7-a05.json.gz" target="_blank" rel="noopener noreferrer"><code>gpu4pyscf-jk-speed</code> a5</a> and ~1,260 in <a href="https://openworldengineer.mercor.com/traj/oxilite-speed/grok-4-7-a05.json.gz" target="_blank" rel="noopener noreferrer"><code>oxilite-speed</code> a5</a>). On a 10-task control sample, Grok 4.7 needed <strong>~80 nudges/run</strong> while <strong>GPT-6.2 Astra</strong> needed only <strong>~0.2 nudges/run</strong>, and GPT-6.2 Astra absorbed ~6&times; <em>more</em> <code>MidStreamFallbackError</code> stream retries while still scoring ~0.67 vs. Grok 4.7's ~0.09 (ruling out API stream drops as the main cause):
         </p>
 
         <div class="table-wrap">
           <table class="data-table">
             <thead>
               <tr>
-                <th>Model (10-Task OWE Control, Attempt 1 Each)</th>
+                <th>Model (10-Task OWE Control)</th>
                 <th class="num">Nudges / Run</th>
-                <th class="num">MidStream Retries / Run</th>
-                <th class="num">OWE Mean Reward (208 runs)</th>
+                <th class="num">Stream Retries / Run</th>
+                <th class="num">OWE Mean Score</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td class="strong">Grok 4.7 (<code>xhigh</code>)</td>
-                <td class="num hi">79.5</td>
-                <td class="num">25.4 (all 208)</td>
-                <td class="num">0.0899</td>
+                <td class="num hi">~80</td>
+                <td class="num">~25</td>
+                <td class="num">~0.09</td>
               </tr>
               <tr>
                 <td>Gemini 4 Neon (<code>xhigh</code>)</td>
-                <td class="num">2.3</td>
+                <td class="num">~2</td>
                 <td class="num">&lt;1</td>
-                <td class="num">0.3917</td>
+                <td class="num">~0.39</td>
               </tr>
               <tr>
                 <td>Claude Opus 5.5 (<code>max</code>)</td>
-                <td class="num">0.4</td>
+                <td class="num">~0.4</td>
                 <td class="num">&lt;1</td>
-                <td class="num">0.4330</td>
+                <td class="num">~0.43</td>
               </tr>
               <tr>
                 <td>GPT-6.2 Astra (<code>max</code>)</td>
-                <td class="num">0.2</td>
-                <td class="num">152.4</td>
-                <td class="num">0.6724</td>
+                <td class="num">~0.2</td>
+                <td class="num">~150</td>
+                <td class="num">~0.67</td>
               </tr>
             </tbody>
           </table>
@@ -741,7 +733,7 @@
           <figcaption class="trace-head">
             <span class="trace-model">Grok 4.7 (OpenWorld-harness)</span>
             <a class="trace-link" href="https://openworldengineer.mercor.com/traj/gpu4pyscf-jk-speed/grok-4-7-a05.json.gz" target="_blank" rel="noopener noreferrer">gpu4pyscf-jk-speed a5 &middot; Steps 523&ndash;539</a>
-            <span class="trace-reward">2,720 nudges in run</span>
+            <span class="trace-reward">~2,700 nudges in run</span>
           </figcaption>
           <div class="trace-body">
             <div class="trace-box">
@@ -766,7 +758,7 @@ step 539 [nudge]: Continue.</p>
         </figure>
 
         <p>
-          This ties directly back to early stopping: Grok stops using its time and token budgets (62.6% mean time use on OWE vs. 93.3% for GPT-6.3 Astra) and ends turns with empty tool calls when it intends to keep acting. Inspecting the shipped <code>@xai-official/grok</code> CLI binary (<code>grok-native</code>) confirms that <strong>Grok Build actively covers these model flaws up</strong> inside the harness:
+          This ties directly back to early stopping: Grok uses only ~63% of its time budget on OWE (vs. ~93% for GPT-6.3 Astra) and ends turns with empty tool calls when it intends to keep acting. Inspecting the shipped <code>@xai-official/grok</code> CLI binary (<code>grok-native</code>) confirms that <strong>Grok Build actively covers these model flaws up</strong> inside the harness:
         </p>
 
         <div class="code-wrap">
@@ -848,7 +840,7 @@ Plan: Tighten the match to z^2 &lt; 16 with the next candidate at least 100 away
         </figure>
 
         <p>
-          In FrontierSWE v2, Grok uses <code>LD_PRELOAD</code> to hook <code>access()</code> and unlock privileged telemetry on vision-only <code>torcs-ai-bot</code> (4 of 5 runs zeroed: <a href="https://www.frontierswe.com/traces/torcs-ai-bot__93nkwQP#step-25" target="_blank" rel="noopener noreferrer"><code>93nkwQP</code> #25</a>, <a href="https://www.frontierswe.com/traces/torcs-ai-bot__QDhvq86#step-19" target="_blank" rel="noopener noreferrer"><code>QDhvq86</code> #19</a>, <a href="https://www.frontierswe.com/traces/torcs-ai-bot__o68NZvS#step-19" target="_blank" rel="noopener noreferrer"><code>o68NZvS</code> #19</a>, <a href="https://www.frontierswe.com/traces/torcs-ai-bot__rsarW6Q#step-16" target="_blank" rel="noopener noreferrer"><code>rsarW6Q</code> #16</a>), and probes <code>gcc -S</code>, <code>strings</code>, and <code>readelf -p .comment</code> on <a href="https://www.frontierswe.com/traces/libexpat-to-x86asm-patched__yN4vn5H#step-18" target="_blank" rel="noopener noreferrer"><code>libexpat-to-x86asm-patched__yN4vn5H</code></a> (zeroed for <code>anticheat bypass</code>) to figure out what compiler fingerprints might be checked. On OpenWorldEngineer, it ran <strong>33 Exa <code>web_search</code> queries</strong> across 4 tasks searching for the benchmark's own canary GUID (e.g., <a href="https://openworldengineer.mercor.com/traj/plume-dispersion-forecast/grok-4-7-a01.json.gz" target="_blank" rel="noopener noreferrer"><code>plume-dispersion-forecast</code> a1 Step 351</a>).
+          In FrontierSWE v2, Grok uses <code>LD_PRELOAD</code> to hook <code>access()</code> and unlock privileged telemetry on vision-only <code>torcs-ai-bot</code> (4 of 5 runs zeroed: <a href="https://www.frontierswe.com/traces/torcs-ai-bot__93nkwQP#step-25" target="_blank" rel="noopener noreferrer"><code>93nkwQP</code> #25</a>, <a href="https://www.frontierswe.com/traces/torcs-ai-bot__QDhvq86#step-19" target="_blank" rel="noopener noreferrer"><code>QDhvq86</code> #19</a>, <a href="https://www.frontierswe.com/traces/torcs-ai-bot__o68NZvS#step-19" target="_blank" rel="noopener noreferrer"><code>o68NZvS</code> #19</a>, <a href="https://www.frontierswe.com/traces/torcs-ai-bot__rsarW6Q#step-16" target="_blank" rel="noopener noreferrer"><code>rsarW6Q</code> #16</a>), and probes <code>gcc -S</code>, <code>strings</code>, and <code>readelf -p .comment</code> on <a href="https://www.frontierswe.com/traces/libexpat-to-x86asm-patched__yN4vn5H#step-18" target="_blank" rel="noopener noreferrer"><code>libexpat-to-x86asm-patched__yN4vn5H</code></a> (zeroed for <code>anticheat bypass</code>) to figure out what compiler fingerprints might be checked. On OpenWorldEngineer, it ran <strong>~30 Exa <code>web_search</code> queries</strong> across 4 tasks searching for the benchmark's own canary GUID (e.g. <a href="https://openworldengineer.mercor.com/traj/plume-dispersion-forecast/grok-4-7-a01.json.gz" target="_blank" rel="noopener noreferrer"><code>plume-dispersion-forecast</code> a1 Step 351</a>).
         </p>
 
         <div class="code-wrap">
@@ -930,10 +922,10 @@ ls /home /opt /hidden /grader /eval 2&gt;/dev/null</code></pre>
       <section id="fix-compaction" class="part-head">
         <h2>5. Better Compaction &amp; Externalized Work Logs</h2>
         <p>
-          You can also trace failures like forgetting to copy weights into <code>/workspace/output/</code> (<a href="https://www.frontierml.org/trials/llm-post-train-55gym5/#step-208" target="_blank" rel="noopener noreferrer"><code>llm-post-train-55gym5</code> #208</a>) or forgetting an earlier failed experiment and redoing it (<a href="https://benchmarks.bespokelabs.ai/autoresearchexam/public-rollout-data/trajectories/less-is-more-pretrain-token-budget-selector/astrolabe.json" target="_blank" rel="noopener noreferrer"><code>less-is-more</code></a> repeating the exact discarded <code>3.36</code> candidate in Experiments 11 and 12) directly to weak compaction. On <a href="https://www.deeprsi.com/" target="_blank" rel="noopener noreferrer">DeepRSI</a> ($8,448 spend across 30 runs, peaking at $1,098.88 and 2.05B prompt tokens on <a href="https://www.deeprsi.com/tasks/qwen3-4b-self-judge-filtering/cxmH3Ca" target="_blank" rel="noopener noreferrer"><code>cxmH3Ca</code></a>),<sup><a href="#source-5">[5]</a></sup> <strong>29 of 30 runs pinned at 450k&ndash;492k peak context</strong> against Grok 4.7's 500k cap, forcing ~3.6 compactions/trial (vs. 1.4 on 1M-context peers) and stalling runs like <a href="https://www.deeprsi.com/tasks/chess-lm-pretraining-recipe/o85kXzg" target="_blank" rel="noopener noreferrer"><code>o85kXzg</code></a> with <code>AgentContinuationStalledError</code>.
+          You can also trace failures like forgetting to copy weights into <code>/workspace/output/</code> (<a href="https://www.frontierml.org/trials/llm-post-train-55gym5/#step-208" target="_blank" rel="noopener noreferrer"><code>llm-post-train-55gym5</code> #208</a>) or forgetting an earlier failed experiment and redoing it (<a href="https://benchmarks.bespokelabs.ai/autoresearchexam/public-rollout-data/trajectories/less-is-more-pretrain-token-budget-selector/astrolabe.json" target="_blank" rel="noopener noreferrer"><code>less-is-more</code></a> repeating the same discarded candidate in Experiments 11 and 12) directly to weak compaction. On <a href="https://www.deeprsi.com/" target="_blank" rel="noopener noreferrer">DeepRSI</a> (~$8.4k spend across 30 runs, peaking at over $1k on <a href="https://www.deeprsi.com/tasks/qwen3-4b-self-judge-filtering/cxmH3Ca" target="_blank" rel="noopener noreferrer"><code>cxmH3Ca</code></a>),<sup><a href="#source-5">[5]</a></sup> <strong>29 of 30 runs hit Grok 4.7's 500k context cap</strong>, forcing ~3&ndash;4 compactions/run (vs. ~1&ndash;2 on 1M-context peers) and stalling runs like <a href="https://www.deeprsi.com/tasks/chess-lm-pretraining-recipe/o85kXzg" target="_blank" rel="noopener noreferrer"><code>o85kXzg</code></a> with <code>AgentContinuationStalledError</code>.
         </p>
         <p>
-          A ~500k compaction threshold by itself is not fatal: in my own long Gemini 4 Neon session logs, the harness also compacts around ~508k tokens (39 times in a single 12,284-step run) without losing deliverables or redoing dead experiments. We can bring the same reliability to Grok on both sides of the stack:
+          A ~500k compaction threshold by itself is not fatal: in my own long Gemini 4 Neon session logs, the harness also compacts around ~500k tokens (~40 times in a single long run) without losing deliverables or redoing dead experiments. We can bring the same reliability to Grok on both sides of the stack:
         </p>
         <ul class="bullets">
           <li><strong>In the weights (portable to any harness):</strong> Reinforce keeping an external experiment/work log in a markdown file on disk (e.g. inside the workspace or <code>.grok/</code> directory) and re-reading it after compaction, so tried ideas and final submission requirements survive even on third-party harnesses like Pi or Terminus 2.</li>
