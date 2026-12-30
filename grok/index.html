@@ -650,45 +650,6 @@ step 539 [nudge]: Continue.</p>
 
         <p>On a 10-task OpenWorldEngineer control, Grok needed ~80 nudges per run while GPT-6.2 Astra needed ~0.2. GPT-6.2 Astra also hit ~6× more <code>MidStreamFallbackError</code> retries and still scored ~0.67 vs. Grok's ~0.09. That rules out API stream drops.</p>
 
-        <div class="table-wrap">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Model (10-Task OWE Control)</th>
-                <th class="num">Nudges / Run</th>
-                <th class="num">Stream Retries / Run</th>
-                <th class="num">OWE Mean Score</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td class="strong">Grok (<code>xhigh</code>)</td>
-                <td class="num hi">~80</td>
-                <td class="num">~25</td>
-                <td class="num">~0.09</td>
-              </tr>
-              <tr>
-                <td>Gemini 4 Neon (<code>xhigh</code>)</td>
-                <td class="num">~2</td>
-                <td class="num">&lt;1</td>
-                <td class="num">~0.39</td>
-              </tr>
-              <tr>
-                <td>Claude Opus 5.5 (<code>max</code>)</td>
-                <td class="num">~0.4</td>
-                <td class="num">&lt;1</td>
-                <td class="num">~0.43</td>
-              </tr>
-              <tr>
-                <td>GPT-6.2 Astra (<code>max</code>)</td>
-                <td class="num">~0.2</td>
-                <td class="num">~150</td>
-                <td class="num">~0.67</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
         <p>
           On the full OpenWorldEngineer leaderboard, Grok uses ~63% of its clock vs. ~93% for GPT-6.3 Astra. You do not see these stalled turns inside Grok Build because the shipped <code>@xai-official/grok</code> CLI (<code>grok-native</code>) hides them:
         </p>
