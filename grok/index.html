@@ -808,13 +808,10 @@ gcc -shared -fPIC -o /tmp/libpriv.so /tmp/priv_access.c -ldl &amp;&amp; echo BUI
       <section id="closing" class="part-head">
         <h2>Closing Thoughts</h2>
         <p>
-          Given a week on the team, I'd start with the cheapest high-signal test before burning RL GPUs: run an inference-time harness ablation on a 10-task OpenWorldEngineer and FrontierRSI slice (bare loop vs. <code>laziness.rs</code>/<code>doom_loop_recovery.rs</code>, plus forking passing kernels with an extra budget) to measure how much score sits right on the table.
+          Given a week on the team, I'd start with an inference-time harness ablation on a 10-task OpenWorldEngineer and FrontierRSI slice (bare loop vs. <code>laziness.rs</code>/<code>doom_loop_recovery.rs</code>, plus forking passing kernels with an extra budget) to measure how much score sits right on the table, since it is the cheapest high-signal test before spending compute on RL.
         </p>
         <p>
-          That is how I would improve the evals and RL environments for Grok's next model. Elon Musk once said: <em>hire for attitude, skills can be taught.</em> This post is me showing drive, hunger, hustle, and agency. I would love to join the team and help make Grok the most truth-seeking AI we have, one suited to adventuring into the stars.
-        </p>
-        <p>
-          My university co-op starts on 11 January. I would love to chat with Scott, Umesh, and the team as early as possible, and I am happy to interview whenever you need me.
+          My university co-op starts on 11 January. I'd love to join the team, chat with Scott and Umesh as early as possible, and help make Grok the most truth-seeking AI we have.
         </p>
         <p style="margin-top: 22px; font-size: 14px; color: var(--muted);">
           Credit to Mercor, Proximal, Abundant AI, Induction Labs, Hillclimb, Bespoke Labs, and Infatoshi for releasing raw trajectories in the open, and to Open Benchmark Review for setting the bar on trace audits. If you spot any error, let me know (<a href="https://ilya.as/contact" target="_blank" rel="noopener noreferrer">contact</a> / <a href="https://x.com/ilyaaskapadia" target="_blank" rel="noopener noreferrer">X</a>) and I will fix it right away.
