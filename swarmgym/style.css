@@ -735,6 +735,7 @@ h3, h4 { font-family: var(--serif); font-weight: 400; letter-spacing: 0; }
 }
 .oddish-table thead th:first-child { text-align: left; }
 .oddish-task-slug { font-family: var(--mono); font-size: 12px; font-weight: 500; color: var(--ink); }
+.oddish-task-slug:hover { text-decoration: underline !important; text-underline-offset: 3px; }
 .oddish-task-sub {
   display: inline-block;
   margin-top: 3px;

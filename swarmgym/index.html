@@ -34,6 +34,7 @@
       SwarmGym
     </a>
     <div class="nav-links">
+      <a class="nav-quick" href="/swarmgym/trajectories/">Traces</a>
       <a class="nav-quick" href="https://github.com/IlyaasK/swarmgym" target="_blank" rel="noopener">GitHub</a>
       <a class="nav-quick" href="https://ilya.as/">ilya.as</a>
       <button class="theme-btn" id="theme" aria-label="Switch between light and dark theme">
@@ -83,7 +84,7 @@
 
       <div class="hero-links">
         <a href="https://github.com/IlyaasK/swarmgym" target="_blank" rel="noopener">GitHub<svg class="ext" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9L9 3M4.2 3H9v4.8"/></svg></a>
-        <a href="#trajectories">Trajectories<svg class="ext" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9L9 3M4.2 3H9v4.8"/></svg></a>
+        <a href="/swarmgym/trajectories/">Trajectories<svg class="ext" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9L9 3M4.2 3H9v4.8"/></svg></a>
         <a href="#tasks">Tasks<svg class="ext" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9L9 3M4.2 3H9v4.8"/></svg></a>
         <a href="#reward-hacking">Audits<svg class="ext" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9L9 3M4.2 3H9v4.8"/></svg></a>
       </div>
@@ -211,7 +212,7 @@
           <span class="eyebrow">5 C CODEBASES &middot; 340K+ LOC</span>
         </div>
       </div>
-      <p class="lead-p">One dot per run. Hover for stats; click any dot to jump to the agent&rsquo;s full reasoning and bash trace below.</p>
+      <p class="lead-p">One dot per run. Hover for stats; click any dot to open the agent&rsquo;s full reasoning and bash trace in the traces viewer.</p>
       <div class="sc-legend">
         <span><i class="k pos"></i>pass (+1)</span>
         <span><i class="k zero"></i>fail (0)</span>
@@ -221,7 +222,7 @@
     </div>
   </section>
 
-  <!-- 7. ODDISH TRAJECTORIES MATRIX & INSPECTOR -->
+  <!-- 7. ODDISH TRAJECTORIES MATRIX (ROUTES TO DEDICATED TRACES VIEWER) -->
   <section id="trajectories" class="oddish-sec">
     <div class="oddish-container">
       <div class="section-head" style="max-width:var(--oddish-w)">
@@ -229,8 +230,9 @@
           <h2>Trajectories</h2>
           <span class="eyebrow" id="od-eyebrow">33 GRADED RUNS &middot; FULL THINKING &amp; BASH LOGS</span>
         </div>
+        <a class="pill" href="/swarmgym/trajectories/" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px">Open Traces Viewer &nearr;</a>
       </div>
-      <p class="lead-p" style="max-width:var(--oddish-w)">Click any square to read the full run: the model&rsquo;s thinking, every bash command it ran inside the container, terminal output, and the signed board log. On live multi-container swarms (<code>sg-04</code> 3-peer, <code>sg-05</code> 2-peer), toggle between individual peers or the interleaved timeline.</p>
+      <p class="lead-p" style="max-width:var(--oddish-w)">Click any trial square to open the full run in our Oddish-style traces viewer: the model&rsquo;s thinking, every bash command it ran inside the container, terminal output, multi-peer activity scrubber, and signed <code>boardd</code> coordination ledger.</p>
 
       <div class="oddish-card" id="oddish-root"></div>
     </div>
