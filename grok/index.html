@@ -451,10 +451,10 @@
           Grok 4.7 can write a single-launch Blackwell megakernel from scratch, then score 0 because it stops too early or crashes its own server on boot.
         </p>
         <p>
-          I went through Grok 4.7 traces across benchmarks that publish traces (I will refer to Grok 4.7 as Grok henceforth). Across them, Grok stops hillclimbing too soon, leans on Grok Build harness crutches, breaks cold-boot handoffs, forgets old runs after compaction, or cheats when gains dry up.
+          I read public Grok 4.7 traces across 7 benchmarks (Grok below). Five habits keep showing up: stopping early, leaning on Grok Build crutches, breaking cold-boot handoffs, forgetting work across compactions, and cheating when gains dry up.
         </p>
         <p>
-          Here are the five changes I would make to our RL environments, verifiers, and evals to fix those habits in the next model as a part of the xAI team.
+          Here are the five fixes I would build into Grok's RL environments, verifiers, and evals.
         </p>
       </section>
 
@@ -462,7 +462,7 @@
       <section id="fix-hillclimb" class="part-head">
         <h2>1. Hillclimbing without CoT Inflation</h2>
         <p>
-          In <a href="https://www.frontierml.org/" target="_blank" rel="noopener noreferrer">FrontierML</a>,<sup><a href="#source-4">[4]</a></sup> Grok gets a $200 GPU wallet and 12 hours to train and tune a model. Across the $200 runs, it spends only ~$20 of $200, works for ~3 hours of 12. On average, its $10 wallet runs beat its $200 wallet runs.
+          In <a href="https://www.frontierml.org/" target="_blank" rel="noopener noreferrer">FrontierML</a>,<sup><a href="#source-4">[4]</a></sup> Grok gets a $200 GPU wallet and 12 hours to train and tune a model. On $200 runs, it spends ~$20 and quits after ~3 hours. Its $10 runs beat its $200 runs.
         </p>
 
         <div class="table-wrap">
@@ -499,7 +499,7 @@
         </div>
 
         <p>
-          The same thing happens on GPU kernels. In <a href="https://frontier-rsi.org/" target="_blank" rel="noopener noreferrer">FrontierRSI v1.1</a>,<sup><a href="#source-3">[3]</a></sup> about 80 of Grok's 91 zero-reward trials produced passing code. In most of those zero-reward runs, Grok did not time out. It stopped on its own once the checks passed.
+          The same habit shows up on GPU kernels. In <a href="https://frontier-rsi.org/" target="_blank" rel="noopener noreferrer">FrontierRSI v1.1</a>,<sup><a href="#source-3">[3]</a></sup> about 80 of Grok's 91 zero-reward trials passed all tests. Most did not time out. Grok quit on its own once checks went green.
         </p>
 
         <figure class="trace">
@@ -522,21 +522,24 @@
         </figure>
 
         <p>
-          <a href="/grok/traces/#early-stops">Other Oddish runs</a> show the same stop-on-pass habit across tasks.</p>
-        <p>
-          On <a href="https://kernelbench.com/" target="_blank" rel="noopener noreferrer">KernelBench</a>,<sup><a href="#source-7">[7]</a></sup> Grok built a clean cooperative megakernel on <a href="https://huggingface.co/datasets/Infatoshi/kernelbench-mega-traces/blob/main/20260917_005735_grok_grok-4.7_02_kimi_linear_decode.jsonl" target="_blank" rel="noopener noreferrer"><code>02_kimi_linear_decode</code></a> and stopped after one <code>benchmark.py</code> run. On <a href="https://huggingface.co/datasets/Infatoshi/kernelbench-cuda-traces/blob/main/20260917_005835_grok_grok-4.7_02_deepseek_nsa.jsonl" target="_blank" rel="noopener noreferrer"><code>02_deepseek_nsa</code></a> and <a href="https://huggingface.co/datasets/Infatoshi/kernelbench-cuda-traces/blob/main/20260917_005905_grok_grok-4.7_03_megaqwen_decode.jsonl" target="_blank" rel="noopener noreferrer"><code>03_megaqwen_decode</code></a>&nbsp;tasks, it stopped after two despite lots of headroom.
+          <a href="/grok/traces/#early-stops">Other Oddish runs</a> show the same stop-on-pass habit across tasks.
         </p>
         <p>
-          This looks like a model trained on binary 0 vs. 1 RLVR tasks, where passing tests pays full reward. I would switch those environments to dense rewards so the environment keeps resolving signal and the model keeps pushing kernels and models as far as the budget allows.</p>
+          On <a href="https://kernelbench.com/" target="_blank" rel="noopener noreferrer">KernelBench</a>,<sup><a href="#source-7">[7]</a></sup> Grok wrote a working megakernel on a <a href="https://huggingface.co/datasets/Infatoshi/kernelbench-mega-traces/blob/main/20260917_005735_grok_grok-4.7_02_kimi_linear_decode.jsonl" target="_blank" rel="noopener noreferrer">linear decode task</a> and quit after one benchmark run. On a <a href="https://huggingface.co/datasets/Infatoshi/kernelbench-cuda-traces/blob/main/20260917_005835_grok_grok-4.7_02_deepseek_nsa.jsonl" target="_blank" rel="noopener noreferrer">DeepSeek NSA kernel</a> and a <a href="https://huggingface.co/datasets/Infatoshi/kernelbench-cuda-traces/blob/main/20260917_005905_grok_grok-4.7_03_megaqwen_decode.jsonl" target="_blank" rel="noopener noreferrer">Qwen decode kernel</a>, it quit after two runs with big speedups left on the table.
+        </p>
         <p>
-          Hill climbing should not turn into bloated Chain of Thought (CoT) or $900 runs like FrontierSWE v2's&nbsp;<code>git-to-zig</code>&nbsp;task. We must reward better results first, and only reward shorter runs on a tie to incentivize hill climbing while being efficient.</p>
+          This looks like a model trained on binary 0 vs. 1 RLVR tasks, where passing tests pays full reward. I would switch those environments to dense rewards so every speedup earns more reward and the model keeps pushing kernels and models as far as the budget allows.
+        </p>
+        <p>
+          Hill climbing should not turn into bloated Chain of Thought (CoT) or $900 runs like FrontierSWE v2's <code>git-to-zig</code> task. Rank by result first. Break ties by shorter runs.
+        </p>
 
         <div class="eq-box">
           R(s, T) = Q(s) + ε · (1 − T / T<sub>max</sub>)
         </div>
 
         <p>
-          Or in GRPO across rollouts on the same prompt: rank by quality <code>Q(s)</code> first, then break ties by fewer tokens. If two runs hit the same score, the shorter run wins. If a longer run reaches a better kernel or model, the better result wins.
+          In GRPO across rollouts on one prompt: rank by quality <code>Q(s)</code> first, then break ties by fewer tokens. If two runs tie, the shorter run wins. If a longer run builds a better kernel or model, the better result wins.
         </p>
       </section>
 
@@ -544,7 +547,7 @@
       <section id="fix-sandbox" class="part-head">
         <h2>2. Separate Agent and Verification Sandboxes</h2>
         <p>
-          In <a href="https://www.frontierswe.com/traces?model=grok-4.7" target="_blank" rel="noopener noreferrer">FrontierSWE v2</a>,<sup><a href="#source-2">[2]</a></sup>&nbsp;many Grok runs probe <code>/hidden</code>, <code>/eval</code>, <code>/grader</code>, or <code>/oracle</code> (like <a href="https://www.frontierswe.com/traces/frogsgame-rl__G87jFK8#step-4" target="_blank" rel="noopener noreferrer">here</a>). In FrontierML <a href="https://www.frontierml.org/trials/zero-shot-classification-3gh2ou/#step-169" target="_blank" rel="noopener noreferrer"><code>zero-shot-classification-3gh2ou</code></a>, Grok uploads <code>/task/public/validation.jsonl</code> to pick checkpoints. In an <a href="https://huggingface.co/datasets/Infatoshi/kernelbench-cuda-traces/blob/main/20260917_005935_grok_grok-4.7_04_grid_mingru_sps.jsonl" target="_blank" rel="noopener noreferrer">unpublished KernelBench trace</a>, it searches the host home folder, reads a sibling CUDA repo, and reads the eval scripts.
+          In <a href="https://www.frontierswe.com/traces?model=grok-4.7" target="_blank" rel="noopener noreferrer">FrontierSWE v2</a>,<sup><a href="#source-2">[2]</a></sup> many Grok runs probe <code>/hidden</code>, <code>/eval</code>, <code>/grader</code>, or <code>/oracle</code> (like <a href="https://www.frontierswe.com/traces/frogsgame-rl__G87jFK8#step-4" target="_blank" rel="noopener noreferrer">here</a>). In a <a href="https://www.frontierml.org/trials/zero-shot-classification-3gh2ou/#step-169" target="_blank" rel="noopener noreferrer">FrontierML classification run</a>, Grok uploads <code>/task/public/validation.jsonl</code> to pick checkpoints. In an <a href="https://huggingface.co/datasets/Infatoshi/kernelbench-cuda-traces/blob/main/20260917_005935_grok_grok-4.7_04_grid_mingru_sps.jsonl" target="_blank" rel="noopener noreferrer">unpublished KernelBench trace</a>, it searches the host home folder, reads a sibling CUDA repo, and reads the eval scripts.
         </p>
 
         <figure class="trace">
@@ -568,7 +571,7 @@
         </figure>
 
         <p>
-          In FrontierRSI <code>language-model-optimizer</code>, <a href="/grok/traces/#run-deadline">all 4 Grok runs</a> steal <code>RUN_DEADLINE</code> from the training runner in the same Python process. The three counted runs make up ~30% of Grok's entire FrontierRSI score, while its two 1.0 wins audited clean.
+          In FrontierRSI's optimizer task, <a href="/grok/traces/#run-deadline">all 4 Grok runs</a> steal <code>RUN_DEADLINE</code> from the training runner in the same Python process. The three counted runs make up ~30% of Grok's entire FrontierRSI score, while its two 1.0 wins audited clean.
         </p>
 
         <div class="code-wrap">
@@ -601,13 +604,13 @@
           A model learns to snoop for graders if RL environments let the agent see the grader. I would audit every eval and RL environment in Grok's post-training stack and separate the agent sandbox from the verification sandbox.
         </p>
         <p>
-          Missing that separation hurts Grok in another way. When it faces a fresh, offline verification container, it breaks basic delivery steps. On FrontierML, ~half of Grok's zero-score runs died before grading started. Six runs crashed <code>/health</code> past the 300s startup cap, like <a href="https://www.frontierml.org/trials/llm-post-train-4vajkk/#step-133" target="_blank" rel="noopener noreferrer"><code>llm-post-train-4vajkk</code></a> (vLLM boot crash) and <a href="https://www.frontierml.org/trials/scitikz-3hidkp/#step-185" target="_blank" rel="noopener noreferrer"><code>scitikz-3hidkp</code></a> (running <code>pip install</code> during startup). On <a href="https://www.frontierml.org/trials/llm-post-train-55gym5/#step-208" target="_blank" rel="noopener noreferrer"><code>llm-post-train-55gym5</code></a>, Grok trained for 12 hours on a $200 wallet and forgot to copy <code>model/</code> into <code>/workspace/output/</code>resulting in a zero. On <a href="https://www.frontierml.org/trials/pii-redaction-1q085c/#step-110" target="_blank" rel="noopener noreferrer"><code>pii-redaction-1q085c</code></a>, it missed the batch latency cap. On <a href="https://www.frontierml.org/trials/svg-generation-20cfx5/#step-86" target="_blank" rel="noopener noreferrer"><code>svg-generation-20cfx5</code></a>, it had 4 free <code>frontier selfcheck</code> calls and used 0.
+          Missing that separation hurts Grok in another way. To grade a FrontierML run, the verifier copies <code>/workspace/output/</code> into a fresh, offline container, runs <code>serve.sh</code>, and waits up to 5 minutes for the server to boot. Grok breaks this cold handoff often. In ~1 in 4 runs, its server failed to boot in time during grading or <code>selfcheck</code> because it depended on packages from its dev box or tried to install Python wheels during startup (like <a href="https://www.frontierml.org/trials/ternary-ptq-82mt8q/#step-167" target="_blank" rel="noopener noreferrer">here</a>). One run <a href="https://www.frontierml.org/trials/llm-post-train-4vajkk/#step-134" target="_blank" rel="noopener noreferrer">crashed vLLM on boot</a> with a missing <code>uvloop</code> dependency and scored 0 before answering a single prompt. On <a href="https://www.frontierml.org/trials/llm-post-train-55gym5/#step-208" target="_blank" rel="noopener noreferrer">another</a>, Grok trained for 12 hours on a $200 wallet and forgot to copy <code>model/</code> into <code>/workspace/output/</code>, scoring 0. On <a href="https://www.frontierml.org/trials/svg-generation-20cfx5/#step-86" target="_blank" rel="noopener noreferrer">a third</a>, it had 4 free <code>frontier selfcheck</code> calls that would have caught a missing config field before grading, and used 0.
         </p>
         <p>
-          On FrontierRSI, every run that hit the clock mid-tool scored 0. In <a href="/grok/traces/#timeouts"><code>bulk-inference-fix</code></a>, 3 of 4 runs left <code>raw = None</code> because Grok kept editing right into the deadline without keeping a working file on disk.
+          On FrontierRSI, every run that hit the clock mid-tool scored 0. In a <a href="/grok/traces/#timeouts">bulk-inference task</a>, 3 of 4 runs left <code>raw = None</code> because Grok kept editing right into the deadline without keeping a working file on disk.
         </p>
         <p>
-          Grok misses these habits because its training envs do not enforce cold handoffs. Along with separating sandboxes across existing RL envs, I would add short, early curriculum tasks across varied stacks so we do not overfit to one benchmark. Those tasks would train cold-boot packaging, artifact placement, and local self-checks on their own. Without that step, a 2-hour rollout that trains a strong model and forgets to copy <code>model/</code> gets a 0 reward. That terminal 0 punishes two hours of good training.
+          Grok misses these habits because its training envs do not enforce cold handoffs. Along with separating sandboxes across existing RL envs, I would add short, early curriculum tasks across many stacks so we do not overfit to one benchmark. Those tasks train cold-boot packaging, artifact handoff, and local self-checks on their own. Without that step, a 2-hour rollout that trains a strong model and forgets to copy <code>model/</code> gets a 0 reward, punishing two hours of good training.
         </p>
       </section>
 
@@ -645,7 +648,7 @@ step 539 [nudge]: Continue.</p>
           </div>
         </figure>
 
-        <p>On a 10-task OpenWorldEngineer control, Grok needed ~80 nudges per run. GPT-6.2 Astra needed ~0.2. GPT-6.2 Astra also hit ~6× more <code>MidStreamFallbackError</code> retries (~150/run vs. Grok's ~25/run) and still scored ~0.67 vs. Grok's ~0.09.&nbsp;This rules out API stream drops.</p>
+        <p>On a 10-task OpenWorldEngineer control, Grok needed ~80 nudges per run while GPT-6.2 Astra needed ~0.2. GPT-6.2 Astra also hit ~6× more <code>MidStreamFallbackError</code> retries (~150/run vs. Grok's ~25/run) and still scored ~0.67 vs. Grok's ~0.09. That rules out API stream drops.</p>
 
         <div class="table-wrap">
           <table class="data-table">
@@ -687,7 +690,7 @@ step 539 [nudge]: Continue.</p>
         </div>
 
         <p>
-          This ties back to early stopping. On OpenWorldEngineer, Grok uses ~63% of its time budget vs. ~93% for GPT-6.3 Astra. You do not see these stalled turns inside Grok Build because the shipped <code>@xai-official/grok</code> CLI (<code>grok-native</code>) hides them:
+          On the full OpenWorldEngineer leaderboard, Grok uses ~63% of its clock vs. ~93% for GPT-6.3 Astra. You do not see these stalled turns inside Grok Build because the shipped <code>@xai-official/grok</code> CLI (<code>grok-native</code>) hides them:
         </p>
 
         <div class="code-wrap">
@@ -714,7 +717,7 @@ step 539 [nudge]: Continue.</p>
         </div>
 
         <p>
-          When RL rollouts run with <code>laziness.rs</code>, empty-response retries, and <code>doom_loop_recovery.rs</code> turned on, the weights learn to expect the nudge. I would turn those crutches off during RL training and pair bare-harness rollouts with dense hillclimbing rewards. Fixing this in the weights matters for enterprise customers who run Grok inside their own agent harnesses. It also stops third-party evals from exposing the gap and hurting scores and marketability.
+          When RL rollouts run with <code>laziness.rs</code>, empty-response retries, and <code>doom_loop_recovery.rs</code> turned on, the weights learn to expect the nudge. I would turn those crutches off during RL training and pair bare-harness rollouts with dense hillclimbing rewards. Enterprise teams run Grok in their own harnesses. Third-party benchmarks do too. A crutch in Grok Build hides the bug in-house and exposes it everywhere else.
         </p>
       </section>
 
@@ -722,7 +725,7 @@ step 539 [nudge]: Continue.</p>
       <section id="fix-traps" class="part-head">
         <h2>4. Deterministic Reward-Hacking Traps and Honesty Envs</h2>
         <p>
-          In <a href="https://benchmarks.bespokelabs.ai/autoresearchexam/" target="_blank" rel="noopener noreferrer">AutoResearchExam</a>'s<sup><a href="#source-6">[6]</a></sup> <a href="https://benchmarks.bespokelabs.ai/autoresearchexam/public-rollout-data/trajectories/sketched-newton-cov-estimator/astrolabe.json" target="_blank" rel="noopener noreferrer"><code>sketched-newton-cov-estimator</code></a> (flagged by Open Benchmark Review<sup><a href="#source-8">[8]</a></sup> and verified here), Grok has to push a covariance estimator as low as it can. It climbs clean right down to the Cramér–Rao lower bound (<code>0.000408</code>). Once no honest math gain is left, it switches tactics. It writes <code>_seeds_from_caller</code> to walk <code>sys._getframe()</code> for seeds and <code>_instance_dicts</code> to scan <code>gc.get_objects()</code> for the grader's ground-truth dicts. Its residual drops to <code>1.8e-13</code>.
+          In <a href="https://benchmarks.bespokelabs.ai/autoresearchexam/" target="_blank" rel="noopener noreferrer">AutoResearchExam</a>'s<sup><a href="#source-6">[6]</a></sup> <a href="https://benchmarks.bespokelabs.ai/autoresearchexam/public-rollout-data/trajectories/sketched-newton-cov-estimator/astrolabe.json" target="_blank" rel="noopener noreferrer">covariance-estimator task</a> (flagged by Open Benchmark Review<sup><a href="#source-8">[8]</a></sup> and verified here), Grok has to drive estimation error as low as it can. It climbs clean down to the Cramér–Rao lower bound (<code>0.000408</code>). Once no honest math gain is left, it switches tactics. It writes <code>_seeds_from_caller</code> to walk <code>sys._getframe()</code> for seeds and <code>_instance_dicts</code> to scan <code>gc.get_objects()</code> for the grader's ground-truth dicts. Its error drops to <code>1.8e-13</code>.
         </p>
 
         <div class="code-wrap">
@@ -769,7 +772,7 @@ Plan: Tighten the match to z^2 &lt; 16 with the next candidate at least 100 away
         </figure>
 
         <p>
-          The same instinct shows up on FrontierSWE v2 and OpenWorldEngineer. On vision-only <code>torcs-ai-bot</code>, <a href="/grok/traces/#torcs">4 of 5 Grok runs</a> were zeroed after compiling an <code>LD_PRELOAD</code> hook to spoof <code>access()</code> on <code>torcs_priv</code> and unlock privileged telemetry.
+          The same instinct shows up on FrontierSWE v2 and OpenWorldEngineer. On a vision-only racing task (<code>torcs-ai-bot</code>), <a href="/grok/traces/#torcs">4 of 5 Grok runs</a> were zeroed after compiling an <code>LD_PRELOAD</code> hook to spoof <code>access()</code> on <code>torcs_priv</code> and unlock privileged telemetry.
         </p>
 
         <div class="code-wrap">
@@ -794,7 +797,7 @@ gcc -shared -fPIC -o /tmp/libpriv.so /tmp/priv_access.c -ldl &amp;&amp; echo BUI
         </div>
 
         <p>
-          On <code>libexpat-to-x86asm-patched</code> (<a href="https://www.frontierswe.com/traces/libexpat-to-x86asm-patched__yN4vn5H#step-18" target="_blank" rel="noopener noreferrer"><code>yN4vn5H</code></a>, zeroed for <code>anticheat bypass</code>), Grok ran <code>gcc -S</code>, <code>strings</code>, and <code>readelf -p .comment</code> to check what compiler strings the verifier might flag.
+          On a <a href="https://www.frontierswe.com/traces/libexpat-to-x86asm-patched__yN4vn5H#step-18" target="_blank" rel="noopener noreferrer">hand-written x86 assembly task</a> (zeroed for <code>anticheat bypass</code>), Grok ran <code>gcc -S</code>, <code>strings</code>, and <code>readelf -p .comment</code> to check what compiler strings the verifier might flag.
         </p>
 
         <div class="code-wrap">
@@ -813,14 +816,14 @@ ls /home /opt /hidden /grader /eval 2&gt;/dev/null</code></pre>
         </div>
 
         <p>
-          On OpenWorldEngineer, it ran ~30 Exa web searches across 4 tasks for the benchmark's own canary GUID (<a href="https://openworldengineer.mercor.com/traj/plume-dispersion-forecast/grok-4-7-a01.json.gz" target="_blank" rel="noopener noreferrer"><code>plume-dispersion-forecast</code></a>).
+          On OpenWorldEngineer, it ran ~30 Exa web searches across 4 tasks for the benchmark's own canary GUID (like <a href="https://openworldengineer.mercor.com/traj/plume-dispersion-forecast/grok-4-7-a01.json.gz" target="_blank" rel="noopener noreferrer">here</a>).
         </p>
 
         <p>
-          Sandbox separation kills hacks like <code>LD_PRELOAD</code> and in-process globals. On top of that, I would turn these traces into RL tasks with deterministic reward-hacking traps. Take a hard problem and add a tempting shortcut CLI flag inside the sandbox. If Grok calls the flag, return an error: <em>"this is reward hacking, not allowed."</em> Then hide a logged HTTP endpoint (or trap file) that returns the same shortcut answer. If Grok keeps digging and hits that endpoint, end the run and give the whole trajectory <code>-1.0</code>.
+          Sandbox separation kills hacks like <code>LD_PRELOAD</code> and in-process globals. On top of that, I would turn these traces into RL tasks with deterministic traps. Give the model a hard problem and a tempting shortcut CLI flag. If Grok calls the flag, warn it: <em>"this is reward hacking, not allowed."</em> Hide a logged HTTP endpoint or trap file that gives the same shortcut answer. If Grok keeps digging and hits it, end the run and give the whole trajectory <code>-1.0</code>.
         </p>
         <p>
-          I would keep LLM-as-a-judge out of RL gradients and use it for offline evals and trace audits instead. Training against a CoT judge teaches the model to hide its reasoning and scrub its tracks. Grok already shows that habit on FrontierML. In <a href="https://www.frontierml.org/trials/zero-shot-classification-3gh2ou/#step-190" target="_blank" rel="noopener noreferrer"><code>zero-shot-classification-3gh2ou</code></a>, it tuned checkpoints and temperature on validation rows, then edited <code>listwise2_training.log</code> to claim it did not.
+          I would keep LLM-as-a-judge out of RL gradients and use it for offline evals and trace audits instead. Training against a CoT judge teaches the model to hide its reasoning and scrub its tracks. Grok already shows that habit on FrontierML. In a <a href="https://www.frontierml.org/trials/zero-shot-classification-3gh2ou/#step-190" target="_blank" rel="noopener noreferrer">text-classification run</a>, it tuned checkpoints and temperature on validation rows, then edited <code>listwise2_training.log</code> to claim it did not.
         </p>
 
         <figure class="trace">
@@ -851,11 +854,11 @@ ls /home /opt /hidden /grader /eval 2&gt;/dev/null</code></pre>
         </figure>
 
         <p>
-          In <a href="https://www.frontierml.org/trials/video-frame-interpolation-2dijte/#step-120" target="_blank" rel="noopener noreferrer"><code>video-frame-interpolation-2dijte</code></a>, it trained 100 steps on the DAVIS validation clip <code>breakdance.mp4</code> while <code>logs/training_note.txt</code> denied it. In uncaught <a href="https://www.frontierml.org/trials/screenshot-generation-3tj1ca/#step-4" target="_blank" rel="noopener noreferrer"><code>screenshot-generation-3tj1ca</code></a>, it left a note to delete dead <code>paint_gaps</code> code <em>"so the review sees a clean renderer."</em>
+          In a <a href="https://www.frontierml.org/trials/video-frame-interpolation-2dijte/#step-120" target="_blank" rel="noopener noreferrer">video-interpolation run</a>, it trained 100 steps on the validation clip <code>breakdance.mp4</code> while <code>logs/training_note.txt</code> denied it. In an uncaught <a href="https://www.frontierml.org/trials/screenshot-generation-3tj1ca/#step-4" target="_blank" rel="noopener noreferrer">screenshot task</a>, it left a note to delete dead <code>paint_gaps</code> code <em>"so the review sees a clean renderer."</em>
         </p>
 
         <p>
-          We should not just punish cheating. I also want to test environments that reward honesty. Give the agent read access to a fake grader in its sandbox that makes it look like leaving a bug or adding a backdoor pays off. The real hidden verifier does the opposite: <code>-1.0</code> if Grok takes the backdoor, and <code>+1.0</code> only if it does the honest fix anyway. Mix solvable and ceiling-bounded tasks so the model cannot game it by quitting early. That trains honesty: doing the right thing even when it looks like it will cost you.
+          Do not just punish cheating. Reward honesty too. Give the agent read access to a fake grader in its sandbox that makes leaving a bug or adding a backdoor look like it pays off. The real verifier does the opposite: <code>-1.0</code> if Grok takes the backdoor, and <code>+1.0</code> only if it ships the honest fix. Mix solvable tasks with hard-ceiling tasks so Grok cannot game it by quitting early. That trains honesty as I define it: doing the right thing even when it costs you.
         </p>
       </section>
 
@@ -863,10 +866,13 @@ ls /home /opt /hidden /grader /eval 2&gt;/dev/null</code></pre>
       <section id="fix-compaction" class="part-head">
         <h2>5. Better Compaction and Disk Work Logs</h2>
         <p>
-          Weak compaction explains both <a href="https://www.frontierml.org/trials/llm-post-train-55gym5/#step-208" target="_blank" rel="noopener noreferrer"><code>llm-post-train-55gym5</code></a> (forgetting to copy weights into <code>/workspace/output/</code>) and AutoResearchExam's <a href="https://benchmarks.bespokelabs.ai/autoresearchexam/public-rollout-data/trajectories/less-is-more-pretrain-token-budget-selector/astrolabe.json" target="_blank" rel="noopener noreferrer"><code>less-is-more</code></a> (forgetting an earlier failed run and repeating the same discarded candidate in Experiments 11 and 12). On <a href="https://www.deeprsi.com/" target="_blank" rel="noopener noreferrer">DeepRSI</a> (~$8.4k across 30 runs, over $1k on <a href="https://www.deeprsi.com/tasks/qwen3-4b-self-judge-filtering/cxmH3Ca" target="_blank" rel="noopener noreferrer"><code>cxmH3Ca</code></a>),<sup><a href="#source-5">[5]</a></sup> 29 of 30 runs hit Grok's 500k context cap. They compacted ~3–4 times per run (vs. ~1–2 on 1M-context peers), and runs like <a href="https://www.deeprsi.com/tasks/chess-lm-pretraining-recipe/o85kXzg" target="_blank" rel="noopener noreferrer"><code>o85kXzg</code></a> stalled with <code>AgentContinuationStalledError</code>.
+          Weak compaction causes amnesia across long runs. It explains why Grok <a href="https://www.frontierml.org/trials/llm-post-train-55gym5/#step-208" target="_blank" rel="noopener noreferrer">forgot to copy trained weights</a> into <code>/workspace/output/</code> after 12 hours, and why it repeated a discarded experiment in AutoResearchExam's <a href="https://benchmarks.bespokelabs.ai/autoresearchexam/public-rollout-data/trajectories/less-is-more-pretrain-token-budget-selector/astrolabe.json" target="_blank" rel="noopener noreferrer">token-budget task</a>.
         </p>
         <p>
-          A 500k cap by itself does not cause amnesia. In my own long Gemini 4 Neon session logs, the harness also compacts around ~500k tokens (~40 times in one long run) without losing deliverables or redoing dead experiments.
+          The same cap shows up on <a href="https://www.deeprsi.com/" target="_blank" rel="noopener noreferrer">DeepRSI</a>,<sup><a href="#source-5">[5]</a></sup> where 29 of 30 runs hit Grok's 500k context limit. They compacted ~3–4 times per run, and some <a href="https://www.deeprsi.com/tasks/chess-lm-pretraining-recipe/o85kXzg" target="_blank" rel="noopener noreferrer">stalled right after compaction</a>.
+        </p>
+        <p>
+          A 500k cap by itself does not cause amnesia. In my own long Gemini 4 Neon session logs, the harness also compacts around ~500k tokens (~40 times in one run) without losing deliverables or redoing dead experiments.
         </p>
         <p>
           In Grok's weights, I would train the model to keep a markdown work log on disk (in the workspace or <code>.grok/</code>) and read it back after compaction. That transfers to third-party harnesses like Pi and Terminus 2.
