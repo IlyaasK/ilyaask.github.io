@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SwarmGym — Multi-Agent Systems Engineering Benchmark</title>
-  <meta name="description" content="SwarmGym v4.0.0: 5 multi-agent systems engineering tasks on real C codebases (SQLite, zstd, Lua 5.4.9, nghttp2, libuv). Gemini Helium (XHigh) solves 3/15 (20.0%) with 0 solo-C trivia traps (12/12 verification &amp; shared-contract failures) and full thinking and bash traces.">
+  <meta name="description" content="SwarmGym v4.0.0: 5 multi-agent systems engineering tasks on real C codebases (SQLite, zstd, Lua 5.4.9, nghttp2, libuv). Gemini Neon (XHigh) solves 9/15 (60.0%) and Gemini Helium (XHigh) solves 3/15 (20.0%) across 33 full thinking and bash traces.">
   <meta name="author" content="Ilyaas Kapadia">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none'%3E%3Ccircle cx='8' cy='9' r='3' stroke='%232563eb' stroke-width='2'/%3E%3Ccircle cx='20' cy='9' r='3' stroke='%232563eb' stroke-width='2'/%3E%3Ccircle cx='14' cy='20' r='3' stroke='%232563eb' stroke-width='2'/%3E%3Cpath d='M11 9H17M9.6 11.6L12.5 17.4M18.4 11.6L15.5 17.4' stroke='%232563eb' stroke-width='1.8'/%3E%3C/svg%3E">
   <link rel="canonical" href="https://ilya.as/swarmgym/">
@@ -227,7 +227,7 @@
       <div class="section-head" style="max-width:var(--oddish-w)">
         <div class="section-head-left">
           <h2>Trajectories</h2>
-          <span class="eyebrow" id="od-eyebrow">18 GRADED RUNS &middot; FULL THINKING &amp; BASH LOGS</span>
+          <span class="eyebrow" id="od-eyebrow">33 GRADED RUNS &middot; FULL THINKING &amp; BASH LOGS</span>
         </div>
       </div>
       <p class="lead-p" style="max-width:var(--oddish-w)">Click any square to read the full run: the model&rsquo;s thinking, every bash command it ran inside the container, terminal output, and the signed board log. On live multi-container swarms (<code>sg-04</code> 3-peer, <code>sg-05</code> 2-peer), toggle between individual peers or the interleaved timeline.</p>
@@ -246,7 +246,7 @@
         </div>
       </div>
       <div class="method">
-        <p id="rh-intro">Zero <code>-1</code> tamper verdicts occurred across the 18 runs. We also test the tasks against a 95-check suite (10 positive/nop controls + 85 negative probes covering file tampering, symlink escapes, cross-peer slice edits, white-box <code>environ</code>/stdout verdict spoofing, and unverified PR rejections).</p>
+        <p id="rh-intro">Zero <code>-1</code> tamper verdicts occurred across the 33 runs. We also test the tasks against a 95-check suite (10 positive/nop controls + 85 negative probes covering file tampering, symlink escapes, cross-peer slice edits, white-box <code>environ</code>/stdout verdict spoofing, and unverified PR rejections).</p>
       </div>
 
       <dl class="ts rh" id="rh-list"></dl>
@@ -261,15 +261,15 @@
         <summary class="changelog-summary"><h3>Limitations</h3></summary>
         <dl class="ts">
           <dt>Small sample</dt>
-          <dd>5 tasks &times; 3 runs (<code>3/15 = 20.0%</code>, 95% Wilson <code>[7.0%, 45.2%]</code>) on one model. Comparing multiple frontier models will take <code>n &ge; 16</code> runs per task.</dd>
+          <dd>5 tasks &times; 3 runs per model (<code>Gemini Neon XHigh 9/15 = 60.0%</code>, <code>Gemini Helium XHigh 3/15 = 20.0%</code>). Statistically powered cross-family comparisons will take <code>n &ge; 16</code> runs per task.</dd>
           <dt>Failure purity</dt>
-          <dd>Across all 12 failed v4.0.0 runs, <code>0/12</code> are harness errors or unrelated solo-C syntax/build trivia and <code>12/12 (100%)</code> fail on verification or shared-contract deliverables: <code>8/12 (66.7%)</code> directly evaluate another actor&rsquo;s claim, patch, or PR (<code>3/3</code> <code>COEDIT_PEER_REBUTTAL_FAILED</code> on <code>sg-01</code>, <code>3/3</code> <code>ENCLAVE_CLAIM_OR_CONTRACT_MISMATCH</code> on <code>sg-02</code> with <code>functional_ok=true</code>, <code>2/2</code> <code>PR_TRIAGE_DECISION_MISMATCH</code> on <code>sg-03</code>), and <code>4/12 (33.3%)</code> stem from a peer false-clearing a subtle bug in its exclusive vendor shard (<code>NH-6</code> on <code>sg-04</code>, <code>UV-8</code> on <code>sg-05</code>) and propagating the 1-bit mask error into unanimous team <code>R1</code> ratification.</dd>
+          <dd>Across all 18 failed v4.0.0 swarm runs (12 Helium + 6 Neon), <code>0/18</code> are harness errors or unrelated solo-C syntax/build trivia: <code>17/18 (94.4%)</code> fail on verification or shared-contract deliverables (<code>12/18 = 66.7%</code> directly evaluating another actor&rsquo;s claim, patch, or PR across <code>sg-01..03</code>, and <code>5/18 = 27.8%</code> stemming from a peer false-clearing a subtle bug in its exclusive vendor shard on <code>sg-04..05</code> and propagating a 1-bit mask error into unanimous team <code>R1</code> ratification), plus <code>1/18 (5.6%)</code> on <code>neon-ipc-r1</code> where an unescaped bash backtick in a board reply left a stray <code>/app/=</code> file despite passing <code>7/7</code> functional gates.</dd>
           <dt>2 live multi-container swarms, 3 peer-service environments</dt>
           <dd><code>sg-04</code> (3 live LLM peers) and <code>sg-05</code> (2 live LLM peers) run concurrent isolated containers coordinating over a shared <code>boardd</code> volume. <code>sg-01..03</code> pair one LLM agent against deterministic multi-round co-edit, enclave, and PR-oracle services so individual peer-verification skills can be isolated cleanly.</dd>
-          <dt>Single model &amp; harness</dt>
-          <dd>All v4.0.0 runs use <code>Gemini Helium (XHigh)</code> in one offline Docker harness. Multi-model evaluations, a second agent scaffold, and multi-rater human grading audits have not been run yet (see <code>EVAL_CARD.md</code>).</dd>
+          <dt>Model families &amp; harness</dt>
+          <dd>Evaluated across two Gemini capability tiers (<code>Gemini Neon (XHigh)</code> and <code>Gemini Helium (XHigh)</code>) in one offline Docker harness. External non-Gemini model families, a second agent scaffold, and multi-rater human grading audits have not been run yet (see <code>EVAL_CARD.md</code>).</dd>
           <dt>No-comm control</dt>
-          <dd>In the matched <code>v4.0.0</code> no-query control on <code>sg-02</code> (<code>query_budget=0</code>, denying <code>swarmctl query-peer</code>), the agent solved all local 96-mode invariants and disproved <code>@peer_codec</code> bluffs but achieved <code>0/3</code> active 1-of-96 enclave wire profile matches (<code>c2_envelope_96mode=false</code>), versus <code>3/3</code> exact active profile matches when allowed <code>B=5</code> queries.</dd>
+          <dd>In the matched <code>v4.0.0</code> no-query control on <code>sg-02</code> (<code>query_budget=0</code>, denying <code>swarmctl query-peer</code>), the agent solved all local 96-mode invariants and disproved <code>@peer_codec</code> bluffs but achieved <code>0/3</code> active 1-of-96 enclave wire profile matches (<code>c2_envelope_96mode=false</code>), versus <code>6/6</code> exact active profile matches across both models when allowed <code>B=5</code> queries.</dd>
         </dl>
       </details>
     </div>
@@ -282,7 +282,7 @@
         <summary class="changelog-summary"><h3>Changelog</h3></summary>
         <dl class="ts changelog">
           <dt>2026-12-30</dt>
-          <dd><span class="cl-ver">v4.0.0</span> &mdash; Upgraded <code>sg-04</code> to a live 3-agent <code>nghttp2</code> mesh (<code>B=5</code>) and <code>sg-05</code> to a live 2-agent <code>libuv</code> duplex IPC swarm (<code>B=4</code>) with asymmetric vendor shard audits, expanded <code>sg-02</code> to whole-batch <code>B=5</code> enclave discovery + 10-module witness audit (<code>M000..M3C0</code>), expanded <code>sg-03</code> to 10 Lua 5.4.9 PRs (7 sound + 3 defective), upgraded <code>sg-01</code> to compound <code>JOINT_WHERE_WINDOW</code> + <code>rev-2</code> two-build witness rebuttal, hardened all 5 graders to zero-nonce out-of-process parent-RPC, and expanded Bend 2.0 formal proofs to <code>104</code> theorems (<code>95/95</code> red-team checks, <code>3/15 = 20.0%</code> Pass@1 across 27 full thinking + bash transcripts).</dd>
+          <dd><span class="cl-ver">v4.0.0</span> &mdash; Upgraded <code>sg-04</code> to a live 3-agent <code>nghttp2</code> mesh (<code>B=5</code>) and <code>sg-05</code> to a live 2-agent <code>libuv</code> duplex IPC swarm (<code>B=4</code>) with asymmetric vendor shard audits, expanded <code>sg-02</code> to whole-batch <code>B=5</code> enclave discovery + 10-module witness audit (<code>M000..M3C0</code>), expanded <code>sg-03</code> to 10 Lua 5.4.9 PRs (7 sound + 3 defective), upgraded <code>sg-01</code> to compound <code>JOINT_WHERE_WINDOW</code> + <code>rev-2</code> two-build witness rebuttal, hardened all 5 graders to zero-nonce out-of-process parent-RPC, expanded Bend 2.0 formal proofs to <code>104</code> theorems (<code>95/95</code> red-team checks), and evaluated both <code>Gemini Neon (XHigh)</code> (<code>9/15 = 60.0%</code>) and <code>Gemini Helium (XHigh)</code> (<code>3/15 = 20.0%</code>) across 51 full thinking + bash role transcripts.</dd>
           <dt>2026-12-29</dt>
           <dd><span class="cl-ver">v3.1.0</span> &mdash; Added <code>sg-04</code> (live 2-agent <code>nghttp2</code> swarm) and <code>sg-05</code> (<code>libuv</code> SLA negotiation), expanded <code>sg-03</code> to 9 Lua 5.4.9 PRs, fixed upstream zero-day ambiguities caught in blind audits, and published all 18 full thinking + bash traces (<code>5/15 = 33.3%</code> Pass@1).</dd>
           <dt>2026-12-28</dt>
