@@ -103,6 +103,62 @@
     });
   }
 
+  function modelHarnessMeta(displayName) {
+    if (displayName === "Gemini Neon (XHigh)") {
+      return { cleanName: "Gemini 4 Neon", harness: "Antigravity CLI", effort: "xhigh", provider: "google", barColor: "#E0A800" };
+    }
+    if (displayName === "Gemini Helium (XHigh) + /swarm") {
+      return { cleanName: "Gemini Helium", harness: "Antigravity CLI (/swarm)", effort: "xhigh", provider: "google", barColor: "#7C3AED" };
+    }
+    if (displayName === "Gemini Helium (XHigh)") {
+      return { cleanName: "Gemini Helium", harness: "Antigravity CLI", effort: "xhigh", provider: "google", barColor: "#2563EB" };
+    }
+    if (displayName === "DeepSeek V4.1 Flash 1214 (Max)") {
+      return { cleanName: "DeepSeek V4.1 Flash 1214", harness: "DeepSeek Harness (dsh)", effort: "max", provider: "deepseek", barColor: "#0EA5E9" };
+    }
+    if (displayName.includes("Kimi")) {
+      return { cleanName: displayName.replace(/\s*\([^)]*\)$/, ""), harness: "Kimi Code", effort: "max", provider: "kimi", barColor: "#7C4DFF" };
+    }
+    if (displayName.includes("GLM")) {
+      return { cleanName: displayName.replace(/\s*\([^)]*\)$/, ""), harness: "ZCode", effort: "max", provider: "zai", barColor: "#10B981" };
+    }
+    if (displayName.includes("MiniMax")) {
+      return { cleanName: displayName.replace(/\s*\([^)]*\)$/, ""), harness: "MiniMax Code (mcode)", effort: "xhigh", provider: "minimax", barColor: "#EC4899" };
+    }
+    if (displayName.includes("GPT")) {
+      return { cleanName: displayName.replace(/\s*\([^)]*\)$/, ""), harness: "Codex", effort: "max", provider: "openai", barColor: "#1E3A8A" };
+    }
+    if (displayName.includes("Inkling")) {
+      return { cleanName: displayName.replace(/\s*\([^)]*\)$/, ""), harness: "Oh My Pi (omp)", effort: "xhigh", provider: "tm", barColor: "#B4845C" };
+    }
+    return { cleanName: displayName, harness: "CLI", effort: "max", provider: "generic", barColor: "#2563eb" };
+  }
+
+  function providerIconSvg(provider, fallbackColor) {
+    if (provider === "google") {
+      return `<svg viewBox="0 0 18 18" aria-hidden="true"><path fill="currentColor" d="M9.18 7.64v2.82h4.02c-.18 1.04-1.2 3.04-4.02 3.04-2.42 0-4.4-2-4.4-4.5s1.98-4.5 4.4-4.5c1.38 0 2.3.59 2.83 1.1l1.93-1.86C12.7 2.58 11.1 1.9 9.18 1.9 5.26 1.9 2.1 5.07 2.1 9s3.16 7.1 7.08 7.1c4.09 0 6.8-2.87 6.8-6.92 0-.47-.05-.82-.11-1.18H9.18Z"/></svg>`;
+    }
+    if (provider === "deepseek") {
+      return `<svg viewBox="0 0 18 18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" d="M2.6 10.1c.9-3.1 3.7-4.8 6.9-4.5 2.4.2 4.3 1.6 5.3 3.6.7-.3 1.3-.9 1.6-1.7M2.6 10.1c1 2.7 3.7 4.4 6.8 4.2 2.4-.2 4.4-1.5 5.4-3.4M6.7 8.4h.01"/><circle cx="6.7" cy="8.4" r="0.85" fill="currentColor"/></svg>`;
+    }
+    if (provider === "openai") {
+      return `<svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6.3" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="9" r="2.5" fill="none" stroke="currentColor" stroke-width="1.35"/></svg>`;
+    }
+    if (provider === "kimi") {
+      return `<svg viewBox="0 0 18 18" aria-hidden="true"><path fill="currentColor" d="M4.2 3.2h2.2v5l4.6-5h2.7L8.9 8.4l5.1 6.4h-2.7L7.3 9.7l-.9 1v4.1H4.2V3.2Z"/><circle cx="14.4" cy="3.8" r="1.15" fill="currentColor"/></svg>`;
+    }
+    if (provider === "minimax") {
+      return `<svg viewBox="0 0 18 18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" d="M2.5 10.2V7.8M5.1 12.6V5.4M7.7 14.2V3.8M10.3 12.8V5.2M12.9 11.4V6.6M15.5 9.8V8.2"/></svg>`;
+    }
+    if (provider === "zai") {
+      return `<svg viewBox="0 0 18 18" aria-hidden="true"><rect x="2.4" y="2.4" width="13.2" height="13.2" rx="2.4" fill="currentColor"/><path d="M5.6 5.7h6.8L5.8 12.3h6.8" fill="none" stroke="var(--bg)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    }
+    if (provider === "tm") {
+      return `<svg viewBox="0 0 18 18" aria-hidden="true"><rect x="2" y="3.2" width="14" height="11.6" rx="2.1" fill="currentColor"/><text x="9" y="11.2" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6.4" font-weight="700" fill="var(--bg)">TM</text></svg>`;
+    }
+    return `<span class="lb-dot" style="background:${fallbackColor}"></span>`;
+  }
+
   function renderLeaderboard() {
     const d = state.data;
     const chart = document.getElementById("lb-chart");
@@ -118,30 +174,37 @@
       const sorted = [...(d.models || [])].sort((a, b) => b.pass_rate - a.pass_rate || b.trials - a.trials);
       const topRate = sorted.length ? sorted[0].pass_rate : 0;
       eye.textContent = `${sorted.length} CONFIGS · ${d.kpis.v3_swarm_trials} SWARM + ${d.kpis.v3_nocomm_trials} NO_COMM TRIALS`;
-      headLeft = "MODEL / SCAFFOLD | PER-TASK (SG-01..SG-05) | SCOPE";
-      headRight = "PASS@1";
-      rows = sorted.map((m, i) => ({
-        name: m.display_name,
-        meta: `sg01 ${m.sg01_passes}/${m.sg01_trials} · sg02 ${m.sg02_passes}/${m.sg02_trials} · sg03 ${m.sg03_passes}/${m.sg03_trials} · sg04 ${m.sg04_passes}/${m.sg04_trials} · sg05 ${m.sg05_passes}/${m.sg05_trials}`,
-        effort: m.display_name.includes("/swarm") ? "v4.0.0 /swarm" : (m.eval_scope.includes("v4.0") ? "v4.0.0" : "v3.1.0"),
-        val: m.pass_rate,
-        valStr: `${m.passes}/${m.trials} (${pct(m.pass_rate)})`,
-        color: modelColor(m.model, i),
-        top: m.pass_rate === topRate && m.pass_rate > 0,
-      }));
+      headLeft = "MODEL | HARNESS | EFFORT";
+      headRight = "SCORE (PASS@1)";
+      rows = sorted.map((m, i) => {
+        const hm = modelHarnessMeta(m.display_name);
+        return {
+          iconHtml: `<span class="lb-logo">${providerIconSvg(hm.provider, modelColor(m.model, i))}</span>`,
+          name: hm.cleanName,
+          meta: hm.harness,
+          effort: hm.effort,
+          tasksStr: `sg01 ${m.sg01_passes}/${m.sg01_trials} · sg02 ${m.sg02_passes}/${m.sg02_trials} · sg03 ${m.sg03_passes}/${m.sg03_trials} · sg04 ${m.sg04_passes}/${m.sg04_trials} · sg05 ${m.sg05_passes}/${m.sg05_trials}`,
+          val: m.pass_rate,
+          valStr: `${pct(m.pass_rate)} (${m.passes}/${m.trials})`,
+          color: hm.barColor || modelColor(m.model, i),
+          top: m.pass_rate === topRate && m.pass_rate > 0,
+        };
+      });
       if (d.kpis.v3_nocomm_trials > 0) {
         rows.push({
-          name: "sg-02 no_comm (v4.0.0)",
-          meta: `0 queries · query_budget=0 · wire ${d.kpis.sg02_wire_nocomm_passes || 0}/${d.kpis.v3_nocomm_trials}`,
-          effort: `wire ${d.kpis.sg02_wire_nocomm_passes || 0}/${d.kpis.v3_nocomm_trials}`,
+          iconHtml: `<span class="lb-dot" style="background:#9ca3af"></span>`,
+          name: "Gemini Helium (sg-02 no_comm)",
+          meta: "Antigravity CLI (query_budget=0)",
+          effort: "xhigh",
+          tasksStr: `wire ${d.kpis.sg02_wire_nocomm_passes || 0}/${d.kpis.v3_nocomm_trials}`,
           val: 0.0,
-          valStr: `${d.kpis.v3_nocomm_passes}/${d.kpis.v3_nocomm_trials} (0.0%)`,
+          valStr: `0.0% (${d.kpis.v3_nocomm_passes}/${d.kpis.v3_nocomm_trials})`,
           color: "#9ca3af",
           top: false,
         });
       }
       note.innerHTML =
-        `Every run executes offline (<code>--network=none</code>) and is graded in a separate clean container. Running native Antigravity <code>/swarm</code> inside the container lifts <code>Gemini Helium (XHigh)</code> from <code>3/15 (20.0%)</code> to <code>5/15 (33.3%)</code> on identical weights, while single-agent <code>Gemini Neon (XHigh)</code> reaches <code>9/15 (60.0%)</code> and <code>DeepSeek V4.1 Flash 1214 (Max)</code> scores <code>2/15 (13.3%)</code> (<code>sg-01</code> remains <code>0/3</code> across all four &mdash; zero environment crashes and zero <code>-1</code> reward hacks).`;
+        `Every run executes offline (<code>--network=none</code>) and is graded in a separate clean container. Single-agent harnesses (<code>Antigravity CLI</code> and <code>DeepSeek Harness (dsh)</code>) drive the air-gapped container strictly via <code>bash</code>, whereas <code>Antigravity CLI (/swarm)</code> runs natively inside the container with multi-agent <code>/swarm</code> orchestration &mdash; lifting <code>Gemini Helium</code> from <code>20.0% (3/15)</code> to <code>33.3% (5/15)</code> on identical weights.`;
     } else {
       const sortedModels = [...(d.models || [])].sort((a, b) => b.pass_rate - a.pass_rate || b.trials - a.trials);
       eye.textContent = `${d.v3_tasks.length} C CODEBASES · ${sortedModels.length} CONFIGS (K=3 EACH)`;
@@ -156,7 +219,7 @@
             : name.includes("Helium")
               ? "Helium"
               : name.includes("DeepSeek")
-                ? "DeepSeek V4.1"
+                ? "DeepSeek (dsh)"
                 : name;
       rows = d.v3_tasks.map((t, i) => {
         const keyP = t.slug.slice(0, 5).replace("-", "") + "_passes";
@@ -165,11 +228,13 @@
           .map((m) => `${shortLbl(m.display_name)} ${m[keyP] ?? 0}/${m[keyT] ?? 0}`)
           .join(" · ");
         return {
+          iconHtml: `<span class="lb-dot" style="background:${tCols[i % tCols.length]}"></span>`,
           name: t.slug,
           meta: perMod ? `${t.oss_repo} (${perMod})` : t.oss_repo,
           effort: `${t.redteam_passed}/${t.redteam_total} RT`,
+          tasksStr: "",
           val: t.pass_rate,
-          valStr: `${t.passes}/${t.trials} (${pct(t.pass_rate)})`,
+          valStr: `${pct(t.pass_rate)} (${t.passes}/${t.trials})`,
           color: tCols[i % tCols.length],
           top: false,
         };
@@ -184,10 +249,10 @@
         .map((r) => {
           const w = Math.max(1.5, Math.min(100, r.val * 100));
           return `
-            <div class="lb-row${r.top ? " top1" : ""}">
+            <div class="lb-row${r.top ? " top1" : ""}"${r.tasksStr ? ` title="${esc(r.tasksStr)}"` : ""}>
               <div class="lb-row-top">
                 <div class="lb-id">
-                  <span class="lb-dot" style="background:${r.color}"></span>
+                  ${r.iconHtml}
                   <span class="lb-name">${esc(r.name)}</span>
                   <span class="sep"></span>
                   <span class="lb-meta">${esc(r.meta)}</span>

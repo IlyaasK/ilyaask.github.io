@@ -419,12 +419,15 @@ h3, h4 { font-family: var(--serif); font-weight: 400; letter-spacing: 0; }
   gap: 12px;
   margin-bottom: 4px;
 }
-.lb-id { display: flex; align-items: baseline; gap: 8px; min-width: 0; flex-wrap: wrap; }
+.lb-id { display: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
 .lb-dot { width: 9px; height: 9px; border-radius: 2px; flex: none; align-self: center; }
-.lb-name { font-size: 14px; color: var(--ink); font-weight: 500; }
-.lb-meta { font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
-.lb-effort { font-family: var(--mono); font-size: 11px; color: var(--pos); }
-.lb-val { font-size: 14px; font-weight: 500; color: var(--ink); white-space: nowrap; }
+.lb-logo { width: 16px; height: 16px; flex: none; display: inline-flex; align-items: center; justify-content: center; color: var(--ink); }
+.lb-logo svg { width: 16px; height: 16px; display: block; }
+.lb-name { font-size: 14.5px; color: var(--ink); font-weight: 500; }
+.lb-meta { font-family: var(--mono); font-size: 11.5px; color: var(--ink-2); }
+.lb-tasks-inline { font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); }
+.lb-effort { font-family: var(--mono); font-size: 11.5px; color: var(--pos); font-weight: 500; }
+.lb-val { font-family: var(--mono); font-size: 14px; font-weight: 500; color: var(--ink); white-space: nowrap; }
 .sep { display: inline-block; width: 1px; height: 10px; background: var(--ink-3); opacity: 0.55; position: relative; top: 1px; }
 .track { height: 5px; background: var(--rule-2); }
 .fill { height: 100%; }
