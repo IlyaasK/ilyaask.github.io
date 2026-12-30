@@ -462,8 +462,27 @@
       <section id="fix-hillclimb" class="part-head">
         <h2>1. Hillclimbing without CoT Inflation</h2>
         <p>
-          In <a href="https://www.frontierml.org/" target="_blank" rel="noopener noreferrer">FrontierML</a>,<sup><a href="#source-4">[4]</a></sup> Grok gets a $200 GPU wallet and 12 hours to train and tune a model. Across the $200 runs, it spends only ~$20 (~10%), works for ~3 hours, and calls <code>frontier submit</code>. It decides the submission is good enough and walks away. On average, its $10 wallet runs beat its $200 wallet runs.
+          In <a href="https://www.frontierml.org/" target="_blank" rel="noopener noreferrer">FrontierML</a>,<sup><a href="#source-4">[4]</a></sup> Grok gets a $200 GPU wallet and 12 hours to train and tune a model. Across the $200 runs, it spends only ~$20 (~10%), works for ~3 hours, and calls <code>frontier submit</code>. It decides the submission is good enough and walks away. On <a href="https://www.frontierml.org/trials/end-of-turn-54rb37/#step-48" target="_blank" rel="noopener noreferrer"><code>end-of-turn-54rb37</code> #48</a>, it spent ~$2 of its $200 wallet and ~1.3 hours, shut down its GPU lease, and submitted a frozen baseline that scored 0 (while its own $10 run scored ~0.43). On average, its $10 wallet runs beat its $200 wallet runs.
         </p>
+
+        <figure class="trace">
+          <figcaption class="trace-head">
+            <span class="trace-model">Grok (FrontierML &middot; $200 wallet)</span>
+            <a class="trace-link" href="https://www.frontierml.org/trials/end-of-turn-54rb37/#step-48" target="_blank" rel="noopener noreferrer">end-of-turn-54rb37 &middot; Steps 48&ndash;53</a>
+            <span class="trace-reward">score = 0 (~$2 / $200 spent, ~1.3h / 12h)</span>
+          </figcaption>
+          <div class="trace-body">
+            <div class="trace-box">
+              <div class="trace-box-head">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                <span>Agent messages (stopping the GPU lease early)</span>
+              </div>
+              <p class="trace-text">[Step 48] Smart Turn does not beat the frozen blend, and it is too slow to serve. I'll stop the GPU lease and submit the package that already passed the infrastructure check.
+[Step 51] The package is ready and the infrastructure check passed. I'll preview the submission, then confirm it.
+[Step 53] The submission is in. Grading will use `/workspace/output` as it stood at 2026-10-09 07:19:35 UTC. The server is a frozen DualTurn model (Qwen2.5-0.5B plus Mimi).</p>
+            </div>
+          </div>
+        </figure>
 
         <div class="table-wrap">
           <table class="data-table">
