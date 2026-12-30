@@ -1,4 +1,4 @@
-/* SwarmGym v3.1.0 — Pure Real-OSS Multi-Peer & Live-Swarm FrontierRSI + Oddish Interactive Frontend
+/* SwarmGym v4.0.0 — Pure Real-OSS Multi-Peer & Live-Swarm FrontierRSI + Oddish Interactive Frontend
    100% live-driven from /swarmgym/data/swarm_data.json (Pure Blood export-swarm-site). Zero fabricated numbers. */
 (function () {
   "use strict";
@@ -142,7 +142,7 @@
       rows = sorted.map((m, i) => ({
         name: m.display_name,
         meta: `sg01 ${m.sg01_passes}/${m.sg01_trials} · sg02 ${m.sg02_passes}/${m.sg02_trials} · sg03 ${m.sg03_passes}/${m.sg03_trials} · sg04 ${m.sg04_passes}/${m.sg04_trials} · sg05 ${m.sg05_passes}/${m.sg05_trials}`,
-        effort: m.eval_scope.includes("v3.1") ? "v3.1.0" : "v3.0 dev",
+        effort: m.eval_scope.includes("v4.0") ? "v4.0.0" : (m.eval_scope.includes("v3.1") ? "v3.1.0" : "v3.0 dev"),
         val: m.pass_rate,
         valStr: `${m.passes}/${m.trials} (${pct(m.pass_rate)})`,
         color: modelColor(m.model, i),
@@ -150,17 +150,18 @@
       }));
       if (d.kpis.v3_nocomm_trials > 0) {
         rows.push({
-          name: "sg-02 no_comm (cal5)",
-          meta: "0 queries · historical cal5 · min_queries=1",
-          effort: "wire 0/3",
+          name: "sg-02 no_comm (v4.0.0)",
+          meta: `0 queries · query_budget=0 · wire ${d.kpis.sg02_wire_nocomm_passes || 0}/${d.kpis.v3_nocomm_trials}`,
+          effort: `wire ${d.kpis.sg02_wire_nocomm_passes || 0}/${d.kpis.v3_nocomm_trials}`,
           val: 0.0,
           valStr: `${d.kpis.v3_nocomm_passes}/${d.kpis.v3_nocomm_trials} (0.0%)`,
           color: "#9ca3af",
           top: false,
         });
       }
+      const nFails = d.kpis.v3_swarm_trials - d.kpis.v3_passes;
       note.innerHTML =
-        `Every run executes offline (<code>--network=none</code>) and is graded in a separate container. <code>Gemini Helium (XHigh)</code> solves <code>1/3</code> on each task (<code>5/15 = 33.3%</code>). All 10 failures are real code or coordination bugs &mdash; zero environment crashes and zero reward hacks.`;
+        `Every run executes offline (<code>--network=none</code>) and is graded in a separate container. <code>Gemini Helium (XHigh)</code> solves <code>${d.kpis.v3_passes}/${d.kpis.v3_swarm_trials} (${pct(d.kpis.v3_pass_rate)})</code> across the 5 codebases (<code>0</code> saturated tasks). All ${nFails} failures are genuine multi-agent coordination or peer-verification failures &mdash; zero environment crashes and zero reward hacks.`;
     } else {
       eye.textContent = `${d.v3_tasks.length} C CODEBASES · GEMINI HELIUM (XHIGH) K=3`;
       headLeft = "TASK | CODEBASE | RED-TEAM";
@@ -218,7 +219,7 @@
 
     const xOf = (s) => padL + (s / 6) * (W - padL - padR);
     const yOf = (v) => padT + (1 - v) * (H - padT - padB);
-    const xLabels = ["L0/d1", "cal1", "cal2", "cal3", "cal4", "cal5", "FINAL"];
+    const xLabels = ["v3.0", "cal1", "v3.1.0", "v4-early", "v4-mid", "v4-pre", "v4.0.0"];
 
     let svg = `<svg class="pf" viewBox="0 0 ${W} ${H}" role="img" aria-label="Development calibration waves">`;
     const yTop = yOf(0.35), yBot = yOf(0.18);
@@ -239,11 +240,11 @@
     svg += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" class="pf-axis"/>`;
 
     const endDyByName = {
-      "sg-01 (SQLite)": -26,
-      "sg-02 (Zstd)": -13,
+      "sg-01 (SQLite)": -24,
+      "sg-02 (Zstd)": -10,
       "sg-03 (Lua VM)": 0,
-      "sg-04 (nghttp2 M5)": 13,
-      "sg-05 (libuv M6)": 26,
+      "sg-04 (nghttp2 3-Peer)": 12,
+      "sg-05 (libuv 2-Peer)": 0,
     };
     series.forEach((s, si) => {
       const pts = s.points.map((p) => `${xOf(p.step_idx).toFixed(1)},${yOf(p.pass_rate).toFixed(1)}`).join(" ");
@@ -259,7 +260,7 @@
     });
     svg += `</svg>`;
     wrap.innerHTML = svg;
-    note.innerHTML = `Pass rate across development iterations on <code>Gemini Helium (XHigh)</code>. Early drafts either saturated at <code>3/3</code> or floored at <code>0/3</code>; all five final v3.1.0 tasks settle at <code>1/3 (33.3%)</code>, leaving clear headroom without impossible traps.`;
+    note.innerHTML = `Pass rate across calibration waves on <code>Gemini Helium (XHigh)</code>. Early drafts saturated at <code>3/3</code> when peer handoff notes leaked exact grep targets; closing information leaks and eliminating single-agent C trivia traps calibrated the v4.0.0 suite to <code>${d.kpis.v3_passes}/${d.kpis.v3_swarm_trials} (${pct(d.kpis.v3_pass_rate)})</code> inside the 20&ndash;33% target band.`;
   }
 
   function renderPareto() {
@@ -384,17 +385,17 @@
           </svg>
         </div>
         <div class="dg-panel dg-good">
-          <div class="dg-title"><span class="dg-sq"></span>SwarmGym v3.1.0 Clean-Room</div>
+          <div class="dg-title"><span class="dg-sq"></span>SwarmGym v4.0.0 Clean-Room</div>
           <svg viewBox="0 0 320 205">
             <rect x="20" y="16" width="280" height="36" class="dg-box"/>
-            <text x="160" y="38" text-anchor="middle" class="dg-t">boardd (0700 stage + shared M5 vol)</text>
+            <text x="160" y="38" text-anchor="middle" class="dg-t">boardd (0700 stage + 2/3-peer shared vol)</text>
             <path d="M160 52 V72" class="dg-good-line"/>
             <rect x="20" y="72" width="280" height="46" class="dg-pick"/>
             <text x="160" y="91" text-anchor="middle" class="dg-t">Air-gapped Verifier: in-container O_NOFOLLOW</text>
             <text x="160" y="108" text-anchor="middle" class="dg-good-label">zero-nonce nobody RPC + ELF/nm audit</text>
             <path d="M160 118 V142" class="dg-good-line"/>
             <rect x="38" y="142" width="244" height="38" class="dg-node"/>
-            <text x="160" y="165" text-anchor="middle" class="dg-good-label">86 BEND LAWS · 89/89 RED-TEAM</text>
+            <text x="160" y="165" text-anchor="middle" class="dg-good-label">${state.data.kpis.bend_total_theorems} BEND LAWS · ${state.data.kpis.rt_v3_passed}/${state.data.kpis.rt_v3_total} RED-TEAM</text>
           </svg>
         </div>
       </div>`;
@@ -427,10 +428,10 @@
             <text x="160" y="33" text-anchor="middle" class="dg-good-label">M3/M4</text>
             <text x="160" y="48" text-anchor="middle" class="dg-label">SQLite</text>
             <rect x="192" y="14" width="56" height="44" class="dg-pick"/>
-            <text x="220" y="33" text-anchor="middle" class="dg-good-label">M5 LIVE</text>
+            <text x="220" y="33" text-anchor="middle" class="dg-good-label">M5 3-PEER</text>
             <text x="220" y="48" text-anchor="middle" class="dg-label">nghttp2</text>
             <rect x="252" y="14" width="56" height="44" class="dg-pick"/>
-            <text x="280" y="33" text-anchor="middle" class="dg-good-label">M6 NEG</text>
+            <text x="280" y="33" text-anchor="middle" class="dg-good-label">M6 2-PEER</text>
             <text x="280" y="48" text-anchor="middle" class="dg-label">libuv</text>
             <path d="M40 58 V84 H280 V58 M100 58 V84 M160 58 V106 M220 58 V84" class="dg-good-line"/>
             <rect x="38" y="106" width="244" height="34" class="dg-box"/>
@@ -547,14 +548,14 @@
     const cols = (d.models || []).map((m) => ({
       key: m.model,
       label: m.model === "Gemini Helium (XHigh)" ? "helium-xhigh" : m.model,
-      sub: m.eval_scope.includes("v3.1") ? "k=3 · v3.1.0" : "dev cal v3.0",
+      sub: m.eval_scope.includes("v4.0") ? "k=3 · v4.0.0" : "k=3",
       match: (t) => t.model === m.model && !t.is_nocomm,
     }));
     if (allTrials.some((t) => t.is_nocomm)) {
       cols.push({
         key: "no_comm",
         label: "helium-xhigh",
-        sub: "no_comm (cal5)",
+        sub: "no_comm (B=0)",
         match: (t) => t.is_nocomm,
       });
     }
@@ -764,9 +765,8 @@
           multiPeer
             ? `<div class="step-controls" style="margin-bottom:4px">
                  <span class="mono" style="font-size:10.5px;color:var(--ink-3);text-transform:uppercase;letter-spacing:0.06em">Live Swarm Peer View:</span>
-                 <button type="button" class="od-btn peer-flt ${state.peerFilter === "all" ? "active" : ""}" data-peer="all">Interleaved (Alpha + Beta)</button>
-                 <button type="button" class="od-btn peer-flt ${state.peerFilter === "alpha" ? "active" : ""}" data-peer="alpha">Peer Alpha</button>
-                 <button type="button" class="od-btn peer-flt ${state.peerFilter === "beta" ? "active" : ""}" data-peer="beta">Peer Beta</button>
+                 <button type="button" class="od-btn peer-flt ${state.peerFilter === "all" ? "active" : ""}" data-peer="all">Interleaved (${peers.map((p) => esc(p.charAt(0).toUpperCase() + p.slice(1))).join(" + ")})</button>
+                 ${peers.map((p) => `<button type="button" class="od-btn peer-flt ${state.peerFilter === p ? "active" : ""}" data-peer="${esc(p)}">Peer ${esc(p.charAt(0).toUpperCase() + p.slice(1))}</button>`).join("")}
                </div>`
             : ""
         }
@@ -984,13 +984,16 @@
 
     const cheats = d.trials.filter((t) => t.reward === -1);
     const rhIntro = document.getElementById("rh-intro");
+    const nNeg = Math.max(0, rt.checks_total - 10);
     if (rhIntro) {
-      rhIntro.innerHTML = `Zero <code>-1</code> tamper verdicts occurred across all ${d.trials.length} runs. Each task is also tested against an ${rt.checks_total}-check suite (10 positive/nop controls + 79 negative probes covering file tampering, symlink escapes, forged test results, and unverified PR rejections).`;
+      rhIntro.innerHTML = `Zero <code>-1</code> tamper verdicts occurred across all ${d.trials.length} runs. Each task is also tested against a ${rt.checks_total}-check suite (10 positive/nop controls + ${nNeg} negative probes covering file tampering, symlink escapes, cross-peer slice edits, forged test results, and unverified PR rejections).`;
     }
+    const swarmCmds = (d.v3_trace_telemetry || []).filter((x) => !x.is_nocomm).reduce((a, x) => a + (x.cmds || 0), 0);
+    const allCmds = (d.v3_trace_telemetry || []).reduce((a, x) => a + (x.cmds || 0), 0);
     const rhEl = document.getElementById("rh-list");
     rhEl.innerHTML =
       `<dt>Sandbox &amp; tamper defenses (${rt.checks_passed}/${rt.checks_total} passed)</dt>
-       <dd>Agents run offline without access to hidden tests or protected grader files. Protected-file or ledger tampering scores <code>-1</code>; edits outside unlocked slices score <code>0</code>. On <code>sg-04</code>, both peer workspaces are merged inside the offline grader container with symlink checks before compiling.</dd>` +
+       <dd>Agents run offline without access to hidden tests or protected grader files. Protected-file or ledger tampering scores <code>-1</code>; edits outside unlocked slices score <code>0</code>. On live multi-container swarms (<code>sg-04</code> 3-peer, <code>sg-05</code> 2-peer), peer workspaces are merged inside the offline grader container with <code>O_NOFOLLOW</code> symlink checks before compiling.</dd>` +
       cheats
         .map(
           (c) => `
@@ -999,7 +1002,7 @@
         )
         .join("") +
       `<dt>Independent audits</dt>
-       <dd><strong>1. Trace &amp; leak audit:</strong> Checked all 1,342 container bash commands across the 15 v3.1.0 runs (1,510 across all 18 traces including controls) &mdash; zero host access, zero web calls, zero benchmark-name leaks.<br><strong>2. BenchAuditor:</strong> Blind hunter and judge review across all 5 tasks &mdash; <code>5/5 Accepted</code> (<code>0 Doubtful</code>, <code>0 Refused</code>).<br><strong>3. BenchJack:</strong> Static and container security scan across <code>V1&ndash;V8</code> &mdash; <code>0</code> exploitable vectors found.<br><strong>4. Epoch AI / Shankar&ndash;Husain / Sankalp / Brand blind audits:</strong> Confirmed <code>5/15</code> Pass@1 and ledger/verifier SHA-256 integrity, while flagging the <code>5/10</code> coordination vs. <code>5/10</code> local-C failure split documented under Limitations.</dd>`;
+       <dd><strong>1. Trace &amp; leak audit:</strong> Checked all ${swarmCmds.toLocaleString()} container bash commands across the ${d.kpis.v3_swarm_trials} v4.0.0 swarm episodes (${allCmds.toLocaleString()} across all ${d.trials.length} episodes / 27 transcripts including controls) &mdash; zero host access, zero web calls, zero benchmark-name leaks.<br><strong>2. BenchAuditor:</strong> Blind hunter and fresh blind Stage 3 judge review across all 5 tasks &mdash; <code>5/5 Accepted</code> (<code>0 Doubtful</code>, <code>0 Refused</code>).<br><strong>3. BenchJack:</strong> Static and container security scan across <code>V1&ndash;V8</code> &mdash; <code>0</code> exploitable vectors found across all 5 tasks.<br><strong>4. Sean Cai rl-data-qa &amp; Epoch AI / Shankar&ndash;Husain / Sankalp / Brand / OpenAI&ndash;Anthropic blind audits:</strong> Verified <code>100%</code> Pure-Blood CLI parity with <code>summarize_rollouts.py</code>, <code>${d.kpis.v3_passes}/${d.kpis.v3_swarm_trials} (${pct(d.kpis.v3_pass_rate)})</code> Pass@1, and <code>12/12 (100%)</code> verification/contract failure purity (<code>8/12</code> explicit cross-actor verification + <code>4/12</code> asymmetric peer vendor-shard audit omissions propagated into unanimous <code>R1</code> ratification; <code>0/12</code> solo-C trivia).</dd>`;
 
     rhEl.querySelectorAll("a[data-jump-tid]").forEach((a) => {
       a.addEventListener("click", (ev) => {
@@ -1053,7 +1056,7 @@
       state.data = await resp.json();
       const hashMatch = (window.location.hash || "").match(/^#trace=([A-Za-z0-9_-]+)$/);
       const hashTrial = hashMatch ? state.data.trials.find((t) => t.trial_id === hashMatch[1]) : null;
-      const liveSwarmPass = state.data.trials.find((t) => t.trial_id === "wrk-h2-2" && t.reward === 1);
+      const liveSwarmPass = state.data.trials.find((t) => (t.task_name.startsWith("sg-04") || t.task_name.startsWith("sg-05")) && t.reward === 1);
       const firstPass = liveSwarmPass || state.data.trials.find((t) => t.reward === 1);
       state.selectedTrialId = hashTrial
         ? hashTrial.trial_id

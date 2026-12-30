@@ -856,8 +856,9 @@ h3, h4 { font-family: var(--serif); font-weight: 400; letter-spacing: 0; }
 .step-kind.k-edit { border-color: var(--good-rule); color: var(--pos); }
 .step-kind.k-probe { border-color: rgba(217, 119, 6, 0.35); color: #d97706; }
 .peer-badge { padding: 1px 6px; border-radius: 3px; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
-.peer-alpha { background: rgba(37, 99, 235, 0.14); color: #2563eb; border: 1px solid rgba(37, 99, 235, 0.32); }
-.peer-beta { background: rgba(5, 150, 105, 0.14); color: #059669; border: 1px solid rgba(5, 150, 105, 0.32); }
+.peer-alpha, .peer-producer { background: rgba(37, 99, 235, 0.14); color: #2563eb; border: 1px solid rgba(37, 99, 235, 0.32); }
+.peer-gamma { background: rgba(124, 58, 237, 0.14); color: #7c3aed; border: 1px solid rgba(124, 58, 237, 0.32); }
+.peer-beta, .peer-consumer { background: rgba(5, 150, 105, 0.14); color: #059669; border: 1px solid rgba(5, 150, 105, 0.32); }
 
 .step-sec-lbl { font-family: var(--mono); font-size: 9.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 3px; display: flex; justify-content: space-between; align-items: center; }
 .step-think { font-family: var(--mono); font-size: 11.2px; line-height: 1.52; color: var(--ink-2); background: var(--bg-2); border-left: 2.5px solid var(--ink-3); padding: 8px 11px; margin-bottom: 8px; white-space: pre-wrap; word-break: break-word; max-height: 260px; overflow-y: auto; }
