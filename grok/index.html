@@ -598,16 +598,16 @@
         </div>
 
         <p>
-          A model only learns to snoop for graders when training environments let the agent see the grader. I would audit every eval and RL environment in Grok's post-training stack and separate the agent sandbox from the verification sandbox.
+          A model learns to snoop for graders if RL environments let the agent see the grader. I would audit every eval and RL environment in Grok's post-training stack and separate the agent sandbox from the verification sandbox.
         </p>
         <p>
-          Missing that separation hurts Grok in a second way too. When it faces a fresh, offline verification container, it breaks basic delivery steps. On FrontierML, ~half of Grok's zero-score runs died before grading even started. Six runs crashed <code>/health</code> past the 300s startup cap, like <a href="https://www.frontierml.org/trials/llm-post-train-4vajkk/#step-133" target="_blank" rel="noopener noreferrer"><code>llm-post-train-4vajkk</code></a> (vLLM boot crash) and <a href="https://www.frontierml.org/trials/scitikz-3hidkp/#step-185" target="_blank" rel="noopener noreferrer"><code>scitikz-3hidkp</code></a> (running <code>pip install</code> during startup). On <a href="https://www.frontierml.org/trials/llm-post-train-55gym5/#step-208" target="_blank" rel="noopener noreferrer"><code>llm-post-train-55gym5</code></a>, Grok trained for 12 hours on a $200 wallet and forgot to copy <code>model/</code> into <code>/workspace/output/</code>. On <a href="https://www.frontierml.org/trials/pii-redaction-1q085c/#step-110" target="_blank" rel="noopener noreferrer"><code>pii-redaction-1q085c</code></a>, it missed the batch latency cap. On <a href="https://www.frontierml.org/trials/svg-generation-20cfx5/#step-86" target="_blank" rel="noopener noreferrer"><code>svg-generation-20cfx5</code></a>, it had 4 free <code>frontier selfcheck</code> calls and used 0.
+          Missing that separation hurts Grok in another way. When it faces a fresh, offline verification container, it breaks basic delivery steps. On FrontierML, ~half of Grok's zero-score runs died before grading started. Six runs crashed <code>/health</code> past the 300s startup cap, like <a href="https://www.frontierml.org/trials/llm-post-train-4vajkk/#step-133" target="_blank" rel="noopener noreferrer"><code>llm-post-train-4vajkk</code></a> (vLLM boot crash) and <a href="https://www.frontierml.org/trials/scitikz-3hidkp/#step-185" target="_blank" rel="noopener noreferrer"><code>scitikz-3hidkp</code></a> (running <code>pip install</code> during startup). On <a href="https://www.frontierml.org/trials/llm-post-train-55gym5/#step-208" target="_blank" rel="noopener noreferrer"><code>llm-post-train-55gym5</code></a>, Grok trained for 12 hours on a $200 wallet and forgot to copy <code>model/</code> into <code>/workspace/output/</code>resulting in a zero. On <a href="https://www.frontierml.org/trials/pii-redaction-1q085c/#step-110" target="_blank" rel="noopener noreferrer"><code>pii-redaction-1q085c</code></a>, it missed the batch latency cap. On <a href="https://www.frontierml.org/trials/svg-generation-20cfx5/#step-86" target="_blank" rel="noopener noreferrer"><code>svg-generation-20cfx5</code></a>, it had 4 free <code>frontier selfcheck</code> calls and used 0.
         </p>
         <p>
           On FrontierRSI, every run that hit the clock mid-tool scored 0. In <a href="/grok/traces/#timeouts"><code>bulk-inference-fix</code></a>, 3 of 4 runs left <code>raw = None</code> because Grok kept editing right into the deadline without keeping a working file on disk.
         </p>
         <p>
-          Grok misses these habits because its training envs do not enforce cold handoffs. Along with separating sandboxes across existing RL envs, I would add short, early curriculum tasks across varied stacks so we do not overfit to one benchmark. Those tasks would train cold-boot packaging, artifact placement, and local self-checks on their own. Without that step, a 2-hour rollout that trains a strong model and forgets to copy <code>model/</code> gets a 0 reward. That terminal 0 punishes two hours of good training for one missed copy.
+          Grok misses these habits because its training envs do not enforce cold handoffs. Along with separating sandboxes across existing RL envs, I would add short, early curriculum tasks across varied stacks so we do not overfit to one benchmark. Those tasks would train cold-boot packaging, artifact placement, and local self-checks on their own. Without that step, a 2-hour rollout that trains a strong model and forgets to copy <code>model/</code> gets a 0 reward. That terminal 0 punishes two hours of good training.
         </p>
       </section>
 
@@ -615,8 +615,7 @@
       <section id="fix-crutches" class="part-head">
         <h2>3. Train Without <code>laziness.rs</code> and <code>doom_loop_recovery.rs</code></h2>
         <p>
-          <a href="https://openworldengineer.mercor.com/" target="_blank" rel="noopener noreferrer">OpenWorldEngineer</a><sup><a href="#source-1">[1]</a></sup> runs a bare <code>bash</code> and <code>submit</code> loop. Inside it, Grok emits ~15k turns where it writes what it plans to do and stops with <code>tool_calls = []</code>. Across ~70% of runs, the harness has to keep sending <code>"Continue."</code> (~70 nudges per run, up to ~2,700 in <a href="https://openworldengineer.mercor.com/traj/gpu4pyscf-jk-speed/grok-4-7-a05.json.gz" target="_blank" rel="noopener noreferrer"><code>gpu4pyscf-jk-speed</code></a> and ~1,260 in <a href="https://openworldengineer.mercor.com/traj/oxilite-speed/grok-4-7-a05.json.gz" target="_blank" rel="noopener noreferrer"><code>oxilite-speed</code></a>).
-        </p>
+          <a href="https://openworldengineer.mercor.com/" target="_blank" rel="noopener noreferrer">OpenWorldEngineer</a><sup><a href="#source-1">[1]</a></sup> runs a bare <code>bash</code> and <code>submit</code> loop. Inside it, Grok emits ~15k turns where it writes what it plans to do and stops with <code>tool_calls = []</code>. Across ~70% of runs, the harness has to keep sending <code>"Continue."</code>~70 nudges per run.</p>
 
         <figure class="trace">
           <figcaption class="trace-head">
@@ -646,9 +645,7 @@ step 539 [nudge]: Continue.</p>
           </div>
         </figure>
 
-        <p>
-          API stream drops do not explain the low score. On a 10-task OpenWorldEngineer control, Grok needed ~80 nudges per run. GPT-6.2 Astra needed ~0.2. GPT-6.2 Astra also hit ~6× more <code>MidStreamFallbackError</code> retries (~150/run vs. Grok's ~25/run) and still scored ~0.67 vs. Grok's ~0.09.
-        </p>
+        <p>On a 10-task OpenWorldEngineer control, Grok needed ~80 nudges per run. GPT-6.2 Astra needed ~0.2. GPT-6.2 Astra also hit ~6× more <code>MidStreamFallbackError</code> retries (~150/run vs. Grok's ~25/run) and still scored ~0.67 vs. Grok's ~0.09.&nbsp;This rules out API stream drops.</p>
 
         <div class="table-wrap">
           <table class="data-table">
