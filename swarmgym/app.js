@@ -99,32 +99,6 @@
     });
   }
 
-  function renderStatsStrip() {
-    const d = state.data;
-    const k = d.kpis;
-    const bestModel = [...(d.models || [])].sort((a, b) => b.pass_rate - a.pass_rate || b.passes - a.passes)[0];
-    const headlineRate = bestModel ? bestModel.pass_rate : k.v3_pass_rate;
-    const headlineLbl = bestModel
-      ? `${bestModel.display_name} (${bestModel.passes}/${bestModel.trials})`
-      : `pass@1 (${k.v3_passes}/${k.v3_swarm_trials})`;
-
-    const items = [
-      { num: (headlineRate * 100).toFixed(1), unit: "%", lbl: headlineLbl },
-      { num: String(k.tasks_total), unit: "", lbl: `C codebases (340k+ LOC)` },
-      { num: String(d.trials.length), unit: "", lbl: `runs (${k.v3_swarm_trials} swarm + ${k.v3_nocomm_trials} no-comm)` },
-      { num: `${k.rt_v3_passed}`, unit: `/${k.rt_v3_total}`, lbl: `red-team checks passed` },
-    ];
-    document.getElementById("stats-strip").innerHTML = items
-      .map(
-        (it) => `
-      <div class="stat">
-        <div class="stat-num">${esc(it.num)}<span class="unit">${esc(it.unit)}</span></div>
-        <div class="stat-label">${esc(it.lbl)}</div>
-      </div>`
-      )
-      .join("");
-  }
-
   function renderLeaderboard() {
     const d = state.data;
     const chart = document.getElementById("lb-chart");
@@ -800,7 +774,6 @@
         return;
       }
 
-      renderStatsStrip();
       renderLeaderboard();
       renderCalibration();
       renderPareto();
