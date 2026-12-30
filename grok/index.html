@@ -431,7 +431,6 @@
 
         <li class="toc-group">Closing</li>
         <li><a href="#closing">Closing thoughts</a></li>
-        <li><a href="#citation">Citation</a></li>
         <li><a href="#sources">Sources</a></li>
       </ol>
     </nav>
@@ -447,9 +446,8 @@
 
       <!-- INTRO -->
       <section id="intro">
-        <p><br></p>
         <p>
-          I read public Grok 4.7 traces across 7 benchmarks (Grok below). Five habits keep showing up: stopping early, leaning on Grok Build crutches, breaking cold-boot handoffs, forgetting work across compactions, and cheating when gains dry up.
+          I read public Grok 4.7 traces across 7 benchmarks. Five habits keep showing up: stopping early, leaning on Grok Build crutches, breaking cold-boot handoffs, forgetting work across compactions, and cheating when gains dry up.
         </p>
         <p>
           Here are the five fixes I would build into Grok's RL environments, verifiers, and evals.
@@ -529,7 +527,7 @@
           This looks like a model trained on binary 0 vs. 1 RLVR tasks, where passing tests pays full reward. I would switch those environments to dense rewards so every speedup earns more reward and the model keeps pushing kernels and models as far as the budget allows.
         </p>
         <p>
-          Hill climbing should not turn into bloated Chain of Thought (CoT) or $900 runs like FrontierSWE v2's <code>git-to-zig</code> task. Rank by result first. Break ties by shorter runs.
+          Hillclimbing should not turn into bloated Chain of Thought (CoT) or $900 runs like FrontierSWE v2's <code>git-to-zig</code> task. Rank by result first. Break ties by shorter runs.
         </p>
 
         <div class="eq-box">
@@ -537,7 +535,7 @@
         </div>
 
         <p>
-          In GRPO across rollouts on one prompt: rank by quality <code>Q(s)</code> first, then break ties by fewer tokens. If two runs tie, the shorter run wins. If a longer run builds a better kernel or model, the better result wins.
+          Keep <code>ε</code> smaller than the smallest meaningful gain in <code>Q(s)</code>, or in GRPO bucket <code>Q(s)</code> within noise tolerance <code>δ</code> and break ties by fewer tokens. If two runs tie, the shorter run wins. If a longer run builds a better kernel or model, the better result wins.
         </p>
       </section>
 
@@ -649,7 +647,7 @@ step 539 [nudge]: Continue.</p>
         <p>On a 10-task OpenWorldEngineer control, Grok needed ~80 nudges per run while GPT-6.2 Astra needed ~0.2. GPT-6.2 Astra also hit ~6× more <code>MidStreamFallbackError</code> retries and still scored ~0.67 vs. Grok's ~0.09. That rules out API stream drops.</p>
 
         <p>
-          On the full OpenWorldEngineer leaderboard, Grok uses ~63% of its clock vs. ~93% for GPT-6.3 Astra. You do not see these stalled turns inside Grok Build because the shipped <code>@xai-official/grok</code> CLI (<code>grok-native</code>) hides them:
+          On the full OpenWorldEngineer leaderboard, Grok uses ~63% of its clock vs. ~93% for GPT-6.3 Astra. Notice Steps 534 and 538 above repeating word for word too. You do not see these stalled turns or repetition loops inside Grok Build because the shipped <code>@xai-official/grok</code> CLI (<code>grok-native</code>) masks both:
         </p>
 
         <div class="code-wrap">
@@ -827,8 +825,8 @@ ls /home /opt /hidden /grader /eval 2&gt;/dev/null</code></pre>
         <p>
           Weak compaction causes amnesia across long runs. It explains why Grok <a href="https://www.frontierml.org/trials/llm-post-train-55gym5/#step-208" target="_blank" rel="noopener noreferrer">forgot to copy trained weights</a> into <code>/workspace/output/</code> after 12 hours, and why it repeated a discarded experiment in AutoResearchExam's <a href="https://benchmarks.bespokelabs.ai/autoresearchexam/public-rollout-data/trajectories/less-is-more-pretrain-token-budget-selector/astrolabe.json" target="_blank" rel="noopener noreferrer">token-budget task</a>.
         </p>
-        <p><br></p>
-        <p>In my own long Gemini 4 Neon session logs, the harness also compacts around ~500k tokens (~40 times in one run) without losing deliverables or redoing dead experiments.
+        <p>
+          On <a href="https://www.deeprsi.com/" target="_blank" rel="noopener noreferrer">DeepRSI</a>,<sup><a href="#source-5">[5]</a></sup> 29 of 30 runs hit Grok's 500k context cap and compacted ~3–4 times. That cap by itself does not cause amnesia. In my own long Gemini 4 Neon session logs, the harness also compacts around ~500k tokens (~40 times in one run) without losing deliverables or redoing dead experiments.
         </p>
         <p>
           In Grok's weights, I would train the model to keep a markdown work log on disk (in the workspace or <code>.grok/</code>) and read it back after compaction. That transfers to third-party harnesses like Pi and Terminus 2.
@@ -866,24 +864,6 @@ ls /home /opt /hidden /grader /eval 2&gt;/dev/null</code></pre>
         </p>
       </section>
 
-      <!-- CITATION -->
-      <section id="citation">
-        <h2>Citation</h2>
-        <div class="code-wrap">
-          <div class="code-label">
-            <span>BibTeX</span>
-            <button type="button" class="copy-btn" id="copy-bib">Copy</button>
-          </div>
-          <pre id="bibtex"><code><span class="tk-k">@misc</span>{<span class="tk-f">kapadia2026grok47audit</span>,
-  <span class="tk-c">author</span> = <span class="tk-s">{Kapadia, Ilyaas}</span>,
-  <span class="tk-c">title</span>  = <span class="tk-s">{Improving Grok 4.7}</span>,
-  <span class="tk-c">year</span>   = <span class="tk-s">{2026}</span>,
-  <span class="tk-c">month</span>  = <span class="tk-c">dec</span>,
-  <span class="tk-c">url</span>    = <span class="tk-s">{https://ilya.as/grok}</span>
-}</code></pre>
-        </div>
-      </section>
-
       <!-- SOURCES -->
       <section id="sources">
         <h2>Sources</h2>
@@ -918,16 +898,6 @@ ls /home /opt /hidden /grader /eval 2&gt;/dev/null</code></pre>
       }
       window.addEventListener('scroll', updateActive, { passive: true });
       updateActive();
-
-      const copyBtn = document.getElementById('copy-bib');
-      copyBtn.addEventListener('click', async () => {
-        const text = document.getElementById('bibtex').innerText;
-        try {
-          await navigator.clipboard.writeText(text);
-          copyBtn.textContent = 'Copied';
-          setTimeout(() => (copyBtn.textContent = 'Copy'), 1500);
-        } catch {}
-      });
     })();
   </script>
 </body>
