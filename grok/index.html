@@ -457,10 +457,10 @@
           Grok 4.7 can write a single-launch Blackwell megakernel from scratch, then score 0 because it stops too early or crashes its own server on boot.
         </p>
         <p>
-          I went through ~610 public Grok 4.7 traces across 7 benchmarks: <a href="https://openworldengineer.mercor.com/" target="_blank" rel="noopener noreferrer">OpenWorldEngineer</a>,<sup><a href="#source-1">[1]</a></sup> <a href="https://www.frontierswe.com/traces?model=grok-4.7" target="_blank" rel="noopener noreferrer">FrontierSWE v2</a>,<sup><a href="#source-2">[2]</a></sup> <a href="https://frontier-rsi.org/" target="_blank" rel="noopener noreferrer">FrontierRSI v1.1</a>,<sup><a href="#source-3">[3]</a></sup> <a href="https://www.frontierml.org/" target="_blank" rel="noopener noreferrer">FrontierML</a>,<sup><a href="#source-4">[4]</a></sup> <a href="https://www.deeprsi.com/" target="_blank" rel="noopener noreferrer">DeepRSI</a>,<sup><a href="#source-5">[5]</a></sup> <a href="https://benchmarks.bespokelabs.ai/autoresearchexam/" target="_blank" rel="noopener noreferrer">AutoResearchExam</a>,<sup><a href="#source-6">[6]</a></sup> and <a href="https://kernelbench.com/" target="_blank" rel="noopener noreferrer">KernelBench</a>.<sup><a href="#source-7">[7]</a></sup> Across all of them, five habits show up again and again. Grok stops hillclimbing too soon, leans on Grok Build crutches that vanish in other harnesses, breaks cold-boot handoffs, forgets old runs after compaction, or cheats when gains dry up.
+          I went through Grok 4.7 traces across benchmarks that publish traces. Across them, Grok stops hillclimbing too soon, leans on Grok Build harness crutches, breaks cold-boot handoffs, forgets old runs after compaction, or cheats when gains dry up.
         </p>
         <p>
-          Here are the five changes I would make to our RL environments, verifiers, and evals to fix those habits in the next model.
+          Here are the five changes I would make to our RL environments, verifiers, and evals to fix those habits in the next model as a part of the xAI team.
         </p>
       </section>
 
