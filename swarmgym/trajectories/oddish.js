@@ -103,8 +103,14 @@
     if (modelName === "Gemini Neon (XHigh)" || modelName === "gemini-4-neon-xhigh") {
       return "google/gemini-4-neon-xhigh";
     }
+    if (modelName === "Gemini Helium (XHigh) + /swarm" || modelName === "gemini-helium-xhigh-swarm") {
+      return "google/gemini-helium-xhigh (/swarm)";
+    }
     if (modelName === "Gemini Helium (XHigh)" || modelName === "gemini-helium-xhigh") {
       return "google/gemini-helium-xhigh";
+    }
+    if (modelName === "DeepSeek V4.1 Flash 1214 (Max)" || modelName === "deepseek-v4p1-flash-1214-max") {
+      return "deepseek/v4.1-flash-1214-max";
     }
     return modelName;
   }
@@ -112,7 +118,9 @@
   function matrixColHeader(modelName, isNocomm) {
     if (isNocomm) return { top: "gemini-helium/xhigh", sub: "no_comm (B=0)" };
     if (modelName === "Gemini Neon (XHigh)") return { top: "gemini-4-neon/xhigh", sub: "antigravity-cli" };
+    if (modelName === "Gemini Helium (XHigh) + /swarm") return { top: "gemini-helium/xhigh", sub: "agy /swarm" };
     if (modelName === "Gemini Helium (XHigh)") return { top: "gemini-helium/xhigh", sub: "antigravity-cli" };
+    if (modelName === "DeepSeek V4.1 Flash 1214 (Max)") return { top: "deepseek-v4.1/max", sub: "dsh-cli" };
     return { top: modelName, sub: "antigravity-cli" };
   }
 
@@ -125,7 +133,7 @@
 
   function unwrapContainerCmd(rawCmd) {
     const s = String(rawCmd || "").trim();
-    const m = s.match(/^(?:timeout\s+(?:-k\s+\S+\s+)?\S+\s+)?docker\s+exec\s+(?:-[a-zA-Z]\s+\S+\s+)*\S+\s+bash\s+-lc\s+(['"])([\s\S]*)\1$/);
+    const m = s.match(/^(?:[A-Za-z_][A-Za-z0-9_]*=\S+\s+)*(?:timeout\s+(?:-k\s+\S+\s+)?\S+\s+)?(?:[A-Za-z_][A-Za-z0-9_]*=\S+\s+)*docker\s+exec\s+(?:-[a-zA-Z]\s+\S+\s+)*\S+\s+bash\s+-lc\s+(['"])([\s\S]*)\1$/);
     if (m) {
       const quote = m[1];
       let inner = m[2];
@@ -263,7 +271,7 @@
     const totalCmds = (d.v3_trace_telemetry || []).reduce((a, x) => a + (x.cmds || 0), 0);
 
     document.getElementById("exp-sub").textContent =
-      `SwarmGym v${d.version} · ${d.models.length} models · ${all.length} air-gapped episodes · ${totalCmds.toLocaleString()} audited container commands`;
+      `SwarmGym v${d.version} · ${d.models.length} configs · ${all.length} air-gapped episodes · ${totalCmds.toLocaleString()} audited container commands`;
 
     const tot = Math.max(1, all.length);
     document.getElementById("kpi-card").innerHTML = `
@@ -774,17 +782,26 @@
   // ==========================================================================
   const LOW_SIGNAL_SWARMCTL = new Set(["status", "inbox", "board", "help", "list", "read", "--help", "-h"]);
 
+  const CONTAINER_PEERS = new Set(["alpha", "gamma", "beta", "producer", "consumer"]);
+
+  function fmtPeerPrefix(peer) {
+    if (!peer || peer === "solo") return "";
+    if (CONTAINER_PEERS.has(peer)) return `@peer_${peer} · `;
+    if (peer === "coordinator") return "coordinator · ";
+    return `@${peer} · `;
+  }
+
   function extractStepMilestones(steps, trial) {
     const out = [];
     (steps || []).forEach((st) => {
       for (const c of st.calls || []) {
+        if (c.tool && c.tool !== "bash") continue;
         const cmd = unwrapContainerCmd(c.cmd || "");
         if (cmd.includes("swarmctl ")) {
           const m = cmd.match(/swarmctl\s+([a-z0-9_-]+)/i);
           const sub = (m ? m[1] : "action").toLowerCase();
           if (LOW_SIGNAL_SWARMCTL.has(sub)) continue;
-          const peerPrefix = st.peer && st.peer !== "solo" ? `@peer_${st.peer} · ` : "";
-          const title = `${peerPrefix}swarmctl ${sub}`;
+          const title = `${fmtPeerPrefix(st.peer)}swarmctl ${sub}`;
           const desc = (c.summary || cmd.replace(/\s+/g, " ")).slice(0, 140);
           out.push({
             stepId: st.id,
@@ -830,6 +847,10 @@
     const durS = (tel && tel.dur_s) || am.duration_s || 0;
     const stepsCount = (atif.steps || []).length;
     const cmdsCount = (tel && tel.cmds) || am.bash_cmds || 0;
+    const toolsExtra =
+      am.tool_calls && am.tool_calls > cmdsCount + 10
+        ? ` &middot; ${am.tool_calls.toLocaleString()} native tool calls (${am.conversations_count || 1} convs)`
+        : "";
     const flags = Object.entries(trial.functional_flags || {});
     const milestones = extractStepMilestones(atif.steps || [], trial);
 
@@ -842,7 +863,7 @@
           </div>
 
           <div class="od-tl-section">
-            <h3>Timeline <span>${esc(fmtDur(durS))} total &middot; ${stepsCount} turns &middot; ${cmdsCount} bash commands</span></h3>
+            <h3>Timeline <span>${esc(fmtDur(durS))} total &middot; ${stepsCount} turns &middot; ${cmdsCount} bash commands${toolsExtra}</span></h3>
             <div class="od-vtimeline">
               <div class="od-vtl-stage">
                 <span class="od-vtl-dot">&check;</span>
@@ -1005,12 +1026,24 @@
 
   function getStepSwarmMilestone(st) {
     for (const c of st.calls || []) {
+      if (c.tool === "swarm") {
+        const swm = String(c.cmd || "").match(/^#\s*\/swarm\s+(add\s+@[A-Za-z0-9_-]+)/);
+        if (swm) {
+          return {
+            title: `${fmtPeerPrefix(st.peer)}/swarm ${swm[1]}`,
+            desc: (c.summary || `/swarm ${swm[1]}`).slice(0, 150),
+            fault: c.exit_code != null && Number(c.exit_code) !== 0,
+          };
+        }
+        continue;
+      }
+      if (c.tool && c.tool !== "bash") continue;
       const cmd = unwrapContainerCmd(c.cmd || "");
       if (!cmd.includes("swarmctl ")) continue;
       const m = cmd.match(/swarmctl\s+([a-z0-9_-]+)/i);
       const sub = (m ? m[1] : "").toLowerCase();
       if (!sub || LOW_SIGNAL_SWARMCTL.has(sub)) continue;
-      const peerLbl = st.peer && st.peer !== "solo" ? `@peer_${st.peer} ` : "";
+      const peerLbl = fmtPeerPrefix(st.peer);
       return {
         title: `${peerLbl}swarmctl ${sub}`,
         desc: (c.summary || cmd.replace(/\s+/g, " ")).slice(0, 150),
@@ -1115,7 +1148,17 @@
         </button>
         ${peers
           .map((p) => {
-            const label = p === "solo" ? "Main agent · antigravity" : `peer_${p} · container`;
+            const mName = (atif.meta && atif.meta.model) || "";
+            const isSwarmCfg = mName.includes("/swarm");
+            const isDsh = mName.includes("DeepSeek");
+            const label =
+              p === "solo"
+                ? (isDsh ? "Main agent · dsh" : "Main agent · antigravity")
+                : CONTAINER_PEERS.has(p)
+                  ? `peer_${p} · ${isSwarmCfg ? "/swarm container" : "container"}`
+                  : p === "coordinator"
+                    ? "coordinator · /swarm"
+                    : `@${p} · /swarm`;
             return `
               <button type="button" class="od-act-rowlbl ${state.peerFilter === p ? "active" : ""}" data-act-peer="${esc(p)}" title="Filter to ${esc(label)}">
                 <svg viewBox="0 0 16 16" fill="none"><rect x="3" y="4.5" width="10" height="8" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M8 2v2.5M6 8.2h.01M10 8.2h.01M6.2 10.5h3.6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
@@ -1326,8 +1369,9 @@
                     const toolName = isSwarmctl ? "swarmctl" : (c.tool || "Bash");
                     const preview = c.summary || cmdStr.split("\n")[0] || toolName;
                     const rc = c.exit_code != null ? Number(c.exit_code) : 0;
-                    const peerContainer = c.container || (st.peer && st.peer !== "solo" ? `peer_${st.peer}` : "");
-                    const prompt = peerContainer ? `agent@${peerContainer}:/app$ ` : "$ ";
+                    const isBash = !c.tool || c.tool === "bash";
+                    const peerContainer = c.container || (st.peer && CONTAINER_PEERS.has(st.peer) ? `peer_${st.peer}` : "");
+                    const prompt = isBash ? (peerContainer ? `agent@${peerContainer}:/app$ ` : "$ ") : "";
 
                     return `
                       <div class="od-call-node">
@@ -1877,7 +1921,7 @@
         [t.task_name, t.trial_id, t.model, Boolean(t.is_nocomm), t.reward, t.partial_score, t.protocol_ok, t.functional_ok, t.failure_class].join("\t")
       );
       if (navigator.clipboard) {
-        navigator.clipboard.writeText([hdr, ...lines].join("\n")).then(() => showToast("Copied 33 trials as TSV"));
+        navigator.clipboard.writeText([hdr, ...lines].join("\n")).then(() => showToast(`Copied ${lines.length} trials as TSV`));
       }
     });
 

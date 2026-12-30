@@ -1128,10 +1128,12 @@ button.od-chip:hover {
   border-bottom: 1px solid var(--paper-line);
   background: var(--paper-surface);
   display: grid;
-  grid-template-columns: 204px minmax(0, 1fr);
+  grid-template-columns: 212px minmax(0, 1fr);
   gap: 12px;
   align-items: stretch;
   flex-shrink: 0;
+  max-height: 255px;
+  overflow-y: auto;
   user-select: none;
 }
 
@@ -1276,6 +1278,12 @@ button.od-chip:hover {
   border-radius: 4px;
   flex-shrink: 0;
   letter-spacing: 0.01em;
+  background: rgba(124, 58, 237, 0.12);
+  color: #6d28d9;
+}
+.od-peer-coordinator {
+  background: rgba(15, 118, 110, 0.14);
+  color: #0f766e;
 }
 .od-peer-alpha, .od-peer-producer {
   background: rgba(42, 120, 214, 0.13);
@@ -1288,6 +1296,12 @@ button.od-chip:hover {
 .od-peer-beta, .od-peer-consumer {
   background: rgba(45, 134, 79, 0.14);
   color: var(--paper-pass);
+}
+:root.dark .od-peer-tag, :root[data-theme="dark"] .od-peer-tag {
+  color: #c4b5fd;
+}
+:root.dark .od-peer-coordinator, :root[data-theme="dark"] .od-peer-coordinator {
+  color: #5eead4;
 }
 :root.dark .od-peer-alpha, :root[data-theme="dark"] .od-peer-alpha,
 :root.dark .od-peer-producer, :root[data-theme="dark"] .od-peer-producer {

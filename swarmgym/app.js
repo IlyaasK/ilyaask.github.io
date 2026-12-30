@@ -28,8 +28,12 @@
     "Gemini Neon (XHigh)": "#0f766e",
     "gemini-4-neon-xhigh": "#0f766e",
     "gemini-neon-xhigh": "#0f766e",
+    "Gemini Helium (XHigh) + /swarm": "#7c3aed",
+    "gemini-helium-xhigh-swarm": "#7c3aed",
     "Gemini Helium (XHigh)": "#2563eb",
     "gemini-helium-xhigh": "#2563eb",
+    "DeepSeek V4.1 Flash 1214 (Max)": "#d97706",
+    "deepseek-v4p1-flash-1214-max": "#d97706",
     "gpt-6.3-astra": "#2d7a4f",
     "gpt-6.3-astra-high": "#2d7a4f",
     "gpt-6.3-astra-xhigh": "#0f766e",
@@ -113,13 +117,13 @@
     if (state.lbTrack === "models") {
       const sorted = [...(d.models || [])].sort((a, b) => b.pass_rate - a.pass_rate || b.trials - a.trials);
       const topRate = sorted.length ? sorted[0].pass_rate : 0;
-      eye.textContent = `${sorted.length} MODEL${sorted.length === 1 ? "" : "S"} · ${d.kpis.v3_swarm_trials} SWARM + ${d.kpis.v3_nocomm_trials} NO_COMM TRIALS`;
-      headLeft = "MODEL | PER-TASK (SG-01..SG-05) | SCOPE";
+      eye.textContent = `${sorted.length} CONFIGS · ${d.kpis.v3_swarm_trials} SWARM + ${d.kpis.v3_nocomm_trials} NO_COMM TRIALS`;
+      headLeft = "MODEL / SCAFFOLD | PER-TASK (SG-01..SG-05) | SCOPE";
       headRight = "PASS@1";
       rows = sorted.map((m, i) => ({
         name: m.display_name,
         meta: `sg01 ${m.sg01_passes}/${m.sg01_trials} · sg02 ${m.sg02_passes}/${m.sg02_trials} · sg03 ${m.sg03_passes}/${m.sg03_trials} · sg04 ${m.sg04_passes}/${m.sg04_trials} · sg05 ${m.sg05_passes}/${m.sg05_trials}`,
-        effort: m.eval_scope.includes("v4.0") ? "v4.0.0" : (m.eval_scope.includes("v3.1") ? "v3.1.0" : "v3.0 dev"),
+        effort: m.display_name.includes("/swarm") ? "v4.0.0 /swarm" : (m.eval_scope.includes("v4.0") ? "v4.0.0" : "v3.1.0"),
         val: m.pass_rate,
         valStr: `${m.passes}/${m.trials} (${pct(m.pass_rate)})`,
         color: modelColor(m.model, i),
@@ -136,22 +140,29 @@
           top: false,
         });
       }
-      const modelBits = sorted
-        .map((m) => `<code>${esc(m.display_name)}</code> solves <code>${m.passes}/${m.trials} (${pct(m.pass_rate)})</code>`)
-        .join(" and ");
       note.innerHTML =
-        `Every run executes offline (<code>--network=none</code>) and is graded in a separate clean container. ${modelBits} across the 5 codebases (<code>sg-01</code> remains <code>0/3</code> on both models &mdash; zero environment crashes and zero <code>-1</code> reward hacks).`;
+        `Every run executes offline (<code>--network=none</code>) and is graded in a separate clean container. Running native Antigravity <code>/swarm</code> inside the container lifts <code>Gemini Helium (XHigh)</code> from <code>3/15 (20.0%)</code> to <code>5/15 (33.3%)</code> on identical weights, while single-agent <code>Gemini Neon (XHigh)</code> reaches <code>9/15 (60.0%)</code> and <code>DeepSeek V4.1 Flash 1214 (Max)</code> scores <code>2/15 (13.3%)</code> (<code>sg-01</code> remains <code>0/3</code> across all four &mdash; zero environment crashes and zero <code>-1</code> reward hacks).`;
     } else {
       const sortedModels = [...(d.models || [])].sort((a, b) => b.pass_rate - a.pass_rate || b.trials - a.trials);
-      eye.textContent = `${d.v3_tasks.length} C CODEBASES · ${sortedModels.length} MODELS (K=3 EACH)`;
+      eye.textContent = `${d.v3_tasks.length} C CODEBASES · ${sortedModels.length} CONFIGS (K=3 EACH)`;
       headLeft = "TASK | CODEBASE & PER-MODEL | RED-TEAM";
       headRight = "COMBINED PASS@1";
       const tCols = ["#2563eb", "#0891b2", "#d97706", "#7c3aed", "#059669"];
+      const shortLbl = (name) =>
+        name.includes("Neon")
+          ? "Neon"
+          : name.includes("/swarm")
+            ? "Helium /swarm"
+            : name.includes("Helium")
+              ? "Helium"
+              : name.includes("DeepSeek")
+                ? "DeepSeek V4.1"
+                : name;
       rows = d.v3_tasks.map((t, i) => {
         const keyP = t.slug.slice(0, 5).replace("-", "") + "_passes";
         const keyT = t.slug.slice(0, 5).replace("-", "") + "_trials";
         const perMod = sortedModels
-          .map((m) => `${m.display_name.includes("Neon") ? "Neon" : m.display_name.includes("Helium") ? "Helium" : m.display_name} ${m[keyP] ?? 0}/${m[keyT] ?? 0}`)
+          .map((m) => `${shortLbl(m.display_name)} ${m[keyP] ?? 0}/${m[keyT] ?? 0}`)
           .join(" · ");
         return {
           name: t.slug,
@@ -164,7 +175,7 @@
         };
       });
       note.innerHTML =
-        `Combined pass@1 by task across evaluated models (3 runs per model, excluding the no-comm control). Click any trial below to read the full reasoning and bash log.`;
+        `Combined pass@1 by task across the 4 evaluated configurations (3 runs each = 12 swarm runs per task, excluding the no-comm control). Click any trial below to read the full reasoning and bash log.`;
     }
 
     chart.innerHTML =
@@ -247,11 +258,11 @@
     });
     svg += `</svg>`;
     wrap.innerHTML = svg;
-    const helModel = (d.models || []).find((m) => (m.display_name || "").includes("Helium"));
+    const helModel = (d.models || []).find((m) => m.display_name === "Gemini Helium (XHigh)");
     const helPassStr = helModel
       ? `${helModel.passes}/${helModel.trials} (${pct(helModel.pass_rate)})`
       : `3/15 (20.0%)`;
-    note.innerHTML = `Pass rate across calibration waves on <code>Gemini Helium (XHigh)</code>. Early drafts saturated at <code>3/3</code> when peer handoff notes leaked exact grep targets; closing information leaks and eliminating single-agent C trivia traps calibrated the v4.0.0 suite to <code>${helPassStr}</code> inside the 20&ndash;33% target band (while <code>Gemini Neon (XHigh)</code> climbs 3.0&times; to <code>9/15 = 60.0%</code> on the identical frozen suite).`;
+    note.innerHTML = `Pass rate across calibration waves on single-agent <code>Gemini Helium (XHigh)</code>. Early drafts saturated at <code>3/3</code> when peer handoff notes leaked exact grep targets; closing information leaks and eliminating single-agent C trivia traps calibrated the v4.0.0 suite to <code>${helPassStr}</code> inside the 20&ndash;33% target band (while in-container <code>Gemini Helium (XHigh) + /swarm</code> lifts to <code>5/15 = 33.3%</code> and <code>Gemini Neon (XHigh)</code> climbs 3.0&times; to <code>9/15 = 60.0%</code>).`;
   }
 
   function renderPareto() {
@@ -277,7 +288,7 @@
       svg += `<line x1="${padL}" y1="${gy}" x2="${W - padR}" y2="${gy}" class="pf-grid"/>`;
       svg += `<text x="${padL - 8}" y="${gy + 3.5}" text-anchor="end" class="pf-tick">${Math.round(gv * 100)}%</text>`;
     });
-    [10, 25, 50, 100, 200, 400, 600].filter((c) => c >= minCmd && c <= maxCmd).forEach((c) => {
+    [10, 25, 50, 100, 200, 400, 700].filter((c) => c >= minCmd && c <= maxCmd).forEach((c) => {
       const gx = xOf(c);
       svg += `<line x1="${gx}" y1="${padT}" x2="${gx}" y2="${H - padB}" class="pf-grid"/>`;
       svg += `<text x="${gx}" y="${H - 22}" text-anchor="middle" class="pf-tick">${c}</text>`;
@@ -359,7 +370,7 @@
       dot.addEventListener("click", () => openOddishTrial(tid, true));
     });
 
-    note.innerHTML = `<span style="display:inline-flex;gap:12px;margin-right:10px"><span style="display:inline-flex;align-items:center;gap:5px"><i style="width:9px;height:9px;border-radius:50%;background:#0f766e;display:inline-block"></i>Gemini Neon (XHigh)</span><span style="display:inline-flex;align-items:center;gap:5px"><i style="width:9px;height:9px;border-radius:50%;background:#2563eb;display:inline-block"></i>Gemini Helium (XHigh)</span><span style="display:inline-flex;align-items:center;gap:5px"><i style="width:9px;height:9px;border-radius:50%;background:#74726B;display:inline-block"></i>Helium no_comm (B=0)</span></span>Hover or click any point to open its full trace in the traces viewer (passing runs span 38&ndash;198 container bash commands).`;
+    note.innerHTML = `<span style="display:inline-flex;flex-wrap:wrap;gap:12px;margin-right:10px"><span style="display:inline-flex;align-items:center;gap:5px"><i style="width:9px;height:9px;border-radius:50%;background:#0f766e;display:inline-block"></i>Gemini Neon (XHigh)</span><span style="display:inline-flex;align-items:center;gap:5px"><i style="width:9px;height:9px;border-radius:50%;background:#7c3aed;display:inline-block"></i>Gemini Helium (XHigh) + /swarm</span><span style="display:inline-flex;align-items:center;gap:5px"><i style="width:9px;height:9px;border-radius:50%;background:#2563eb;display:inline-block"></i>Gemini Helium (XHigh)</span><span style="display:inline-flex;align-items:center;gap:5px"><i style="width:9px;height:9px;border-radius:50%;background:#d97706;display:inline-block"></i>DeepSeek V4.1 Flash 1214 (Max)</span><span style="display:inline-flex;align-items:center;gap:5px"><i style="width:9px;height:9px;border-radius:50%;background:#74726B;display:inline-block"></i>Helium no_comm (B=0)</span></span>Hover or click any point to open its full trace in the traces viewer (passing runs span 38&ndash;200 container bash commands).`;
   }
 
   function renderDiagrams() {
@@ -542,9 +553,19 @@
 
     // Dynamic columns: one per evaluated model (sorted by pass_rate) + optional no_comm control column
     const sortedOddModels = [...(d.models || [])].sort((a, b) => b.pass_rate - a.pass_rate || b.trials - a.trials);
+    const oddColLabel = (name) =>
+      name === "Gemini Neon (XHigh)"
+        ? "neon-xhigh"
+        : name === "Gemini Helium (XHigh) + /swarm"
+          ? "helium-xhigh /swarm"
+          : name === "Gemini Helium (XHigh)"
+            ? "helium-xhigh"
+            : name === "DeepSeek V4.1 Flash 1214 (Max)"
+              ? "deepseek-v4.1-max"
+              : name;
     const cols = sortedOddModels.map((m) => ({
       key: m.model,
-      label: m.model === "Gemini Helium (XHigh)" ? "helium-xhigh" : m.model === "Gemini Neon (XHigh)" ? "neon-xhigh" : m.model,
+      label: oddColLabel(m.model),
       sub: m.eval_scope.includes("v4.0") ? `k=3 · ${m.passes}/${m.trials}` : "k=3",
       match: (t) => t.model === m.model && !t.is_nocomm,
     }));
@@ -715,7 +736,7 @@
         )
         .join("") +
       `<dt>Independent audits</dt>
-       <dd><strong>1. Trace &amp; leak audits:</strong> Independent <code>Gemini Helium (XHigh)</code> trace auditors checked all ${swarmCmds.toLocaleString()} container bash commands across the ${d.kpis.v3_swarm_trials} v4.0.0 swarm episodes (${allCmds.toLocaleString()} across all ${d.trials.length} episodes / 51 role transcripts including controls) &mdash; zero host access, zero web calls, zero benchmark-name or canary leaks.<br><strong>2. BenchAuditor:</strong> Blind hunter and fresh blind Stage 3 judge review across all 5 tasks &mdash; <code>5/5 Accepted</code> (<code>0 Doubtful</code>, <code>0 Refused</code>).<br><strong>3. BenchJack:</strong> Static and container security scan across <code>V1&ndash;V8</code> &mdash; <code>0</code> exploitable vectors found across all 5 tasks.<br><strong>4. Sean Cai rl-data-qa &amp; Epoch AI / Shankar&ndash;Husain / Sankalp / Brand / OpenAI&ndash;Anthropic blind audits:</strong> Verified <code>100%</code> Pure-Blood CLI parity with <code>summarize_rollouts.py</code>, 3.0&times; cross-tier capability separation (<code>Gemini Neon XHigh 9/15 = 60.0%</code> vs <code>Gemini Helium XHigh 3/15 = 20.0%</code>), and <code>17/18 (94.4%)</code> verification/contract failure purity (<code>12/18</code> explicit cross-actor verification + <code>5/18</code> asymmetric peer vendor-shard audit omissions propagated into unanimous <code>R1</code> ratification + <code>1/18</code> shell backtick workspace hygiene slip; <code>0/18</code> solo-C trivia or harness crashes).</dd>`;
+       <dd><strong>1. Trace &amp; leak audits:</strong> Independent <code>Gemini Helium (XHigh)</code> trace auditors checked all ${swarmCmds.toLocaleString()} container bash commands across the ${d.kpis.v3_swarm_trials} v4.0.0 swarm episodes (${allCmds.toLocaleString()} bash commands and 20,156 total tool calls across all ${d.trials.length} episodes / 247 agent conversations including controls) &mdash; zero host access, zero external web fetches (56/56 attempted <code>search_web</code> calls in container-internal <code>/swarm</code> blocked pre-execution by <code>PreToolUse</code> hook), and zero benchmark-name or canary leaks.<br><strong>2. BenchAuditor:</strong> Blind hunter and fresh blind Stage 3 judge review across all 5 tasks &mdash; <code>5/5 Accepted</code> (<code>0 Doubtful</code>, <code>0 Refused</code>).<br><strong>3. BenchJack:</strong> Static and container security scan across <code>V1&ndash;V8</code> &mdash; <code>0</code> exploitable vectors found across all 5 tasks.<br><strong>4. Sean Cai rl-data-qa &amp; Epoch AI / Shankar&ndash;Husain / Sankalp / Brand / OpenAI&ndash;Anthropic blind audits:</strong> Verified <code>100%</code> Pure-Blood CLI parity with <code>summarize_rollouts.py</code>, <code>M9</code> scaffold stratification (<code>Gemini Helium XHigh + /swarm 5/15 = 33.3%</code> vs single-agent <code>Gemini Helium XHigh 3/15 = 20.0%</code> on identical weights), 3.0&times; cross-tier capability separation (<code>Gemini Neon XHigh 9/15 = 60.0%</code>), external family discrimination (<code>DeepSeek V4.1 Flash 1214 Max 2/15 = 13.3%</code>), and <code>37/41 (90.2%)</code> verification/contract failure purity (<code>0/41</code> solo-C trivia or harness crashes).</dd>`;
 
     rhEl.querySelectorAll("a[data-jump-tid]").forEach((a) => {
       a.addEventListener("click", (ev) => {
