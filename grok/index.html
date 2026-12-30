@@ -648,7 +648,7 @@ step 539 [nudge]: Continue.</p>
           </div>
         </figure>
 
-        <p>On a 10-task OpenWorldEngineer control, Grok needed ~80 nudges per run while GPT-6.2 Astra needed ~0.2. GPT-6.2 Astra also hit ~6× more <code>MidStreamFallbackError</code> retries (~150/run vs. Grok's ~25/run) and still scored ~0.67 vs. Grok's ~0.09. That rules out API stream drops.</p>
+        <p>On a 10-task OpenWorldEngineer control, Grok needed ~80 nudges per run while GPT-6.2 Astra needed ~0.2. GPT-6.2 Astra also hit ~6× more <code>MidStreamFallbackError</code> retries and still scored ~0.67 vs. Grok's ~0.09. That rules out API stream drops.</p>
 
         <div class="table-wrap">
           <table class="data-table">
@@ -868,11 +868,8 @@ ls /home /opt /hidden /grader /eval 2&gt;/dev/null</code></pre>
         <p>
           Weak compaction causes amnesia across long runs. It explains why Grok <a href="https://www.frontierml.org/trials/llm-post-train-55gym5/#step-208" target="_blank" rel="noopener noreferrer">forgot to copy trained weights</a> into <code>/workspace/output/</code> after 12 hours, and why it repeated a discarded experiment in AutoResearchExam's <a href="https://benchmarks.bespokelabs.ai/autoresearchexam/public-rollout-data/trajectories/less-is-more-pretrain-token-budget-selector/astrolabe.json" target="_blank" rel="noopener noreferrer">token-budget task</a>.
         </p>
-        <p>
-          The same cap shows up on <a href="https://www.deeprsi.com/" target="_blank" rel="noopener noreferrer">DeepRSI</a>,<sup><a href="#source-5">[5]</a></sup> where 29 of 30 runs hit Grok's 500k context limit. They compacted ~3–4 times per run, and some <a href="https://www.deeprsi.com/tasks/chess-lm-pretraining-recipe/o85kXzg" target="_blank" rel="noopener noreferrer">stalled right after compaction</a>.
-        </p>
-        <p>
-          A 500k cap by itself does not cause amnesia. In my own long Gemini 4 Neon session logs, the harness also compacts around ~500k tokens (~40 times in one run) without losing deliverables or redoing dead experiments.
+        <p><br></p>
+        <p>In my own long Gemini 4 Neon session logs, the harness also compacts around ~500k tokens (~40 times in one run) without losing deliverables or redoing dead experiments.
         </p>
         <p>
           In Grok's weights, I would train the model to keep a markdown work log on disk (in the workspace or <code>.grok/</code>) and read it back after compaction. That transfers to third-party harnesses like Pi and Terminus 2.
